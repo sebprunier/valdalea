@@ -68,7 +68,8 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2" />
             </svg>
-            <span id="hud-clock-text"></span>
+            <!-- Le jour s'efface quand la place manque ; l'heure et le temps restant restent toujours lisibles. -->
+            <span class="mission-bar__day" id="hud-clock-day"></span><span class="mission-bar__time" id="hud-clock-text"></span>
             <span class="chip__bar" aria-hidden="true"><span id="hud-clock-bar"></span></span>
           </span>
           <span class="mission-bar__progress" id="hud-progress" hidden></span>
