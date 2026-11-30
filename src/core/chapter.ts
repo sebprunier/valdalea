@@ -236,8 +236,12 @@ export function clockMinutes(chapter: Chapter, timing: Timing = TIMED_PHASES): n
   return phase.startsAt + Math.floor(phase.minutes - chapter.minutesLeft);
 }
 
-/** Jour, mois et heure de la partie, par exemple « Samedi d'octobre, 15 h 20 ». `null` hors des phases où le temps est compté. */
-export function clockLabel(chapter: Chapter, timing: Timing = TIMED_PHASES): string | null {
+/**
+ * Le jour et l'heure de la partie, séparés : « Samedi d'octobre » et « 15 h 20 ». Le bandeau de mission
+ * peut ainsi taire le jour quand la place manque, sans jamais couper l'heure. `null` hors des phases où le
+ * temps est compté.
+ */
+export function clockParts(chapter: Chapter, timing: Timing = TIMED_PHASES): { day: string; hour: string } | null {
   const now = clockMinutes(chapter, timing);
   if (now === null || !isTimed(chapter.phase)) return null;
   const phase = timing[chapter.phase];
@@ -245,5 +249,11 @@ export function clockLabel(chapter: Chapter, timing: Timing = TIMED_PHASES): str
   const m = now % 60;
   // « de mai », « d'août » : le mois situe la journée, une fois passé le récit qui ouvre le chapitre.
   const month = /^[aeiouyhéèêâî]/i.test(phase.month) ? `d'${phase.month}` : `de ${phase.month}`;
-  return `${phase.day} ${month}, ${h} h${m === 0 ? '' : ` ${String(m).padStart(2, '0')}`}`;
+  return { day: `${phase.day} ${month}`, hour: `${h} h${m === 0 ? '' : ` ${String(m).padStart(2, '0')}`}` };
+}
+
+/** Jour, mois et heure de la partie, par exemple « Samedi d'octobre, 15 h 20 ». `null` hors des phases où le temps est compté. */
+export function clockLabel(chapter: Chapter, timing: Timing = TIMED_PHASES): string | null {
+  const parts = clockParts(chapter, timing);
+  return parts && `${parts.day}, ${parts.hour}`;
 }

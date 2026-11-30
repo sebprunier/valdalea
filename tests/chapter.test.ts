@@ -8,6 +8,7 @@ import {
   answer,
   assess,
   clockLabel,
+  clockParts,
   currentSituation,
   formatDuration,
   gestures,
@@ -83,6 +84,8 @@ describe('phases du chapitre', () => {
     expect(chapter.phase).toBe('preparation');
     expect(chapter.minutesLeft).toBe(TIMED_PHASES.preparation.minutes);
     expect(clockLabel(chapter)).toBe("Samedi d'octobre, 12 h");
+    // Le bandeau de mission sépare le jour, qu'il peut taire, de l'heure, toujours affichée.
+    expect(clockParts(chapter)).toEqual({ day: "Samedi d'octobre", hour: '12 h' });
     expect(chapter.done).toEqual(['mairie-accueil', 'mairie-dicrim']);
   });
 

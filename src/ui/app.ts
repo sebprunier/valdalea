@@ -4,7 +4,7 @@ import { mixOf } from '../audio/mix';
 import type { Sound } from '../audio/sound';
 import type { SkyId } from '../content/model';
 import {
-  clockLabel,
+  clockParts,
   formatDuration,
   isTimed,
   isUnderway,
@@ -86,6 +86,7 @@ export function createUi(deps: UiDeps): Ui {
   const vigilanceChip = requireElement<HTMLButtonElement>('hud-vigilance');
   const vigilanceText = requireElement<HTMLElement>('hud-vigilance-text');
   const clock = requireElement<HTMLElement>('hud-clock');
+  const clockDay = requireElement<HTMLElement>('hud-clock-day');
   const clockText = requireElement<HTMLElement>('hud-clock-text');
   const clockBar = requireElement<HTMLElement>('hud-clock-bar');
   const progress = requireElement<HTMLElement>('hud-progress');
@@ -683,10 +684,11 @@ export function createUi(deps: UiDeps): Ui {
     // Le bandeau de mission : pendant un moment de récit, il dit où l'on en est ;
     // le reste du temps, quoi faire ensuite, avec l'heure et l'avancement.
     objective.textContent = scene?.caption ?? mission.hint().text;
-    const time = scene ? null : clockLabel(current, playbook().timing);
+    const time = scene ? null : clockParts(current, playbook().timing);
     clock.hidden = time === null;
     if (time !== null && isTimed(current.phase)) {
-      clockText.textContent = `${time} — reste ${formatDuration(current.minutesLeft)}`;
+      clockDay.textContent = `${time.day}, `;
+      clockText.textContent = `${time.hour} — reste ${formatDuration(current.minutesLeft)}`;
       const share = current.minutesLeft / playbook().timing[current.phase].minutes;
       clockBar.style.width = `${Math.round(share * 100)}%`;
       // Le temps qui presse se lit dans le texte ; la couleur ne fait que le souligner.
