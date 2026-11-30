@@ -7,6 +7,20 @@
 /** Le départ est voulu (le joueur l'a confirmé, ou la page se recharge d'elle-même) : on ne redemande rien. */
 let leaving = false;
 
+/** Un lien vient de confier quelque chose à une autre application (la messagerie) : la page reste ouverte. */
+let handingOff = false;
+
+/**
+ * Un lien `mailto:` ouvre la messagerie du joueur sans quitter le jeu ; le navigateur le traite pourtant comme
+ * un départ, et poserait sa question. On le laisse passer, le temps du clic.
+ */
+export function handOff(): void {
+  handingOff = true;
+  window.setTimeout(() => {
+    handingOff = false;
+  }, 1000);
+}
+
 /**
  * Le « retour » du navigateur (bouton, raccourci, glissement à deux doigts) : au
  * lieu de quitter le jeu, on pose la question dans notre propre fenêtre.
@@ -56,7 +70,7 @@ export function guardBack(confirmLeave: () => Promise<boolean>): void {
  */
 export function guardUnload(isPlaying: () => boolean): void {
   window.addEventListener('beforeunload', (event) => {
-    if (leaving || !isPlaying()) return;
+    if (leaving || handingOff || !isPlaying()) return;
     event.preventDefault();
     // Pour les navigateurs plus anciens, c'est cette valeur qui déclenche la question.
     event.returnValue = true;

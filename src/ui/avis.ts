@@ -1,6 +1,7 @@
 import { CREDITS } from '../content/credits';
 import { feedbackBody, feedbackSubject, mailtoLink, type FeedbackInput } from '../core/feedback';
 import { h, icon, isTouchScreen } from './dom';
+import { handOff } from './leave';
 
 /**
  * Donner son avis : un bouton ouvre la messagerie du joueur, message prêt ; pour qui écrit depuis une
@@ -26,22 +27,29 @@ export function feedbackActions(input: FeedbackInput, about?: string): HTMLEleme
     'Écrire mon avis',
     h('span', { class: 'sr-only' }, ' (ouvre votre messagerie)'),
   );
+  // Ouvrir la messagerie n'est pas quitter le jeu : pas de « Quitter le site ? ».
+  write.addEventListener('click', handOff);
+  const address = h('a', { href: `mailto:${CREDITS.contact}` }, CREDITS.contact);
+  address.addEventListener('click', handOff);
   const copy = h('button', { type: 'button', class: 'button' }, 'Copier le message');
   const status = h('p', { class: 'fine-print', role: 'status' });
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(`${subject}\n\n${body.replaceAll('\r\n', '\n')}`);
-      status.textContent = `Message copié : collez-le dans un courriel à ${CREDITS.contact}.`;
+      status.textContent = `Message copié : collez-le dans un nouveau courriel à ${CREDITS.contact}.`;
     } catch {
       status.textContent = `La copie n'a pas fonctionné : écrivez directement à ${CREDITS.contact}.`;
     }
   });
+  // Deux façons d'écrire, chacune annoncée : la messagerie de l'appareil, ou une messagerie en ligne, que le
+  // premier bouton n'ouvre pas : on y colle alors le message, copié ici.
   return h(
     'div',
     { class: 'stack' },
-    h('div', { class: 'feedback__actions' }, write, copy),
+    h('div', { class: 'feedback__actions' }, write),
+    h('p', { class: 'fine-print' }, 'Vous écrivez depuis une messagerie en ligne (Gmail, Outlook…), ou rien ne s’ouvre ? Copiez le message, puis collez-le dans un nouveau courriel à ', address, '.'),
+    h('div', { class: 'feedback__actions' }, copy),
     status,
-    h('p', { class: 'fine-print' }, 'Si votre messagerie ne s’ouvre pas, copiez le message et envoyez-le à ', h('a', { href: `mailto:${CREDITS.contact}` }, CREDITS.contact), '.'),
   );
 }
 
