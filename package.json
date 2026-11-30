@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "liens": "node scripts/verifier-liens.mjs"
+    "liens": "node scripts/verifier-liens.mjs",
+    "portraits": "node scripts/portraits.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

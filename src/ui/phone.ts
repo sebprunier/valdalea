@@ -582,7 +582,7 @@ export function createPhone(deps: PhoneDeps): Phone {
       h('li', null, external('Le code source, sur GitHub', CREDITS.repository)),
       h('li', null, external('Signaler un problème ou proposer une amélioration', CREDITS.issues)),
       h('li', null, 'Code : ', external(`licence ${CREDITS.licences.code.name}`, CREDITS.licences.code.url)),
-      h('li', null, 'Textes et contenus : ', external(`licence ${CREDITS.licences.contents.name}`, CREDITS.licences.contents.url)),
+      h('li', null, 'Textes, contenus et illustrations : ', external(`licence ${CREDITS.licences.contents.name}`, CREDITS.licences.contents.url)),
     ),
     h('h3', null, 'Les consignes'),
     h(

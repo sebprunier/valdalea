@@ -12,7 +12,7 @@ export const CREDITS = {
   repository: 'https://github.com/sebprunier/valdalea',
   issues: 'https://github.com/sebprunier/valdalea/issues',
   /** D'où viennent les portraits des personnages. */
-  portraits: 'Les portraits des personnages ont été créés avec ChatGPT (OpenAI), d’après une planche de référence commune.',
+  portraits: 'Les portraits des personnages ont été générés par intelligence artificielle, avec ChatGPT (OpenAI), d’après une planche de référence commune.',
   licences: {
     code: { name: 'MIT', url: 'https://github.com/sebprunier/valdalea/blob/main/LICENSE' },
     contents: { name: 'Creative Commons Attribution - Partage dans les mêmes conditions 4.0 (CC BY-SA 4.0)', url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr' },
