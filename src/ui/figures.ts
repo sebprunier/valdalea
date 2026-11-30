@@ -103,8 +103,10 @@ export function waterOnAdult(height: number): string {
 }
 
 /**
- * Le réserviste du joueur, de face, aux proportions d'un adulte (la tête fait un septième de sa taille), et pas à
- * celles du personnage de la carte, dont la grosse tête fausserait la comparaison. Ses couleurs sont les mêmes.
+ * Le réserviste du joueur, de face, aux proportions d'un adulte de 1,70 m, et pas à celles du personnage de la
+ * carte, dont la grosse tête fausserait la comparaison. Ses couleurs sont les mêmes. Les repères du corps, en
+ * mètres : le sommet de la tête, le menton, les épaules, la taille, l'entrejambe, le genou ; les mains pendent
+ * jusqu'à mi-cuisse.
  * @param x milieu du personnage
  * @param ground le sol, sous ses pieds
  * @param scale pixels par mètre
@@ -112,32 +114,48 @@ export function waterOnAdult(height: number): string {
 function reservist(x: number, ground: number, scale: number): string {
   const C = PLAYER_COLORS;
   const at = (meters: number): number => Math.round((ground - meters * scale) * 10) / 10;
+  const X = (dx: number): number => Math.round((x + dx) * 10) / 10;
   const outline = `stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"`;
   const top = at(ADULT);
-  const chin = at(1.47);
-  const shoulders = at(1.4);
-  const hips = at(0.82);
+  const chin = at(1.46);
+  const neck = at(1.42);
+  const shoulder = at(1.36);
+  const waist = at(1.0);
+  const vestEnd = at(0.86);
+  const crotch = at(0.78);
+  const ankle = at(0.09);
   const headY = (top + chin) / 2;
-  const headRy = (chin - top) / 2;
-  const band = at(1.1);
+  const ry = (chin - top) / 2;
+  const rx = ry * 0.8;
+  // Un membre : un trait épais au contour sombre (le contour, puis la couleur, un peu moins large).
+  const limb = (x1: number, y1: number, x2: number, y2: number, width: number, fill: string): string =>
+    `<path d="M${X(x1)} ${y1}L${X(x2)} ${y2}" stroke="${C.ink}" stroke-width="${width + 3}" stroke-linecap="round"/>` +
+    `<path d="M${X(x1)} ${y1}L${X(x2)} ${y2}" stroke="${fill}" stroke-width="${width}" stroke-linecap="round"/>`;
+  // Les jambes, du bassin aux chevilles, un peu plus étroites en bas.
+  const leg = (side: number): string =>
+    `<path d="M${X(side * 15.5)} ${crotch - 8}L${X(side * 0.8)} ${crotch - 8}L${X(side * 1.8)} ${ankle}L${X(side * 12.5)} ${ankle}Z" fill="${C.trousers}" ${outline}/>`;
   return `<g>
-    <ellipse cx="${x}" cy="${ground}" rx="22" ry="4" fill="#1b2733" opacity="0.18"/>
-    <rect x="${x - 16}" y="${ground - 7}" width="14" height="7" rx="3" fill="${C.shoes}" ${outline}/>
-    <rect x="${x + 2}" y="${ground - 7}" width="14" height="7" rx="3" fill="${C.shoes}" ${outline}/>
-    <rect x="${x - 13}" y="${hips - 4}" width="11.5" height="${ground - 6 - hips + 4}" rx="4" fill="${C.trousers}" ${outline}/>
-    <rect x="${x + 1.5}" y="${hips - 4}" width="11.5" height="${ground - 6 - hips + 4}" rx="4" fill="${C.trousers}" ${outline}/>
-    <rect x="${x - 21}" y="${shoulders + 1}" width="9" height="${at(0.84) - shoulders - 1}" rx="4.5" fill="${C.sleeve}" ${outline}/>
-    <rect x="${x + 12}" y="${shoulders + 1}" width="9" height="${at(0.84) - shoulders - 1}" rx="4.5" fill="${C.sleeve}" ${outline}/>
-    <circle cx="${x - 16.5}" cy="${at(0.81)}" r="4.3" fill="${C.skin}" ${outline}/>
-    <circle cx="${x + 16.5}" cy="${at(0.81)}" r="4.3" fill="${C.skin}" ${outline}/>
-    <rect x="${x - 4}" y="${chin - 3}" width="8" height="${shoulders - chin + 6}" fill="${C.skin}" ${outline}/>
-    <rect x="${x - 15}" y="${shoulders}" width="30" height="${hips + 2 - shoulders}" rx="6" fill="${C.vest}" ${outline}/>
-    <rect x="${x - 14.2}" y="${band}" width="28.4" height="5" fill="${C.band}"/>
-    <path d="M${x} ${shoulders + 2}V${band}M${x} ${band + 5}V${hips + 1}" stroke="${C.vestDark}" stroke-width="1.5"/>
-    <ellipse cx="${x}" cy="${headY}" rx="${headRy * 0.82}" ry="${headRy}" fill="${C.skin}" ${outline}/>
-    <path d="M${x - headRy * 0.82} ${headY - 1.5}A${headRy * 0.82} ${headRy} 0 0 1 ${x + headRy * 0.82} ${headY - 1.5}Q${x + 2} ${headY - headRy * 1.05} ${x - headRy * 0.82} ${headY - 1.5}Z" fill="${C.hair}" ${outline}/>
-    <circle cx="${x - 3.4}" cy="${headY + 1.5}" r="1.3" fill="${C.ink}"/>
-    <circle cx="${x + 3.4}" cy="${headY + 1.5}" r="1.3" fill="${C.ink}"/>
+    <ellipse cx="${x}" cy="${ground}" rx="24" ry="4" fill="${C.ink}" opacity="0.18"/>
+    ${leg(-1)}${leg(1)}
+    <path d="M${X(-15)} ${waist}L${X(15)} ${waist}L${X(15.6)} ${crotch - 2}L${X(-15.6)} ${crotch - 2}Z" fill="${C.trousers}" ${outline}/>
+    <path d="M${X(-0.2)} ${crotch - 3}L${X(0.8)} ${crotch + 6}" stroke="${C.ink}" stroke-width="1.2"/>
+    <path d="M${X(-16.5)} ${ground}L${X(-16.5)} ${ankle + 1}Q${X(-16.5)} ${ankle - 2} ${X(-12)} ${ankle - 2}L${X(-1.5)} ${ankle - 2}L${X(-1.5)} ${ground}Z" fill="${C.shoes}" ${outline}/>
+    <path d="M${X(16.5)} ${ground}L${X(16.5)} ${ankle + 1}Q${X(16.5)} ${ankle - 2} ${X(12)} ${ankle - 2}L${X(1.5)} ${ankle - 2}L${X(1.5)} ${ground}Z" fill="${C.shoes}" ${outline}/>
+    <rect x="${X(-4.5)}" y="${chin - 4}" width="9" height="${neck - chin + 8}" fill="${C.skin}" ${outline}/>
+    <path d="M${X(-6)} ${neck}L${X(-17)} ${shoulder - 2}Q${X(-21)} ${shoulder} ${X(-20.5)} ${shoulder + 6}L${X(-16.5)} ${waist + 4}L${X(16.5)} ${waist + 4}L${X(20.5)} ${shoulder + 6}Q${X(21)} ${shoulder} ${X(17)} ${shoulder - 2}L${X(6)} ${neck}Z" fill="${C.sleeve}" ${outline}/>
+    ${limb(-18, shoulder + 3, -22, at(0.84), 8, C.sleeve)}
+    ${limb(18, shoulder + 3, 22, at(0.84), 8, C.sleeve)}
+    <ellipse cx="${X(-22.4)}" cy="${at(0.77)}" rx="4" ry="5.6" fill="${C.skin}" ${outline}/>
+    <ellipse cx="${X(22.4)}" cy="${at(0.77)}" rx="4" ry="5.6" fill="${C.skin}" ${outline}/>
+    <path d="M${X(-6)} ${neck}L${X(-14.5)} ${shoulder - 1}L${X(-17)} ${shoulder + 10}L${X(-17)} ${vestEnd - 2}Q${X(-17)} ${vestEnd} ${X(-15)} ${vestEnd}L${X(15)} ${vestEnd}Q${X(17)} ${vestEnd} ${X(17)} ${vestEnd - 2}L${X(17)} ${shoulder + 10}L${X(14.5)} ${shoulder - 1}L${X(6)} ${neck}L${X(0)} ${neck + 10}Z" fill="${C.vest}" ${outline}/>
+    <rect x="${X(-16.2)}" y="${at(1.1)}" width="32.4" height="5" fill="${C.band}"/>
+    <path d="M${X(0)} ${neck + 10.5}V${at(1.1)}M${X(0)} ${at(1.1) + 5}V${vestEnd - 1}" stroke="${C.vestDark}" stroke-width="1.5"/>
+    <circle cx="${X(-rx)}" cy="${headY + 1}" r="2.4" fill="${C.skin}" ${outline}/>
+    <circle cx="${X(rx)}" cy="${headY + 1}" r="2.4" fill="${C.skin}" ${outline}/>
+    <ellipse cx="${x}" cy="${headY}" rx="${rx}" ry="${ry}" fill="${C.skin}" ${outline}/>
+    <path d="M${X(-rx - 0.6)} ${headY + 0.5}C${X(-rx - 1.8)} ${top - 5} ${X(rx + 1.8)} ${top - 5.5} ${X(rx + 0.6)} ${headY + 0.5}Q${X(rx - 0.5)} ${top + 6.5} ${X(2)} ${top + 6.2}Q${X(-4.5)} ${top + 6} ${X(-rx - 0.6)} ${headY + 0.5}Z" fill="${C.hair}" ${outline}/>
+    <circle cx="${X(-3.2)}" cy="${headY + 1.8}" r="1.2" fill="${C.ink}"/>
+    <circle cx="${X(3.2)}" cy="${headY + 1.8}" r="1.2" fill="${C.ink}"/>
   </g>`;
 }
 
