@@ -12,6 +12,8 @@ Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, p
 
 ## État d'avancement
 
+Le jeu est en **bêta** : une version de test, avant sa sortie. L'écran d'accueil le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur.html) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans « -beta »).
+
 La partie s'ouvre sur un **prologue** : rencontrer le maire, puis lire le DICRIM. Le joueur choisit ensuite ses **chapitres** dans le téléphone, application Chapitres : un par risque majeur, dans l'ordre qu'il veut ; un chapitre est conseillé pour commencer, aucun n'est imposé. Le chapitre en cours est rappelé en haut de l'écran.
 
 Trois chapitres sont jouables de bout en bout : **La crue de la Follette** (inondation), conseillé pour commencer, **Le feu des Brandes** (feu de forêt) et **Le nuage des Vannes** (accident industriel).
@@ -99,12 +101,13 @@ Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcou
 
 ### Pages hors du jeu
 
-Deux pages se lisent sans lancer de partie, construites avec le jeu (`vite.config.ts`) et liées depuis l'écran d'accueil et « À propos », dans un nouvel onglet :
+Trois pages se lisent sans lancer de partie, construites avec le jeu (`vite.config.ts`) et liées depuis le jeu, dans un nouvel onglet :
 
+- `guide-du-testeur.html` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis l'encadré de la bêta, à l'accueil, et depuis « Donner mon avis ».
 - `mentions-legales.html` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
 - `accessibilite.html` : la déclaration d'accessibilité.
 
-Leur style est dans `src/styles/pages.css`. Ce qu'elles disent doit rester vrai : une mesure d'audience (#7), un service tiers, ou l'audit d'accessibilité (#3) demandent de les mettre à jour, tout comme les phrases du jeu sur les données (accueil, « À propos »).
+Leur style est dans `src/styles/pages.css`. Ce qu'elles disent doit rester vrai : un nouveau service tiers, un nouvel événement compté, l'audit d'accessibilité (#3) ou un problème connu corrigé demandent de les mettre à jour, tout comme les phrases du jeu sur les données (accueil, « À propos »).
 
 ### Erreurs
 

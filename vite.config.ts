@@ -6,7 +6,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     // Le jeu, et les pages qui se lisent sans lancer de partie.
-    rollupOptions: { input: { jeu: 'index.html', 'mentions-legales': 'mentions-legales.html', accessibilite: 'accessibilite.html' } },
+    rollupOptions: { input: { jeu: 'index.html', 'guide-du-testeur': 'guide-du-testeur.html', 'mentions-legales': 'mentions-legales.html', accessibilite: 'accessibilite.html' } },
   },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });

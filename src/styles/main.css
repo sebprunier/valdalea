@@ -1476,6 +1476,25 @@ kbd {
   margin-top: 1rem;
 }
 
+/* ---------------------------------------------------------------- Bêta */
+
+/* À l'accueil, pendant la bêta : ce qu'on joue, et où écrire. */
+.beta-note {
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 0.4rem solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.beta-note > p {
+  margin: 0;
+}
+
+.beta-note > p + p {
+  margin-top: 0.4rem;
+}
+
 /* ------------------------------------------------------------ Donner son avis */
 
 /* L'adresse du jeu, et l'icône qui la copie : un bouton discret, de 24 px, la taille minimale d'une cible au doigt. */
