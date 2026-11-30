@@ -40,6 +40,11 @@ describe('pages hors du jeu', () => {
     expect(legal).toContain('enregistre l\'adresse IP');
     expect(legal).toContain('supprimés au plus tard deux ans');
     expect(legal).toContain('https://www.cnil.fr/');
+    // La mesure d'audience, décrite là où le réglage du jeu renvoie (#mesure) : le service, et comment la couper.
+    expect(legal).toContain('<h3 id="mesure">');
+    expect(legal).toContain('GoatCounter');
+    expect(legal).toContain('« Mesure d\'audience anonyme »');
+    expect(legal).toContain('Do Not Track');
   });
 
   it('la déclaration d’accessibilité dit « non conforme », faute d’audit, et comment signaler une difficulté', () => {

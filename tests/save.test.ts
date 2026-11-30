@@ -69,7 +69,7 @@ describe('sauvegarde', () => {
     expect(state?.visited).toEqual(['mairie']);
     expect(state?.chapter.phase).toBe('accueil');
     expect(state?.badges).toEqual([]);
-    expect(state?.settings).toEqual({ reducedMotion: true, hazardLayer: null, zoom: null, sound: true, stick: false });
+    expect(state?.settings).toEqual({ reducedMotion: true, hazardLayer: null, zoom: null, sound: true, stick: false, stats: true });
   });
 
   it('nettoie un chapitre sauvegardé : actions, réponses et badges inconnus sont écartés', () => {
@@ -213,6 +213,15 @@ describe('sauvegarde', () => {
     // La nouvelle clé l'emporte : une ancienne partie restée là ne remplace pas la partie en cours.
     storage.setItem(LEGACY_SAVE_KEYS[0], JSON.stringify(newGame({ x: 1, y: 1 })));
     expect(loadGame(storage, context)).toEqual(state);
+  });
+
+  it('garde la mesure d’audience active tant que le joueur ne l’a pas coupée', () => {
+    const storage = memoryStorage();
+    const write = (settings: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, settings }));
+    write({});
+    expect(loadGame(storage, context)?.settings.stats).toBe(true);
+    write({ stats: false });
+    expect(loadGame(storage, context)?.settings.stats).toBe(false);
   });
 
   it('efface la partie', () => {

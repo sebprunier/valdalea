@@ -216,6 +216,8 @@ export function loadGame(storage: KeyValueStore, context: LoadContext): GameStat
       sound: settings.sound !== false,
       // La manette, affichée d'office avant ce réglage, ne l'est plus que si le joueur la demande.
       stick: settings.stick === true,
+      // La mesure d'audience est active tant que le joueur ne l'a pas coupée.
+      stats: settings.stats !== false,
     },
   };
 }

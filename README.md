@@ -4,7 +4,7 @@ Un jeu web pour apprendre à se préparer aux risques majeurs.
 
 Le joueur vient de rejoindre la réserve communale de sécurité civile de Val-d'Aléa, une commune fictive exposée à de nombreux risques : inondation, retrait-gonflement des argiles, chutes de blocs, cavités souterraines, feu de forêt, accident industriel. Il parcourt la commune, prépare son foyer, aide ses voisins et la mairie, puis affronte l'événement et en tire le bilan.
 
-Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, pas de traceur. La partie est enregistrée dans le navigateur du joueur.
+Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, pas de cookie. La partie est enregistrée dans le navigateur du joueur. Une mesure d'audience anonyme (GoatCounter) compte les visites et les étapes des chapitres ; le joueur peut la couper.
 
 > Projet indépendant, sans lien avec les services de l'État. Il n'en reprend ni la charte ni les logos.
 
@@ -90,6 +90,12 @@ Le workflow vérifie que l'étiquette est bien la version de `package.json` et q
 4. Préparer la suivante : `npm version 1.0.0-beta.2 --no-git-tag-version`, et une nouvelle entrée, sans date, en tête du journal.
 
 En développement, `window.valdalea` donne accès au jeu depuis la console du navigateur.
+
+### Mesure d'audience
+
+Pour savoir combien de personnes jouent et où elles s'arrêtent, le jeu compte, de façon anonyme (`src/core/stats.ts`, `src/ui/stats.ts`) : l'ouverture du jeu, `nouvelle-partie`, `prologue-termine`, `chapitre-<id>-commence`, `-vigilance`, `-crise`, `-bilan`, `chapitre-<id>-indice-<tranche>` (l'indice de préparation, par tranche de 25), et `erreur` (la première erreur technique, sans son contenu).
+
+Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcounter.com`, réglée dans `src/content/credits.ts`), sans charger de script tiers : ni cookie, ni identifiant, et GoatCounter n'enregistre ni l'adresse IP ni le navigateur complet. Rien n'est envoyé en développement ni depuis une adresse locale, ni si le joueur a coupé la mesure (téléphone, Paramètres, Réglages), ni si son navigateur demande à ne pas être suivi (Do Not Track, Global Privacy Control). Pour voir ce qui serait envoyé : `?essai=stats` en développement, dans la console. Côté GoatCounter, l'option « Individual pageviews » reste désactivée : il ne garde que des compteurs.
 
 ### Pages hors du jeu
 

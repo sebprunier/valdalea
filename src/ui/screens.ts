@@ -117,7 +117,7 @@ export function createStartDialog(options: StartOptions): DialogHandle {
       { class: 'fine-print' },
       `Un jeu libre de ${CREDITS.author} : crédits et code source dans le téléphone, Paramètres puis « À propos ». `,
       "Version de travail : tous les chapitres ne sont pas encore jouables. ",
-      "Jeu indépendant, sans lien avec les services de l'État. Aucune donnée personnelle n'est collectée. ",
+      "Jeu indépendant, sans lien avec les services de l'État. Aucune donnée personnelle n'est collectée : le jeu compte seulement, de façon anonyme, les visites et les chapitres joués (désactivable dans les réglages). ",
       options.persistent
         ? 'La partie est enregistrée uniquement dans votre navigateur.'
         : "Votre navigateur bloque l'enregistrement local : la partie ne sera pas conservée après la fermeture de la page.",

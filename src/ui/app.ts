@@ -4,6 +4,7 @@ import { mixOf } from '../audio/mix';
 import type { Sound } from '../audio/sound';
 import type { SkyId } from '../content/model';
 import { CURRENT_VERSION } from '../content/nouveautes';
+import { chapterEvent, scoreEvent } from '../core/stats';
 import {
   clockParts,
   formatDuration,
@@ -37,6 +38,7 @@ import { createBrochureViewer } from './brochure';
 import { createDicrimViewer } from './dicrim';
 import { feedbackBox } from './avis';
 import { createAnnouncer, h, icon, isTouchScreen, requireElement } from './dom';
+import type { Stats } from './stats';
 import { createFlow, type Scene } from './flow';
 import { guardBack, guardUnload } from './leave';
 import { createMapLegend } from './legend';
@@ -63,6 +65,8 @@ export interface UiDeps {
   /** La manette de déplacement est-elle affichée (écran tactile) ? */
   isStickShown(): boolean;
   setStick(shown: boolean): void;
+  /** La mesure d'audience, anonyme. */
+  stats: Stats;
 }
 
 export type Panel = 'phone' | 'places' | 'help' | 'mission' | 'legend';
@@ -155,6 +159,7 @@ export function createUi(deps: UiDeps): Ui {
     collectDocuments();
     if (after.phase !== before.phase) {
       for (const news of newsAt(after.phase)) store.update((state) => withNews(state, news));
+      countPhase(before.phase, after.phase);
       if (after.phase === 'bilan') keepRecord();
       return;
     }
@@ -182,7 +187,21 @@ export function createUi(deps: UiDeps): Ui {
   function keepRecord(): void {
     const result = flow.assessment();
     const id = store.get().chapterId;
-    if (result && id) store.update((state) => withRecord(withResult(state, id, state.chapter), id, result.score));
+    if (result && id) {
+      store.update((state) => withRecord(withResult(state, id, state.chapter), id, result.score));
+      deps.stats.event(scoreEvent(id, result.score), `Indice de préparation : ${findChapter(id)?.title ?? id}`);
+    }
+  }
+
+  /** La mesure d'audience compte la fin du prologue, puis les étapes de chaque chapitre : on voit où les joueurs s'arrêtent. */
+  function countPhase(before: Phase, after: Phase): void {
+    if (before === 'accueil' && after === 'libre') {
+      deps.stats.event('prologue-termine', 'Prologue terminé');
+      return;
+    }
+    const id = store.get().chapterId;
+    if (!id || (after !== 'vigilance' && after !== 'crise' && after !== 'bilan')) return;
+    deps.stats.event(chapterEvent(id, after), `${findChapter(id)?.title ?? id} : ${after === 'bilan' ? 'terminé' : after}`);
   }
 
   /** Décerne les badges qui ne tiennent pas à un chapitre, dès qu'ils sont mérités, et le signale sur le téléphone. */
@@ -336,6 +355,7 @@ export function createUi(deps: UiDeps): Ui {
    * les lieux visités et les réglages sont conservés ; le récit ouvre le chapitre.
    */
   function begin(chapterId: string): void {
+    deps.stats.event(chapterEvent(chapterId, 'commence'), `${findChapter(chapterId)?.title ?? chapterId} : commencé`);
     const next = playbookOf(chapterId, store.get().assets);
     store.update((state) => ({ ...withChapter(state, startChapter(state.chapter, next.actions, next.timing)), chapterId, news: state.news.filter((id) => id === 'documents') }));
     // Avec sa mission, le maire remet la fiche officielle du risque : elle rejoint les documents du téléphone.
@@ -462,8 +482,8 @@ export function createUi(deps: UiDeps): Ui {
       confirmLabel: 'Tout recommencer',
     });
     if (confirmed) {
-      const { reducedMotion, zoom, sound: soundOn, stick } = store.get().settings;
-      store.update(() => openedIn(newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn, stick }), CURRENT_VERSION, true));
+      const { reducedMotion, zoom, sound: soundOn, stick, stats } = store.get().settings;
+      store.update(() => openedIn(newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn, stick, stats }), CURRENT_VERSION, true));
       showHazard(0, true);
       game.setFocus(null);
       game.moveTo(commune.spawn);
@@ -527,6 +547,9 @@ export function createUi(deps: UiDeps): Ui {
     setReducedMotion: deps.setReducedMotion,
     isStickShown: deps.isStickShown,
     setStick: deps.setStick,
+    isStatsOn: () => store.get().settings.stats,
+    setStats: (on) => store.update((state) => (state.settings.stats === on ? state : { ...state, settings: { ...state.settings, stats: on } })),
+    statsRefusedByBrowser: deps.stats.refusedByBrowser,
     isSoundOn: () => store.get().settings.sound,
     setSound,
     replayChapter,
@@ -541,6 +564,7 @@ export function createUi(deps: UiDeps): Ui {
     onNewGame: async () => {
       if (deps.hasSave && !(await restart())) return;
       startDialog.close();
+      deps.stats.event('nouvelle-partie', 'Nouvelle partie');
       // Sans manette, rien à l'écran ne dit qu'on se déplace en touchant la carte : on le dit une fois, au début.
       if (isTouchScreen() && !deps.isStickShown()) toast('Touchez la carte pour vous déplacer : le personnage s’y rend par les rues. Gardez le doigt appuyé et glissez pour le diriger.');
     },
