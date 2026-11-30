@@ -7,7 +7,7 @@ Les originaux des images du jeu. Ils ne sont pas publiés tels quels : le jeu n'
 
 ## Origine
 
-Ces images ont été générées par intelligence artificielle, avec ChatGPT (OpenAI), en novembre 2026 : d'abord la planche, puis chaque portrait, dans la même conversation et dans le même style. Les prompts utilisés sont dans l'issue [#14](https://github.com/sebprunier/valdalea/issues/14). Les personnages sont fictifs.
+Ces images ont été générées par intelligence artificielle, avec ChatGPT (OpenAI), modèle GPT-6.2 en effort moyen, en novembre 2026 : d'abord la planche, puis chaque portrait, dans la même conversation et dans le même style. Les prompts utilisés sont dans l'issue [#14](https://github.com/sebprunier/valdalea/issues/14). Les personnages sont fictifs.
 
 ## Refaire les portraits du jeu
 
