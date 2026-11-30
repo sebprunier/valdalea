@@ -1,0 +1,159 @@
+/*
+ * Les pages hors du jeu (mentions légales et données personnelles, déclaration d'accessibilité) : du texte, à lire
+ * sans lancer de partie. Les couleurs et le focus sont ceux du jeu ; la mise en page, celle d'un document.
+ */
+
+:root {
+  --ink: #1b2733;
+  --ink-soft: #46535f;
+  --paper: #fbf8f1;
+  --paper-2: #f1ebdf;
+  --line: #cfc5b3;
+  --accent: #b93d0a;
+  --accent-dark: #8f2e06;
+  --focus: #0a53c2;
+  --radius: 0.625rem;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.6 var(--font);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent-dark);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.page-header {
+  padding: 0.9rem 1.25rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.page-header a {
+  color: var(--paper);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.page-header a:hover {
+  text-decoration: underline;
+}
+
+.page-header p {
+  margin: 0.1rem 0 0;
+  color: #d8d2c4;
+  font-size: 0.9375rem;
+}
+
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.page h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.page h2 {
+  margin: 2.25rem 0 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.5rem;
+}
+
+.page h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1875rem;
+}
+
+.page p,
+.page ul {
+  margin: 0 0 0.9rem;
+}
+
+.page li + li {
+  margin-top: 0.35rem;
+}
+
+.page__updated {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.page__toc {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.page__toc ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* Ce qui compte le plus dans une page : l'état de conformité, par exemple. */
+.page__key {
+  padding: 0.75rem 1rem;
+  border-left: 0.4rem solid var(--accent);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.page-footer {
+  padding: 1.25rem;
+  border-top: 1px solid var(--line);
+  background: var(--paper-2);
+  font-size: 0.9375rem;
+}
+
+.page-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}

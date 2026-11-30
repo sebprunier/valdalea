@@ -6,6 +6,11 @@ export const isTouchScreen = (): boolean => window.matchMedia('(pointer: coarse)
 type Child = Node | string | null | undefined | false;
 type Attributes = Record<string, string | boolean | undefined>;
 
+/** Un lien qui s'ouvre dans un nouvel onglet (le jeu reste ouvert), et qui le dit aux lecteurs d'écran. */
+export function newTabLink(label: string, url: string): HTMLAnchorElement {
+  return h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label, h('span', { class: 'sr-only' }, ' (nouvelle fenêtre)'));
+}
+
 /** Crée un élément HTML. Une valeur `true` donne un attribut booléen ; `false` ou `undefined` l'omet. */
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,

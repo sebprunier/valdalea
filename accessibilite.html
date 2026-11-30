@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Déclaration d'accessibilité — Val-d'Aléa</title>
+    <meta name="description" content="Accessibilité de Val-d'Aléa : non conforme, faute d'audit pour l'instant. Ce qui a été fait, ce qui reste à vérifier, et comment signaler une difficulté." />
+    <link rel="canonical" href="https://www.valdalea.fr/accessibilite.html" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2733'/%3E%3Cpath d='M4 21c5-5 9 3 14-2s6-1 10-4' fill='none' stroke='%23a3cfe8' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='5' fill='%23ea6a22'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles/pages.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="page-header">
+      <a href="./">Val-d'Aléa</a>
+      <p>Un jeu pour se préparer aux risques majeurs</p>
+    </header>
+
+    <main id="contenu" class="page">
+      <h1>Déclaration d'accessibilité</h1>
+      <p class="page__updated">Établie le 30 novembre 2026.</p>
+
+      <p>Val-d'Aléa veut pouvoir être joué par tous, quelle que soit la façon de lire, de voir, d'entendre ou de se servir d'un ordinateur ou d'un téléphone. Cette déclaration, publiée volontairement sur le modèle du référentiel général d'amélioration de l'accessibilité (RGAA), s'applique au site <a href="https://www.valdalea.fr/">www.valdalea.fr</a>.</p>
+
+      <h2>État de conformité</h2>
+      <p class="page__key"><strong>Val-d'Aléa est non conforme avec le RGAA</strong> : il n'a encore fait l'objet d'aucun audit de conformité. Un audit, critère par critère, est prévu avant la sortie du jeu ; cette déclaration sera alors mise à jour avec ses résultats.</p>
+
+      <h2>Ce qui a été fait pour l'accessibilité</h2>
+      <p>Sans audit, rien de ceci n'est garanti ; c'est ce que le jeu a été conçu pour respecter.</p>
+      <ul>
+        <li>L'interface est écrite en HTML sémantique ; les fenêtres utilisent l'élément natif <code>&lt;dialog&gt;</code>.</li>
+        <li>Tout se fait au clavier, et le focus reste visible. Sur un écran tactile, on se déplace en touchant la carte ; une manette de déplacement peut s'y ajouter, dans les réglages.</li>
+        <li>La carte et les illustrations ne sont pas indispensables : dans le téléphone, la liste des lieux (touche L) et le carnet de mission (touche M) en sont l'alternative, et chaque carte de risque est décrite en toutes lettres.</li>
+        <li>Rien n'est chronométré : le temps du jeu n'avance que lorsque le joueur agit ou se déplace, et le récit attend toujours le joueur.</li>
+        <li>Aucune information ne repose sur la couleur seule : niveaux de vigilance, zones des cartes, état des gestes, résultats du bilan.</li>
+        <li>Les animations se désactivent, et suivent par défaut le réglage du système.</li>
+        <li>Le son est un décor : tout ce qu'il dit est aussi écrit à l'écran. Il ne démarre qu'après un premier geste et se coupe d'un bouton toujours visible.</li>
+        <li>Les portraits des personnages sont décoratifs : leur nom est toujours écrit à côté.</li>
+      </ul>
+
+      <h2>Contenus non accessibles</h2>
+      <p>La liste des défauts sera établie par l'audit. Sont déjà connus :</p>
+      <ul>
+        <li>La carte de la commune est un dessin (Canvas) : un lecteur d'écran ne peut pas la lire. La liste des lieux et le carnet de mission en donnent l'équivalent.</li>
+        <li>Les vues rapprochées des lieux sont des dessins ; ce qu'il y a à faire sur place est repris dans la liste des gestes, à côté.</li>
+        <li>Le jeu n'a pas encore été essayé de façon systématique avec les lecteurs d'écran (VoiceOver, NVDA), ni sur tous les navigateurs et appareils.</li>
+      </ul>
+
+      <h2>Établissement de cette déclaration</h2>
+      <ul>
+        <li>Technologies utilisées : HTML, CSS, JavaScript, SVG, Canvas, Web Audio.</li>
+        <li>Vérifications faites à ce jour : dans Chrome, sur ordinateur, au clavier et à la souris, et avec un écran de téléphone simulé. Ce ne sont pas des vérifications d'audit.</li>
+      </ul>
+
+      <h2>Signaler une difficulté</h2>
+      <p>Si vous n'arrivez pas à accéder à un contenu ou à une fonctionnalité du jeu, écrivez à <a href="mailto:contact@valdalea.fr">contact@valdalea.fr</a>, en disant ce qui vous bloque, et avec quel appareil, quel navigateur et, le cas échéant, quelle aide technique. Nous chercherons à vous donner accès au contenu autrement, et à corriger le défaut.</p>
+
+      <p><a href="./">Revenir au jeu</a></p>
+    </main>
+
+    <footer class="page-footer">
+      <ul>
+        <li><a href="./">Jouer à Val-d'Aléa</a></li>
+        <li><a href="./mentions-legales.html">Mentions légales et données personnelles</a></li>
+        <li><a href="./accessibilite.html" aria-current="page">Accessibilité : non conforme</a></li>
+      </ul>
+    </footer>
+  </body>
+</html>

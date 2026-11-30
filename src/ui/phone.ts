@@ -16,7 +16,7 @@ import { createChaptersView } from './chapters';
 import { createDialog } from './dialog';
 import { legendContent } from './legend';
 import { badgeList, bilanContent, bulletinContent, lexiconEntry, sourceList } from './documents';
-import { h, icon, isTouchScreen, type IconName } from './dom';
+import { h, icon, isTouchScreen, newTabLink, type IconName } from './dom';
 import { formatDistance, type PlaceInfo } from './screens';
 
 /**
@@ -623,7 +623,7 @@ export function createPhone(deps: PhoneDeps): Phone {
 
   // ---------------------------------------------------------------- À propos
   /** Lien vers l'extérieur : il s'ouvre dans un nouvel onglet, et le dit. */
-  const external = (label: string, url: string): HTMLElement => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label, h('span', { class: 'sr-only' }, ' (nouvelle fenêtre)'));
+  const external = newTabLink;
   const aboutView = h(
     'div',
     { class: 'stack about' },
@@ -651,7 +651,10 @@ export function createPhone(deps: PhoneDeps): Phone {
     h('p', null, "Projet indépendant, sans lien avec les services de l'État. En cas de doute, la source officielle fait foi."),
     h('h3', null, 'Vos données'),
     h('p', null, "Le jeu ne collecte rien : pas de compte, pas de traceur, pas de serveur. La partie est enregistrée dans votre navigateur, et nulle part ailleurs."),
+    h('p', null, 'Comme tout hébergeur, GitHub, qui héberge le site, enregistre l’adresse IP des visiteurs, pour des raisons de sécurité.'),
     h('p', null, `Si vous écrivez à ${CREDITS.contact}, votre message part de votre messagerie : le jeu, lui, n’envoie rien.`),
+    h('h3', null, 'Informations légales'),
+    h('ul', { class: 'bullets' }, h('li', null, external(CREDITS.pages.legal.label, CREDITS.pages.legal.url)), h('li', null, external(CREDITS.pages.accessibility.label, CREDITS.pages.accessibility.url))),
   );
 
   // ------------------------------------------------------------- Paramètres
