@@ -659,7 +659,7 @@ export const HIVER: ChapterContent = {
   opening: STORY.debut,
   period: { preparation: 'la matinée', vigilance: "l'alerte" },
   alerts: { preparation: 'Le temps presse : il vous reste {reste} avant 14 heures.', vigilance: 'Le nuage approche : il vous reste {reste} pour fermer et calfeutrer la maison.' },
-  hazardApp: 'alertes',
+  hazardApp: 'messages',
   alertInfo: {
     title: "Le signal national d'alerte",
     text: "Une sirène qui retentit trois fois pendant 1 minute et 41 secondes : c'est le signal d'alerte. Dès qu'on l'entend, on se met à l'abri dans un bâtiment en dur. La fin de l'alerte est donnée par un autre signal sonore, de 30 secondes.",

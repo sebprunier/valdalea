@@ -28,7 +28,7 @@ const elevation = buildElevation(commune);
 // --------------------------------------------------------------- Sauvegarde
 const { storage, persistent } = browserStorage();
 const saved = loadGame(storage, saveContext(commune, grid));
-// Une partie qui revient après une mise à jour voit la pastille de l'application Nouveautés.
+// Une partie qui revient après une mise à jour voit la pastille des Nouveautés (dans Paramètres).
 const store = new Store<GameState>(openedIn(saved ?? newGame(commune.spawn), CURRENT_VERSION, saved === null));
 
 let saveTimer = 0;

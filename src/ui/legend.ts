@@ -140,7 +140,7 @@ export function createMapLegend(deps: MapLegendDeps): MapLegend {
     layerBox.replaceChildren(
       h('h3', null, `Carte de risque affichée : ${RISK_NAMES[risk].toLowerCase()}`),
       h('ul', { class: 'legend-list' }, ...legendOf(risk).map((entry) => h('li', null, h('span', { class: 'legend-list__swatch', style: entry.swatch, 'aria-hidden': 'true' }), entry.label))),
-      h('p', { class: 'fine-print' }, "C'est une carte du DICRIM, posée sur le plan : elle montre où le risque existe, pas ce qui se passe en ce moment. Vous pouvez en changer dans le téléphone, application Carte."),
+      h('p', { class: 'fine-print' }, "C'est une carte du DICRIM, posée sur le plan : elle montre où le risque existe, pas ce qui se passe en ce moment. Vous pouvez en changer dans le téléphone, application Plan."),
       hide,
     );
   }

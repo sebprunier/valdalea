@@ -2,7 +2,7 @@ import pkg from '../../package.json';
 
 /**
  * Qui a fait le jeu, sous quelles licences, et où le trouver. Affiché dans le
- * téléphone, application « À propos ».
+ * téléphone, Paramètres puis « À propos ».
  */
 export const CREDITS = {
   name: "Val-d'Aléa",

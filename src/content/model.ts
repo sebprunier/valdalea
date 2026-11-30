@@ -169,10 +169,10 @@ export interface StoryCard {
 export interface Bulletin {
   id: string;
   /**
-   * Où le téléphone le range : un message (la mairie écrit au réserviste) va dans
-   * la messagerie ; une alerte (bulletin de vigilance, FR-Alert) dans l'application Alertes.
+   * Ce qu'il est, et donc où le téléphone le range : un message (la mairie écrit au réserviste) et une alerte
+   * (FR-Alert) vont dans les Messages ; un bulletin de vigilance (Vigicrues), dans l'application Météo.
    */
-  kind: 'message' | 'alerte';
+  kind: 'message' | 'alerte' | 'vigilance';
   /** Émetteur affiché en tête du message. */
   from: string;
   title: string;
@@ -273,12 +273,12 @@ export interface ChapterContent {
   /** Message « le temps presse » de chaque phase minutée ; `{reste}` y est remplacé par le temps restant. */
   alerts: Record<'preparation' | 'vigilance', string>;
   /** Application du téléphone qu'ouvre l'indicateur de danger. */
-  hazardApp: 'alertes' | 'meteo';
+  hazardApp: 'meteo' | 'messages';
   /** Ce qu'est cet indicateur, d'après sa source officielle : affiché dans l'application Météo. */
   hazardInfo?: { title: string; text: string; sources: string[] };
   /**
    * Pour un risque sans échelle de vigilance (l'accident industriel) : ce qu'est son alerte, d'après sa source
-   * officielle. L'application Alertes l'affiche à la place des quatre niveaux de la vigilance crues.
+   * officielle. L'application Messages l'affiche en tête, avec l'alerte en cours.
    */
   alertInfo?: { title: string; text: string; sources: string[] };
   /** La vigilance, la crise et le bilan. Sans ce script, seule la préparation du chapitre existe : la suite est en cours d'écriture. */

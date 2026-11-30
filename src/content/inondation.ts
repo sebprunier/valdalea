@@ -422,7 +422,7 @@ export const BADGES: BadgeDef[] = [
 
 export const BULLETIN_JAUNE: Bulletin = {
   id: 'jaune',
-  kind: 'alerte',
+  kind: 'vigilance',
   from: 'Vigilance crues',
   title: 'La Follette en vigilance jaune',
   paragraphs: [
@@ -435,7 +435,7 @@ export const BULLETIN_JAUNE: Bulletin = {
 
 export const BULLETIN_ORANGE: Bulletin = {
   id: 'orange',
-  kind: 'alerte',
+  kind: 'vigilance',
   from: 'Vigilance crues',
   title: 'La Follette en vigilance orange',
   paragraphs: [
@@ -653,7 +653,7 @@ export const AUTOMNE: ChapterContent = {
   opening: STORY.debut,
   period: { preparation: 'la journée', vigilance: 'la matinée' },
   alerts: { preparation: 'Le temps presse : il vous reste {reste} avant la nuit.', vigilance: "L'eau monte : il vous reste {reste} pour vous mettre à l'abri." },
-  hazardApp: 'alertes',
+  hazardApp: 'meteo',
   crisis: {
     hazard: 'crue',
     name: 'La crue',

@@ -17,7 +17,7 @@ export interface Settings {
 }
 
 /** Applications du téléphone qui peuvent signaler une nouveauté. */
-export const NEWS_IDS = ['messages', 'alertes', 'documents', 'chapitres', 'badges', 'nouveautes'] as const;
+export const NEWS_IDS = ['messages', 'meteo', 'documents', 'chapitres', 'nouveautes'] as const;
 export type NewsId = (typeof NEWS_IDS)[number];
 
 /** Ce qu'il faut garder d'un chapitre mené au bout pour en redonner le bilan : les gestes accomplis et les décisions prises. */
@@ -96,14 +96,14 @@ export function withoutNews(state: GameState, id: NewsId): GameState {
 
 /**
  * À l'ouverture du jeu, dans la version `version`. Une nouvelle partie n'a rien à découvrir : elle part de cette
- * version. Une partie qui n'en a pas encore vu les nouveautés reçoit la pastille de l'application Nouveautés.
+ * version. Une partie qui n'en a pas encore vu les nouveautés reçoit la pastille des Nouveautés (dans Paramètres).
  */
 export function openedIn(state: GameState, version: string, fresh: boolean): GameState {
   if (fresh) return { ...state, seenVersion: version };
   return state.seenVersion === version ? state : withNews(state, 'nouveautes');
 }
 
-/** Le joueur a ouvert l'application Nouveautés : celles de la version `version` sont vues. */
+/** Le joueur a ouvert la page Nouveautés : celles de la version `version` sont vues. */
 export function newsSeen(state: GameState, version: string): GameState {
   const after = withoutNews(state, 'nouveautes');
   return after.seenVersion === version ? after : { ...after, seenVersion: version };

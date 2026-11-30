@@ -19,10 +19,11 @@ import { h, icon, isTouchScreen, type IconName } from './dom';
 import { formatDistance, type PlaceInfo } from './screens';
 
 /**
- * Le téléphone du joueur : c'est la télécommande du jeu. On y choisit ses
- * chapitres, on y retrouve le plan et la liste des lieux, la météo, la vigilance
- * et les alertes reçues, le DICRIM, le lexique, le bilan et les réglages. Une
- * pastille signale les applications où quelque chose de nouveau attend d'être regardé.
+ * Le téléphone du joueur : c'est la télécommande du jeu, en six applications. Chapitres (leurs bilans, les
+ * badges), Plan (la carte, les cartes de risque, la liste des lieux), Météo (le temps, les prévisions, la
+ * vigilance), Messages (la mairie, FR-Alert, l'usine), Documents (le DICRIM, les livrets, les fiches officielles,
+ * le lexique), Paramètres (réglages, nouveautés, avis, à propos). Une pastille signale les applications où quelque
+ * chose de nouveau attend d'être regardé.
  */
 
 /** Le temps qu'il fait et celui qui vient, tels que l'application Météo les présente. */
@@ -88,56 +89,60 @@ export interface PhoneDeps {
   restart(): Promise<boolean>;
 }
 
-export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'carte' | 'carnet' | 'meteo' | 'messages' | 'alertes' | 'documents' | 'lexique' | 'badges' | 'nouveautes' | 'avis' | 'reglages' | 'apropos';
+/**
+ * Où ouvrir le téléphone : une application, ou une page de l'une d'elles. `lieux` ouvre le Plan sur sa liste des
+ * lieux (la touche L) : l'alternative à la carte, pour jouer au clavier ou au lecteur d'écran. `vigilance` ouvre la
+ * Météo sur le danger du moment (vigilance crues, Météo des forêts) : c'est ce qu'ouvre l'indicateur de danger.
+ */
+export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'plan' | 'lieux' | 'meteo' | 'vigilance' | 'messages' | 'documents' | 'parametres' | 'reglages' | 'nouveautes' | 'avis' | 'apropos';
 
 export interface Phone {
   /** Ouvre le téléphone, sur l'écran des applications ou directement dans l'une d'elles. */
   open(returnFocus: HTMLElement | null, view?: PhoneView): void;
   /**
-   * Un message ou une alerte vient d'arriver : le téléphone s'ouvre dessus, dans la
-   * messagerie ou dans l'application Alertes. Rendu quand le joueur l'a refermé.
+   * Un message, une alerte ou un bulletin de vigilance vient d'arriver : le téléphone s'ouvre dessus, dans les
+   * Messages ou, pour la vigilance, dans la Météo. Rendu quand le joueur l'a refermé.
    */
   read(bulletin: Bulletin, returnFocus: HTMLElement | null): Promise<void>;
   /** Ouvre le téléphone sur le bilan d'un chapitre mené au bout. */
   openBilan(returnFocus: HTMLElement | null, chapterId: string): void;
 }
 
-type View = PhoneView;
+/** Les pages du téléphone (`lieux` et `vigilance` n'en sont pas : ce sont le Plan et la Météo, ouverts plus bas). */
+type View = Exclude<PhoneView, 'lieux' | 'vigilance'>;
 
 const isNews = (view: string): view is NewsId => (NEWS_IDS as readonly string[]).includes(view);
 
-/** Les applications. (Le bilan d'un chapitre n'en est pas une : on y arrive par son chapitre.) */
-const APPS: Array<{ view: Exclude<View, 'accueil' | 'bilan'>; label: string; icon: IconName }> = [
-  { view: 'chapitres', label: 'Chapitres', icon: 'carnet' },
-  { view: 'carte', label: 'Carte', icon: 'carte' },
-  { view: 'carnet', label: 'Lieux', icon: 'lieux' },
-  { view: 'meteo', label: 'Météo', icon: 'eclaircie' },
-  { view: 'messages', label: 'Messages', icon: 'message' },
-  { view: 'alertes', label: 'Alertes', icon: 'alerte' },
-  { view: 'documents', label: 'Documents', icon: 'document' },
-  { view: 'lexique', label: 'Lexique', icon: 'aide' },
-  { view: 'badges', label: 'Badges', icon: 'medaille' },
-  { view: 'nouveautes', label: 'Nouveautés', icon: 'etoile' },
-  { view: 'avis', label: 'Mon avis', icon: 'avis' },
-  { view: 'reglages', label: 'Réglages', icon: 'reglages' },
-  { view: 'apropos', label: 'À propos', icon: 'info' },
+/** Les six applications, et la nouveauté que signale la pastille de chacune. */
+const APPS: Array<{ view: View; label: string; icon: IconName; news: NewsId | null }> = [
+  { view: 'chapitres', label: 'Chapitres', icon: 'carnet', news: 'chapitres' },
+  { view: 'plan', label: 'Plan', icon: 'carte', news: null },
+  { view: 'meteo', label: 'Météo', icon: 'eclaircie', news: 'meteo' },
+  { view: 'messages', label: 'Messages', icon: 'message', news: 'messages' },
+  { view: 'documents', label: 'Documents', icon: 'document', news: 'documents' },
+  { view: 'parametres', label: 'Paramètres', icon: 'reglages', news: 'nouveautes' },
+];
+
+/** Les pages de l'application Paramètres. */
+const SETTINGS_PAGES: Array<{ view: View; label: string; icon: IconName; news: NewsId | null }> = [
+  { view: 'reglages', label: 'Réglages', icon: 'reglages', news: null },
+  { view: 'nouveautes', label: 'Nouveautés', icon: 'etoile', news: 'nouveautes' },
+  { view: 'avis', label: 'Donner mon avis', icon: 'avis', news: null },
+  { view: 'apropos', label: 'À propos', icon: 'info', news: null },
 ];
 
 const TITLES: Record<View, string> = {
   accueil: 'Téléphone',
   chapitres: 'Chapitres',
-  carte: 'Carte',
-  carnet: 'Lieux de la commune',
-  meteo: 'Météo',
-  messages: 'Messages',
-  alertes: 'Vigilance et alertes',
-  documents: 'Documents',
-  lexique: 'Lexique',
   bilan: 'Bilan',
-  badges: 'Badges',
+  plan: 'Plan de la commune',
+  meteo: 'Météo et vigilance',
+  messages: 'Messages',
+  documents: 'Documents',
+  parametres: 'Paramètres',
+  reglages: 'Réglages',
   nouveautes: 'Nouveautés',
   avis: 'Donner mon avis',
-  reglages: 'Réglages',
   apropos: 'À propos',
 };
 
@@ -145,22 +150,23 @@ export function createPhone(deps: PhoneDeps): Phone {
   const { commune } = deps;
   const dialog = createDialog({ id: 'telephone', title: TITLES.accueil, className: 'dialog--phone' });
 
-  /** D'où l'on vient : le bilan d'un chapitre se referme sur la liste des chapitres, le reste sur les applications. */
-  const parentOf = (view: View): View => (view === 'bilan' ? 'chapitres' : 'accueil');
+  /** D'où l'on vient : le bilan d'un chapitre se referme sur les chapitres, une page des Paramètres sur leur menu, le reste sur les applications. */
+  const parentOf = (view: View): View => (view === 'bilan' ? 'chapitres' : SETTINGS_PAGES.some((page) => page.view === view) ? 'parametres' : 'accueil');
   let shown: View = 'accueil';
   const backLabel = h('span', null, 'Applications');
   const back = h('button', { type: 'button', class: 'button button--small phone__back' }, icon('retour'), backLabel);
   back.addEventListener('click', () => show(parentOf(shown)));
 
   // ----------------------------------------------------------- Applications
-  const appDots = new Map<string, HTMLElement>();
+  // La pastille est doublée d'un texte : « nouveau », lu par les lecteurs d'écran.
+  const newsDot = (): HTMLElement => h('span', { class: 'app__news', hidden: true }, h('span', { class: 'sr-only' }, ' — nouveau'));
+  const appDots = new Map<NewsId, HTMLElement>();
   const home = h(
     'ul',
     { class: 'apps' },
     ...APPS.map((app) => {
-      // La pastille est doublée d'un texte : « nouveau », lu par les lecteurs d'écran.
-      const dot = h('span', { class: 'app__news', hidden: true }, h('span', { class: 'sr-only' }, ' — nouveau'));
-      appDots.set(app.view, dot);
+      const dot = app.news ? newsDot() : null;
+      if (app.news && dot) appDots.set(app.news, dot);
       const button = h('button', { type: 'button', class: 'app' }, h('span', { class: 'app__icon' }, icon(app.icon)), app.label, dot);
       button.addEventListener('click', () => show(app.view));
       return h('li', null, button);
@@ -187,13 +193,14 @@ export function createPhone(deps: PhoneDeps): Phone {
 
   function renderHome(): void {
     const { news } = deps.getState();
-    for (const [view, dot] of appDots) dot.hidden = !news.some((id) => id === view);
+    for (const [id, dot] of appDots) dot.hidden = !news.includes(id);
   }
 
-  // ------------------------------------------------------------------ Carte
+  // ------------------------------------------------------------------- Plan
+  // La carte de la commune, et sous elle la liste des lieux, où l'on se rend d'un geste : la liste est
+  // l'alternative à la carte. Les numéros de la carte sont ceux de la liste.
   const mapCanvas = h('canvas', { class: 'minimap', role: 'img' });
   const mapWhere = h('p', { class: 'phone__where' });
-  const mapLegend = h('ol', { class: 'legend' });
   // Couches de risque : une seule à la fois, comme sur les cartes officielles.
   const layerInputs = new Map<string, HTMLInputElement>();
   const layerChoice = (value: string, label: string): HTMLElement => {
@@ -215,15 +222,19 @@ export function createPhone(deps: PhoneDeps): Phone {
   );
   const legendButton = h('button', { type: 'button', class: 'button button--small' }, 'Légende de la carte');
   legendButton.addEventListener('click', () => deps.openLegend());
+  // La liste des lieux : la touche L y mène directement, le focus sur son titre.
+  const placesHeading = h('h3', { tabindex: '-1' }, 'Lieux');
+  const placesView = h('div', { class: 'stack' });
   const mapView = h(
     'div',
     { class: 'stack' },
     mapWhere,
     mapCanvas,
-    h('p', { class: 'fine-print' }, 'Votre position est le point orange. Les numéros renvoient à la liste ci-dessous.'),
+    h('p', { class: 'fine-print' }, 'Votre position est le point orange. Les numéros renvoient à la liste des lieux, plus bas.'),
     legendButton,
     mapZoneField,
-    mapLegend,
+    placesHeading,
+    placesView,
   );
 
   function renderMap(): void {
@@ -234,14 +245,9 @@ export function createPhone(deps: PhoneDeps): Phone {
     mapWhere.textContent = `Vous êtes ici : ${deps.getSectorName()}.`;
     mapCanvas.setAttribute(
       'aria-label',
-      `Plan de ${commune.name}. Vous êtes dans le secteur ${deps.getSectorName()}. Les lieux du plan sont repris dans la liste numérotée qui suit.`,
+      `Plan de ${commune.name}. Vous êtes dans le secteur ${deps.getSectorName()}. Les lieux du plan sont repris dans la liste des lieux qui suit.`,
     );
-
-    mapLegend.replaceChildren(
-      ...commune.places.map((place) =>
-        h('li', null, place.name, state.visited.includes(place.id) ? h('span', { class: 'tag' }, icon('coche'), 'déjà visité') : null),
-      ),
-    );
+    renderPlaces();
 
     const cssWidth = mapCanvas.clientWidth || 300;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
@@ -291,8 +297,6 @@ export function createPhone(deps: PhoneDeps): Phone {
   // ------------------------------------------------------------------ Lieux
   // La liste de tous les lieux, groupés par secteur : c'est l'alternative à la carte.
   // Tout ce que la carte permet d'atteindre doit rester atteignable d'ici.
-  const placesView = h('div', { class: 'stack' });
-
   function renderPlaces(): void {
     const { visited } = deps.getState();
     const player = deps.getPlayer();
@@ -308,6 +312,8 @@ export function createPhone(deps: PhoneDeps): Phone {
           h(
             'span',
             { class: 'place-row__name' },
+            // Le numéro du lieu sur la carte, juste au-dessus : un repère pour l'œil, que la liste n'a pas besoin de lire.
+            h('span', { class: 'place-row__number', 'aria-hidden': 'true' }, String(commune.places.indexOf(place) + 1)),
             place.name,
             pending > 0 ? h('span', { class: 'tag tag--todo' }, pending > 1 ? `${pending} gestes possibles` : '1 geste possible') : null,
             exposed ? h('span', { class: 'tag tag--alert' }, 'en zone de risque') : null,
@@ -331,99 +337,37 @@ export function createPhone(deps: PhoneDeps): Phone {
   /** Pastille d'un niveau de danger : sa couleur est doublée par sa forme, et par le texte qui la suit. */
   const swatch = (level: VigilanceLevel): HTMLElement => h('span', { class: 'swatch', 'data-level': level, 'aria-hidden': 'true' });
 
-  // ------------------------------------------------------------------ Météo
-  const weatherView = h('div', { class: 'stack' });
-
-  function renderWeather(): void {
-    const weather = deps.getWeather();
-    weatherView.replaceChildren(
-      h('p', { class: 'weather-now' }, h('span', { class: 'weather-now__icon' }, icon(weather.icon)), weather.label),
-      h('dl', { class: 'facts' }, h('dt', null, 'La Follette'), h('dd', null, `${weather.river[0].toUpperCase()}${weather.river.slice(1)}.`)),
-      h('h3', null, 'Prévisions'),
-      weather.forecast.length === 0
-        ? h('p', null, 'Rien à signaler pour les jours qui viennent.')
-        : h('ul', { class: 'forecast' }, ...weather.forecast.map((day) => h('li', null, h('span', { class: 'forecast__icon' }, icon(day.icon)), h('span', null, h('strong', null, `${day.when}. `), day.text)))),
-      ...(weather.hazard
-        ? [
-            h('h3', null, weather.hazard.title),
-            h('p', { class: 'level-name' }, swatch(weather.hazard.level), weather.hazard.indicator),
-            h('p', null, weather.hazard.text),
-            sourceList(weather.hazard.sources),
-          ]
-        : []),
-      h('p', { class: 'fine-print' }, 'Les messages des autorités sont dans l’application Alertes.'),
-    );
-  }
-
-  // ---------------------------------------------------- Messages et alertes
-  /** Le message ou l'alerte qui vient d'arriver, tant que le joueur est en train de le lire. */
+  // ---------------------------------------------------- Messages et bulletins
+  /** Le message, l'alerte ou le bulletin qui vient d'arriver, tant que le joueur est en train de le lire. */
   let reading: Bulletin | null = null;
 
   const bulletinCard = (bulletin: Bulletin): HTMLElement => h('article', { class: `bulletin bulletin--${bulletin.kind}` }, h('h4', null, bulletin.title), bulletinContent(bulletin));
+
+  const ARRIVALS: Record<Bulletin['kind'], string> = { message: 'Nouveau message', alerte: 'Nouvelle alerte', vigilance: 'Nouveau bulletin de vigilance' };
 
   /** Ce qui vient d'arriver, seul à l'écran, avec de quoi dire qu'on l'a lu. */
   function arrival(bulletin: Bulletin): HTMLElement[] {
     const ok = h('button', { type: 'button', class: 'button button--primary' }, 'Compris');
     ok.addEventListener('click', () => dialog.close());
-    return [h('p', { class: 'phone__arrival' }, bulletin.kind === 'alerte' ? 'Nouvelle alerte' : 'Nouveau message'), bulletinCard(bulletin), h('div', { class: 'dialog__actions' }, ok)];
+    return [h('p', { class: 'phone__arrival' }, ARRIVALS[bulletin.kind]), bulletinCard(bulletin), h('div', { class: 'dialog__actions' }, ok)];
   }
 
-  const messagesView = h('div', { class: 'stack' });
+  // ------------------------------------------------------------------ Météo
+  // Le temps qu'il fait et celui qui vient ; et les dangers qui se lisent avec la météo : la vigilance crues, avec
+  // ses bulletins, et la Météo des forêts.
+  const weatherView = h('div', { class: 'stack' });
+  /** Le titre de la première partie « danger » de la Météo, tel que le dernier affichage l'a posé. */
+  let dangerHeading: HTMLElement | null = null;
 
-  function renderMessages(): void {
-    if (reading?.kind === 'message') {
-      messagesView.replaceChildren(...arrival(reading));
-      return;
-    }
-    const messages = deps.getBulletins().filter((bulletin) => bulletin.kind === 'message');
-    messagesView.replaceChildren(
-      ...(messages.length === 0 ? [h('p', null, 'Aucun message pour le moment. C’est ici que la mairie vous écrira.')] : messages.map(bulletinCard)),
-      h('p', { class: 'fine-print' }, 'Les bulletins de vigilance et les alertes sont dans l’application Alertes.'),
-    );
-  }
-
-  const alertsView = h('div', { class: 'stack' });
-
-  function renderAlerts(): void {
-    if (reading?.kind === 'alerte') {
-      alertsView.replaceChildren(...arrival(reading));
-      return;
-    }
-    const vigilance = deps.getVigilance();
-    const bulletins = deps.getBulletins().filter((bulletin) => bulletin.kind === 'alerte');
-    const received = [h('h3', null, 'Alertes reçues'), ...(bulletins.length === 0 ? [h('p', null, 'Aucune alerte pour le moment.')] : bulletins.map(bulletinCard))];
-    const alert = deps.getAlert();
-    if (alert) {
-      // Accident industriel : pas de niveaux de vigilance, mais une alerte, et un signal à reconnaître.
-      alertsView.replaceChildren(
-        h('h3', null, 'En ce moment'),
-        h('p', { class: 'level-name' }, swatch(alert.level), alert.indicator),
-        ...received,
-        h('h3', null, alert.title),
-        h('p', null, alert.text),
-        sourceList(alert.sources),
-        h('p', { class: 'fine-print' }, 'Les messages de la mairie sont dans l’application Messages.'),
-      );
-      return;
-    }
-    if (vigilance === null) {
-      // Chapitre sans vigilance crues : l'application ne garde que les alertes.
-      alertsView.replaceChildren(...received, h('p', { class: 'fine-print' }, 'Le niveau de danger de feu de forêt est dans l’application Météo ; les messages de la mairie, dans l’application Messages.'));
-      return;
-    }
+  /** La vigilance crues : le niveau du moment, les bulletins reçus, et l'échelle des quatre niveaux. */
+  function vigilanceSection(vigilance: VigilanceLevel): HTMLElement[] {
     const current = VIGILANCE_SCALE.levels.find((level) => level.id === vigilance) ?? VIGILANCE_SCALE.levels[0];
-    alertsView.replaceChildren(
-      h('h3', null, 'En ce moment'),
-      h(
-        'dl',
-        { class: 'facts' },
-        h('dt', null, 'Vigilance crues'),
-        h('dd', null, h('span', { class: 'level-name' }, swatch(current.id), current.name), ` — ${current.meaning}`),
-      ),
-      ...received,
-      h('h3', null, 'Les quatre niveaux de vigilance'),
-      h('p', null, VIGILANCE_SCALE.intro),
-      h(
+    const bulletins = deps.getBulletins().filter((bulletin) => bulletin.kind === 'vigilance');
+    return [
+      h('h3', { tabindex: '-1', 'data-danger': '' }, 'Vigilance crues'),
+      h('p', null, h('span', { class: 'level-name' }, swatch(current.id), current.name), ` — ${current.meaning}`),
+      ...(bulletins.length > 0 ? [h('h4', null, 'Bulletins reçus'), ...bulletins.map(bulletinCard)] : []),
+      h('details', null, h('summary', null, 'Les quatre niveaux de vigilance'), h('p', null, VIGILANCE_SCALE.intro), h(
         'ul',
         { class: 'scale' },
         ...VIGILANCE_SCALE.levels.map((level) =>
@@ -434,18 +378,74 @@ export function createPhone(deps: PhoneDeps): Phone {
             h('p', null, level.meaning),
           ),
         ),
-      ),
-      sourceList(VIGILANCE_SCALE.sources),
+      ), sourceList(VIGILANCE_SCALE.sources)),
+    ];
+  }
+
+  function renderWeather(): void {
+    if (reading?.kind === 'vigilance') {
+      weatherView.replaceChildren(...arrival(reading));
+      return;
+    }
+    const weather = deps.getWeather();
+    const vigilance = deps.getVigilance();
+    weatherView.replaceChildren(
+      h('p', { class: 'weather-now' }, h('span', { class: 'weather-now__icon' }, icon(weather.icon)), weather.label),
+      h('dl', { class: 'facts' }, h('dt', null, 'La Follette'), h('dd', null, `${weather.river[0].toUpperCase()}${weather.river.slice(1)}.`)),
+      h('h3', null, 'Prévisions'),
+      weather.forecast.length === 0
+        ? h('p', null, 'Rien à signaler pour les jours qui viennent.')
+        : h('ul', { class: 'forecast' }, ...weather.forecast.map((day) => h('li', null, h('span', { class: 'forecast__icon' }, icon(day.icon)), h('span', null, h('strong', null, `${day.when}. `), day.text)))),
+      ...(vigilance !== null ? vigilanceSection(vigilance) : []),
+      ...(weather.hazard
+        ? [
+            h('h3', { tabindex: '-1', 'data-danger': '' }, weather.hazard.title),
+            h('p', { class: 'level-name' }, swatch(weather.hazard.level), weather.hazard.indicator),
+            h('p', null, weather.hazard.text),
+            sourceList(weather.hazard.sources),
+          ]
+        : []),
+      h('p', { class: 'fine-print' }, 'Les messages de la mairie et les alertes (FR-Alert) sont dans l’application Messages.'),
+    );
+    dangerHeading = weatherView.querySelector<HTMLElement>('[data-danger]');
+  }
+
+  // --------------------------------------------------------------- Messages
+  // La mairie, et les alertes : FR-Alert, l'usine. Pendant l'accident industriel, l'alerte en cours et ce que
+  // signifie la sirène viennent en tête.
+  const messagesView = h('div', { class: 'stack' });
+
+  function renderMessages(): void {
+    if (reading && reading.kind !== 'vigilance') {
+      messagesView.replaceChildren(...arrival(reading));
+      return;
+    }
+    const alert = deps.getAlert();
+    const messages = deps.getBulletins().filter((bulletin) => bulletin.kind !== 'vigilance');
+    messagesView.replaceChildren(
+      ...(alert
+        ? [
+            h('h3', null, 'En ce moment'),
+            h('p', { class: 'level-name' }, swatch(alert.level), alert.indicator),
+            h('details', null, h('summary', null, alert.title), h('p', null, alert.text), sourceList(alert.sources)),
+            h('h3', null, 'Reçus'),
+          ]
+        : []),
+      ...(messages.length === 0 ? [h('p', null, 'Aucun message pour le moment. C’est ici que la mairie vous écrira, et qu’arriveront les alertes.')] : messages.map(bulletinCard)),
+      h('p', { class: 'fine-print' }, 'Les bulletins de vigilance sont dans l’application Météo.'),
     );
   }
 
   // -------------------------------------------------------------- Documents
-  const documentsView = h('div', { class: 'stack' });
+  const documentsList = h('div', { class: 'stack' });
+  // Le lexique, à la suite : les mots de la prévention, expliqués simplement.
+  const lexiconSection = h('section', { class: 'stack' }, h('h3', null, 'Lexique'), h('p', null, 'Les mots de la prévention, expliqués simplement.'), ...LEXICON.map((entry) => lexiconEntry(entry, 'h4')));
+  const documentsView = h('div', { class: 'stack' }, documentsList, lexiconSection);
 
   function renderDocuments(): void {
     const { owned, total } = deps.getDocuments();
     if (owned.length === 0) {
-      documentsView.replaceChildren(
+      documentsList.replaceChildren(
         h('p', { class: 'lead' }, "Vous n'avez encore aucun document."),
         h('p', null, "Le premier vous attend à la mairie : le DICRIM, le document d'information communal sur les risques majeurs. Une fois consulté, il reste disponible ici."),
       );
@@ -468,7 +468,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     const booklets = owned.filter((info) => info.kind === 'livret');
     const sheets = owned.filter((info) => info.kind === 'fiche');
     const missing = total - owned.length;
-    documentsView.replaceChildren(
+    documentsList.replaceChildren(
       h('p', { class: 'lead' }, 'Les documents que vous avez reçus. Ils restent ici.'),
       h('h3', null, "Livrets de Val-d'Aléa"),
       h('p', { class: 'fine-print' }, 'Des documents du jeu, fictifs : ils se lisent, s’impriment et s’enregistrent en PDF.'),
@@ -489,9 +489,6 @@ export function createPhone(deps: PhoneDeps): Phone {
       ),
     );
   }
-
-  // ---------------------------------------------------------------- Lexique
-  const lexiconView = h('div', { class: 'stack' }, h('p', null, 'Les mots de la prévention, expliqués simplement.'), ...LEXICON.map((entry) => lexiconEntry(entry, 'h3')));
 
   // --------------------------------------------------------- Bilan et badges
   /** Le chapitre dont le bilan est montré. */
@@ -521,7 +518,9 @@ export function createPhone(deps: PhoneDeps): Phone {
     show('bilan');
   }
 
-  const badgesView = h('div', { class: 'stack' });
+  // Les badges, à la suite des chapitres : ceux de toute la partie, puis chapitre par chapitre.
+  const badgesView = h('section', { class: 'stack' });
+  const chaptersView = h('div', { class: 'stack' }, chapters.element, badgesView);
 
   function renderBadges(): void {
     const earned = deps.getState().badges;
@@ -529,8 +528,9 @@ export function createPhone(deps: PhoneDeps): Phone {
     const total = groups.reduce((sum, group) => sum + group.badges.length, 0);
     const got = groups.reduce((sum, group) => sum + group.badges.filter((badge) => earned.includes(badge.id)).length, 0);
     badgesView.replaceChildren(
-      h('p', { class: 'lead' }, `${got} badge${got > 1 ? 's' : ''} sur ${total}.`),
-      ...groups.flatMap((group) => [h('h3', null, group.title), badgeList(group.badges, earned)]),
+      h('h3', null, 'Badges'),
+      h('p', null, `${got} badge${got > 1 ? 's' : ''} sur ${total}.`),
+      ...groups.flatMap((group) => [h('h4', null, group.title), badgeList(group.badges, earned)]),
     );
   }
 
@@ -647,35 +647,53 @@ export function createPhone(deps: PhoneDeps): Phone {
     h('p', null, `Si vous écrivez à ${CREDITS.contact}, votre message part de votre messagerie : le jeu, lui, n’envoie rien.`),
   );
 
+  // ------------------------------------------------------------- Paramètres
+  // Un petit menu : réglages, nouveautés, avis, à propos. La pastille des nouveautés se retrouve sur leur entrée.
+  const settingsDots = new Map<NewsId, HTMLElement>();
+  const settingsMenu = h(
+    'ul',
+    { class: 'menu' },
+    ...SETTINGS_PAGES.map((page) => {
+      const dot = page.news ? newsDot() : null;
+      if (page.news && dot) settingsDots.set(page.news, dot);
+      const button = h('button', { type: 'button', class: 'menu__item' }, h('span', { class: 'menu__icon' }, icon(page.icon)), h('span', { class: 'menu__label' }, page.label), dot, icon('suite'));
+      button.addEventListener('click', () => show(page.view));
+      return h('li', null, button);
+    }),
+  );
+
+  function renderSettingsMenu(): void {
+    const { news } = deps.getState();
+    for (const [id, dot] of settingsDots) dot.hidden = !news.includes(id);
+  }
+
   // ------------------------------------------------------------ Navigation
   const views: Record<View, HTMLElement> = {
     accueil: home,
-    chapitres: chapters.element,
-    carte: mapView,
-    carnet: placesView,
+    chapitres: chaptersView,
+    bilan: bilanView,
+    plan: mapView,
     meteo: weatherView,
     messages: messagesView,
-    alertes: alertsView,
     documents: documentsView,
-    lexique: lexiconView,
-    bilan: bilanView,
-    badges: badgesView,
+    parametres: settingsMenu,
+    reglages: settingsView,
     nouveautes: releasesView,
     avis: feedbackView,
-    reglages: settingsView,
     apropos: aboutView,
   };
   const renderers: Partial<Record<View, () => void>> = {
     accueil: renderHome,
-    chapitres: chapters.render,
-    carte: renderMap,
-    carnet: renderPlaces,
+    chapitres: () => {
+      chapters.render();
+      renderBadges();
+    },
+    bilan: renderBilan,
+    plan: renderMap,
     meteo: renderWeather,
     messages: renderMessages,
-    alertes: renderAlerts,
     documents: renderDocuments,
-    bilan: renderBilan,
-    badges: renderBadges,
+    parametres: renderSettingsMenu,
     nouveautes: renderReleases,
     reglages: () => {
       motion.checked = deps.isReducedMotion();
@@ -701,8 +719,15 @@ export function createPhone(deps: PhoneDeps): Phone {
 
   return {
     open(returnFocus, view = 'accueil') {
-      show(view, false);
+      // La liste des lieux et le danger du moment sont plus bas dans leur application : on y mène le focus.
+      const target = view === 'lieux' ? 'plan' : view === 'vigilance' ? 'meteo' : view;
+      show(target, false);
       dialog.open(returnFocus);
+      const anchor = view === 'lieux' ? placesHeading : view === 'vigilance' ? dangerHeading : null;
+      if (anchor) {
+        anchor.focus();
+        anchor.scrollIntoView({ block: 'start' });
+      }
     },
 
     openBilan(returnFocus, chapterId) {
@@ -713,7 +738,7 @@ export function createPhone(deps: PhoneDeps): Phone {
 
     read(bulletin, returnFocus) {
       reading = bulletin;
-      show(bulletin.kind === 'alerte' ? 'alertes' : 'messages', false);
+      show(bulletin.kind === 'vigilance' ? 'meteo' : 'messages', false);
       dialog.open(returnFocus);
       return new Promise((resolve) => {
         dialog.onClose(

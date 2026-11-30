@@ -139,7 +139,8 @@ export function createUi(deps: UiDeps): Ui {
     if (phase === 'bilan') return ['chapitres'];
     const crisis = playbook().content?.crisis;
     const beats = phase === 'vigilance' ? crisis?.vigilance : phase === 'crise' ? crisis?.onset : undefined;
-    return (beats ?? []).flatMap((beat) => ('bulletin' in beat ? [beat.bulletin.kind === 'alerte' ? ('alertes' as const) : ('messages' as const)] : []));
+    // Un bulletin de vigilance se range avec la météo ; un message ou une alerte, dans les Messages.
+    return (beats ?? []).flatMap((beat) => ('bulletin' in beat ? [beat.bulletin.kind === 'vigilance' ? ('meteo' as const) : ('messages' as const)] : []));
   }
 
   /**
@@ -189,7 +190,7 @@ export function createUi(deps: UiDeps): Ui {
     const state = store.get();
     const earned = globalBadges({ assets: state.assets, visited: state.visited, places: commune.places.length, finished: Object.keys(state.record) });
     const fresh = earned.filter((id) => !state.badges.includes(id));
-    if (fresh.length > 0) store.update((current) => withNews(withBadges(current, fresh), 'badges'));
+    if (fresh.length > 0) store.update((current) => withNews(withBadges(current, fresh), 'chapitres'));
   }
 
   let near: Place | null = null;
@@ -281,7 +282,7 @@ export function createUi(deps: UiDeps): Ui {
     overview: game.overview,
     showOnMap: (risk: RiskId) => {
       setLayer(risk);
-      toast(`Carte affichée sur le plan : ${RISK_NAMES[risk].toLowerCase()}. Vous pouvez la changer dans le téléphone, application Carte.`);
+      toast(`Carte affichée sur le plan : ${RISK_NAMES[risk].toLowerCase()}. Vous pouvez la changer dans le téléphone, application Plan.`);
     },
   };
   /** Les livrets du jeu, par identifiant de document : ils s'ouvrent par-dessus tout le reste. */
@@ -302,8 +303,8 @@ export function createUi(deps: UiDeps): Ui {
     setChapter,
     getBadges: () => store.get().badges,
     feedbackBox: () => feedbackBox(findChapter(store.get().chapterId)?.title ?? 'ce chapitre'),
-    // Un badge de plus : l'application Badges le signale.
-    addBadges: (ids) => store.update((state) => (ids.some((id) => !state.badges.includes(id)) ? withNews(withBadges(state, ids), 'badges') : state)),
+    // Un badge de plus : l'application Chapitres, où sont les badges, le signale.
+    addBadges: (ids) => store.update((state) => (ids.some((id) => !state.badges.includes(id)) ? withNews(withBadges(state, ids), 'chapitres') : state)),
     replay,
     openChapters,
     closePlace: () => placeUi.close(),
@@ -481,7 +482,8 @@ export function createUi(deps: UiDeps): Ui {
     // La vigilance crues ne concerne que les chapitres dont l'indicateur est le sien.
     getVigilance: () => {
       const { content, situation } = playbook();
-      return content?.hazardApp === 'meteo' || content?.alertInfo ? null : situation(chapter().phase).level;
+      // La vigilance crues, sauf pour un chapitre qui a son propre indicateur : la Météo des forêts, ou l'alerte de l'usine.
+      return content?.hazardInfo || content?.alertInfo ? null : situation(chapter().phase).level;
     },
     getAlert: () => {
       const { content, situation } = playbook();
@@ -515,7 +517,7 @@ export function createUi(deps: UiDeps): Ui {
     },
     getBadgesOf: badgesOf,
     getBadgeGroups: () => BADGE_GROUPS,
-    // Ouvrir l'application Nouveautés, c'est avoir vu celles de la version en cours.
+    // Ouvrir la page Nouveautés (dans Paramètres), c'est avoir vu celles de la version en cours.
     clearNews: (id) => store.update((state) => (id === 'nouveautes' ? newsSeen(state, CURRENT_VERSION) : withoutNews(state, id))),
     isDicrimRead: dicrimRead,
     getDocuments: () => ({ owned: shelf(store.get().documents), total: DOCUMENTS.length }),
@@ -571,7 +573,7 @@ export function createUi(deps: UiDeps): Ui {
     else if (panel === 'help') helpDialog.open(trigger);
     else if (panel === 'mission') mission.open(trigger);
     else if (panel === 'legend') legend.open(trigger);
-    else openPhone(trigger, 'carnet');
+    else openPhone(trigger, 'lieux');
   }
 
   // Boutons de la barre : au clavier, le focus revient sur le bouton ; à la souris, sur la carte.
@@ -615,7 +617,8 @@ export function createUi(deps: UiDeps): Ui {
   guardUnload(() => playing);
   // Le temps qu'il fait et la vigilance ouvrent leur application, dans le téléphone.
   onPress(weatherChip, (trigger) => openPhone(trigger, 'meteo'));
-  onPress(vigilanceChip, (trigger) => openPhone(trigger, playbook().content?.hazardApp ?? 'alertes'));
+  // L'indicateur de danger ouvre l'application qui en parle, sur la bonne partie : la vigilance dans la Météo, ou les Messages.
+  onPress(vigilanceChip, (trigger) => openPhone(trigger, playbook().content?.hazardApp === 'messages' ? 'messages' : 'vigilance'));
 
   promptButton.addEventListener('click', () => {
     if (near) openPlace(near);
