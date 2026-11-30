@@ -1,4 +1,4 @@
-import { faces, renderIso, shade, type IsoCanvas } from './iso';
+import { faces, renderIso, shade, type IsoCanvas, type PersonLook } from './iso';
 
 /**
  * Vues rapprochées des lieux, dessinées en fausse 3D. Chaque scène reflète ce
@@ -37,6 +37,19 @@ const STEEL = { slope: '#cfd6dc', shade: '#aeb8c0', gable: '#dfe3e6', line: '#7f
 const GLASS = '#b7d2e6';
 const LIT = '#ffe7a3';
 const DOOR = '#7a5a3c';
+
+/**
+ * L'allure des personnages qui ont un portrait, d'après la planche de référence (illustrations/planche-personnages.png) :
+ * on reconnaît Jeanne à son gilet vert sauge et ses cheveux blancs, Lucien à sa chemise ocre et sa casquette…
+ */
+const LOOKS: Record<'maire' | 'jeanne' | 'lucien' | 'directrice' | 'gerant' | 'ines', PersonLook> = {
+  maire: { coat: '#45474d', legs: '#3a3c42', hair: '#a9acb0', skin: '#e8b894' },
+  jeanne: { coat: '#8b9a6b', legs: '#6b4a32', hair: '#ece8e2', skin: '#e8b894' },
+  lucien: { coat: '#c8913f', legs: '#7a6a45', hair: '#ece8e2', skin: '#d9a37c', cap: '#8a7552' },
+  directrice: { coat: '#b0532f', legs: '#3f4a6a', hair: '#5b5b5f', skin: '#8a5a3c' },
+  gerant: { coat: '#7f9465', legs: '#b59a6a', hair: '#5a3a24', skin: '#d29a6c' },
+  ines: { coat: '#d98a2a', legs: '#2f3f5e', hair: '#1f1a18', skin: '#d6a070' },
+};
 
 function windowsLeft(c: IsoCanvas, y: number, z: number, xs: number[], fill = GLASS, w = 1.2, h = 1.2): void {
   for (const x of xs) c.panelLeft(x, y, z, w, h, fill, LINE);
@@ -137,7 +150,7 @@ function neighbourHouse(state: SceneState): Scene {
       // Banc
       c.box(9.4, 9.3, 0, 1.6, 0.45, 0.45, faces('#a98660', LINE));
       floodMarkOnWalls(c, state, 4, 3.5, 8, 5.5);
-      if (!away) c.person(7.75, 9.7, '#7c5c8e');
+      if (!away) c.person(7.75, 9.7, LOOKS.jeanne);
       c.spot('jeanne-refuge', 7.75, 9.6, 1.9);
       c.spot('jeanne-accueil', 7.75, 9.6, 1.9);
     },
@@ -190,7 +203,7 @@ function estateHouse(state: SceneState): Scene {
         c.box(5.7, 9.04, 1, 0.3, 0.16, 0.3, faces(TAPE, LINE));
       }
       c.gable(3.6, 3.1, 5, 8.8, 6.3, 2, SLATE);
-      if (!sheltered) c.person(7.75, 9.7, '#b0563c');
+      if (!sheltered) c.person(7.75, 9.7, LOOKS.ines);
       c.spot('ines-ruban', 5.6, 9.1, 1.7);
       c.spot('ines-fermer', 5.6, 9, 4.1);
       c.spot('ines-ventilation', 12, 7.65, 3.7);
@@ -234,7 +247,7 @@ function townHall(): Scene {
       c.panelLeft(5.45, 12.15, 1.05, 0.8, 0.8, '#d9e6f2', LINE);
       c.panelLeft(6.45, 12.15, 1.05, 0.8, 0.8, '#f2dcc9', LINE);
 
-      c.person(13.7, 11.6, '#35506b');
+      c.person(13.7, 11.6, LOOKS.maire);
       c.spot('mairie-accueil', 13.7, 11.6, 1.9);
       c.spot('mairie-dicrim', 6.35, 12.2, 1.45);
       c.spot('mairie-brochures', 13.7, 11.6, 1.9);
@@ -309,7 +322,7 @@ function school(state: SceneState): Scene {
       for (const [x, y] of [[0.9, 9.7], [5, 9.7], [0.9, 12], [5, 12]] as const) c.box(x, y, 0, 0.16, 0.16, 2.6, faces('#8a6a4a'));
       // La marelle, peinte dans la cour.
       ['#e9a23b', '#4f8fc0', '#d9604a', '#7a9e4d', '#e9a23b', '#4f8fc0'].forEach((color, i) => c.ground(16.4 + i * 0.66, 10.5, 0.62, 0.62, color, 0, '#fbf8f1'));
-      if (state.water <= 0) c.person(13.6, 9.8, '#a04d3c');
+      if (state.water <= 0) c.person(13.6, 9.8, LOOKS.directrice);
       // La grille, le long du quai, et son portail fermé devant l'entrée.
       const RAIL = faces('#5f666d', '#3d4349');
       for (let x = 0.3; x < 24; x += 1.6) c.box(x, 12.7, 0, 0.12, 0.12, 1.25, RAIL);
@@ -388,7 +401,7 @@ function campsite(state: SceneState): Scene {
         }
         c.box(1.5, 13, 0, 0.7, 0.5, 0.85, faces('#3a3f45', '#1b2733'));
       }
-      if (state.water <= 0) c.person(18.3, 13.2, '#4f7a3a');
+      if (state.water <= 0) c.person(18.3, 13.2, LOOKS.gerant);
       c.spot('camping-consignes', 16.2, 13.2, 1.45);
       // Au-dessus du barbecue, pas dessus : il reste visible sous la pastille.
       c.spot('camping-barbecue', safeBarbecue ? 13.8 : 1.8, safeBarbecue ? 14.6 : 13.2, 2.7);
@@ -562,7 +575,7 @@ export function buildBrushScene(work: BrushWork): Scene {
       // Le coin barbecue, sur la terrasse, et Lucien.
       c.ground(14.2, 12.4, 2.4, 1.4, PAVING);
       c.box(15, 12.8, 0, 0.6, 0.5, 0.8, faces('#3a3f45', '#1b2733'));
-      c.person(9.9, 13.6, '#7c5c8e');
+      c.person(9.9, 13.6, LOOKS.lucien);
 
       c.spot('herbes', 11.5, 4.2, 0.6);
       // Sur le buisson de gauche ; celui de droite reste entièrement visible.

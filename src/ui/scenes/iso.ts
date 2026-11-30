@@ -33,6 +33,18 @@ const round = (value: number): string => (Math.round(value * 10) / 10).toString(
 
 const escapeXml = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** L'allure d'un personnage des vues de lieux. */
+export interface PersonLook {
+  /** Le haut : gilet, pull, chemise ou veste. */
+  coat: string;
+  /** Le bas : pantalon ou jupe. */
+  legs?: string;
+  hair?: string;
+  skin?: string;
+  /** Une casquette, de cette couleur. */
+  cap?: string;
+}
+
 export class IsoCanvas {
   private readonly parts: string[] = [];
   /** Points d'intérêt de la scène, en coordonnées de l'image. */
@@ -204,10 +216,35 @@ export class IsoCanvas {
     this.disc(x - 0.3, y + 0.2, height * 0.8, height * 0.2, '#8bb874');
   }
 
-  /** Personnage stylisé. */
-  person(x: number, y: number, coat: string): void {
-    this.box(x - 0.2, y - 0.2, 0, 0.4, 0.4, 1.15, { top: coat, left: coat, right: shade(coat) });
-    this.disc(x, y, 1.42, 0.24, '#e0b48f', '#9a7450');
+  /**
+   * Un personnage, debout : les jambes, le buste et les bras dans la couleur de ses vêtements, la tête, ses
+   * cheveux, et pour certains une casquette. Ceux qui ont un portrait en reprennent les couleurs (scenes/people).
+   */
+  person(x: number, y: number, look: PersonLook | string): void {
+    const { coat, legs = '#3f4a59', hair = '#3a2d26', skin = '#e0b48f', cap } = typeof look === 'string' ? { coat: look } : look;
+    // Les jambes, puis le buste, plus large ; les bras, de part et d'autre.
+    this.box(x - 0.15, y - 0.13, 0, 0.3, 0.26, 0.56, faces(legs, '#1b2733'));
+    this.box(x - 0.21, y - 0.17, 0.54, 0.42, 0.34, 0.6, faces(coat, '#1b2733'));
+    this.box(x - 0.29, y - 0.07, 0.62, 0.09, 0.14, 0.48, faces(coat, '#1b2733'));
+    this.box(x + 0.2, y - 0.07, 0.62, 0.09, 0.14, 0.48, faces(coat, '#1b2733'));
+    // La tête, et sur le dessus les cheveux (ou la casquette) : une calotte, un peu en arrière.
+    const r = 0.24;
+    this.disc(x, y, 1.42, r, skin, shade(skin, 0.7));
+    if (this.cut !== Number.NEGATIVE_INFINITY && 1.42 - r < this.cut) return;
+    const [cx, cy] = this.place(x, y, 1.42, r * this.unit);
+    const radius = r * this.unit;
+    const top = (fill: string, rise: number): void => {
+      // Une demi-lune au sommet de la tête : un arc du cercle, refermé par un arc plus plat.
+      const from = `${round(cx - radius)},${round(cy - rise)}`;
+      const to = `${round(cx + radius)},${round(cy - rise)}`;
+      this.parts.push(`<path d="M${from} A${round(radius)},${round(radius)} 0 0 1 ${to} A${round(radius)},${round(radius * 0.45)} 0 0 0 ${from} Z" fill="${fill}" stroke="${shade(fill, 0.7)}" stroke-width="1"/>`);
+    };
+    top(hair, 0);
+    if (cap) {
+      // Une casquette plate : la visière, à plat sous la calotte, dépasse un peu sur le devant ; puis la calotte.
+      this.parts.push(`<ellipse cx="${round(cx + radius * 0.2)}" cy="${round(cy - radius * 0.35)}" rx="${round(radius * 1.12)}" ry="${round(radius * 0.3)}" fill="${shade(cap, 0.85)}" stroke="${shade(cap, 0.6)}" stroke-width="1"/>`);
+      top(cap, radius * 0.4);
+    }
   }
 
   /** Enregistre un point d'intérêt : un geste du joueur y sera rattaché. */

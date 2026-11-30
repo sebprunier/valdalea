@@ -1,5 +1,6 @@
 import { clamp, distance, type Vec } from '../core/geometry';
-import { MARKER_BADGE_OFFSET, paintPlaceMarker, paintPlayer, paintRoute, type PlayerPose } from '../render/actors';
+import { MARKER_BADGE_OFFSET, paintPlaceMarker, paintRoute, type PlayerPose } from '../render/actors';
+import { paintPlayer } from '../render/player';
 import { FireLayer } from '../render/fire';
 import { PlumeLayer } from '../render/plume';
 import { floodLayer, type WaterLayer } from '../render/flood';
@@ -104,6 +105,8 @@ export class Game {
   /** Agrandissement des repères et du personnage quand la carte est dézoomée. */
   private markerSize = 1;
   private playerSize = 1;
+  /** Le joueur court (Maj, la manette poussée à fond, ou un long trajet) : son dessin le montre. */
+  private playerRunning = false;
   private paused = true;
 
   /** Itinéraire en cours (déplacement au pointeur) : points de passage restants. */
@@ -415,6 +418,7 @@ export class Game {
       }
     }
 
+    this.playerRunning = direction !== null && (this.input.running || hurry);
     if (direction) {
       const step = Math.min(reach, (this.input.running || hurry ? RUN_SPEED : WALK_SPEED) * dt);
       const next = this.grid.moveCircle(p.x, p.y, PLAYER_RADIUS, direction.x * step, direction.y * step);
@@ -652,7 +656,7 @@ export class Game {
         still: this.reducedMotion,
       });
     }
-    paintPlayer(ctx, this.player, this.playerSize);
+    paintPlayer(ctx, this.player, this.playerSize, { running: this.playerRunning, clock: this.clock, still: this.reducedMotion });
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.paintPointers(origin);

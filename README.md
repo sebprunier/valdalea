@@ -46,7 +46,8 @@ Autour des chapitres :
 - **Les questions** : leurs réponses sont proposées dans un ordre tiré au sort à chaque affichage, pour que la bonne ne soit jamais « toujours la première ».
 - **Donner son avis** : l'adresse du jeu, `contact@valdalea.fr`, dans le téléphone (Paramètres, puis « Donner mon avis »), à la fin de chaque bilan, dans « À propos » et dans l'aide. Le joueur écrit depuis sa messagerie ; le jeu n'envoie rien.
 - **Le lexique**, qui explique les mots de la prévention (batardeau, zone refuge, PCS…), schémas à l'appui.
-- **Les vues rapprochées** des lieux, en fausse 3D, qui reflètent les gestes accomplis et la hauteur de l'eau.
+- **Les vues rapprochées** des lieux, en fausse 3D, qui reflètent les gestes accomplis et la hauteur de l'eau. Les personnages qui y apparaissent portent les couleurs de leur portrait (le gilet vert sauge de Jeanne, la casquette de Lucien…).
+- **Le personnage du joueur**, sur la carte : un réserviste en chasuble orange, sans genre marqué, vu de trois quarts face et tourné vers l'une des quatre directions. Un liseré blanc le fait ressortir sur tous les fonds, de l'eau de la crue à la fumée et à la nuit ; marche, course et arrêt se distinguent, et sa respiration à l'arrêt se fige si les animations sont réduites.
 - **Les portraits des personnages** : le maire, Jeanne, Lucien, la directrice de l'école, le gérant du camping, Nadia, Inès et sa famille. Chacun est présenté, avec son portrait, dans la fiche du lieu où il vit ou travaille (hors de l'alerte, quand chacun n'est plus forcément chez lui) ; son portrait accompagne aussi le résultat des gestes faits avec lui, préparation et alerte comprises, et le maire, la mission qui ouvre chaque chapitre. Jamais dans les décisions de crise, le dénouement ni le bilan.
 
 Les autres risques (argiles, cavités, chutes de blocs) sont cartographiés et décrits dans le DICRIM, mais pas encore jouables.
@@ -158,7 +159,7 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/world` | Plan de la commune (`valdalea.ts`), grille de franchissabilité, calcul d'itinéraire, relief et inondation, contour de la zone inondable, zones de risque, propagation du feu de forêt (`fire.ts`), nuage toxique (`plume.ts`), élargissement de la commune (`widen.ts`). Sans DOM. |
 | `src/content` | Textes et contenus de prévention, séparés du code pour être relus facilement. |
 | `src/audio` | Son du jeu, synthétisé avec l'API Web Audio (ambiance, signaux, cloche) : aucun fichier sonore. Le mixage (`mix.ts`) est un calcul pur, testé ; `sound.ts` le fait entendre ; `lab.ts` mesure les niveaux, en développement seulement. |
-| `src/render` | Dessin du plan, mis en cache par tuiles, cartes de risques, nappes d'eau, feu de forêt, nuage toxique, temps qu'il fait (voile, pluie, fumée) et éléments animés. |
+| `src/render` | Dessin du plan, mis en cache par tuiles, personnage du joueur (`player.ts`), cartes de risques, nappes d'eau, feu de forêt, nuage toxique, temps qu'il fait (voile, pluie, fumée) et éléments animés. |
 | `src/game` | Boucle de jeu, entrées (clavier, pointeur, manette tactile), caméra. |
 | `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, fenêtre d'erreur, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
