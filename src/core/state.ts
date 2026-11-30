@@ -12,6 +12,8 @@ export interface Settings {
   zoom: number | null;
   /** Son du jeu : ambiance et signaux. */
   sound: boolean;
+  /** Manette de déplacement, sur un écran tactile. Masquée tant que le joueur ne l'a pas demandée : toucher la carte suffit. */
+  stick: boolean;
 }
 
 /** Applications du téléphone qui peuvent signaler une nouveauté. */
@@ -49,7 +51,7 @@ export interface GameState {
   settings: Settings;
 }
 
-export const DEFAULT_SETTINGS: Settings = { reducedMotion: null, hazardLayer: null, zoom: null, sound: true };
+export const DEFAULT_SETTINGS: Settings = { reducedMotion: null, hazardLayer: null, zoom: null, sound: true, stick: false };
 
 export function newGame(spawn: Vec, settings: Settings = DEFAULT_SETTINGS, badges: string[] = []): GameState {
   return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], settings };

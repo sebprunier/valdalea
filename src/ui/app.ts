@@ -34,7 +34,7 @@ import { createConfirm, onModalChange, setFallbackFocus } from './dialog';
 import type { Booklet } from './booklet';
 import { createBrochureViewer } from './brochure';
 import { createDicrimViewer } from './dicrim';
-import { createAnnouncer, h, icon, requireElement } from './dom';
+import { createAnnouncer, h, icon, isTouchScreen, requireElement } from './dom';
 import { createFlow, type Scene } from './flow';
 import { guardBack, guardUnload } from './leave';
 import { createMapLegend } from './legend';
@@ -58,6 +58,9 @@ export interface UiDeps {
   persistent: boolean;
   isReducedMotion(): boolean;
   setReducedMotion(reduced: boolean): void;
+  /** La manette de déplacement est-elle affichée (écran tactile) ? */
+  isStickShown(): boolean;
+  setStick(shown: boolean): void;
 }
 
 export type Panel = 'phone' | 'places' | 'help' | 'mission' | 'legend';
@@ -455,8 +458,8 @@ export function createUi(deps: UiDeps): Ui {
       confirmLabel: 'Tout recommencer',
     });
     if (confirmed) {
-      const { reducedMotion, zoom, sound: soundOn } = store.get().settings;
-      store.update(() => newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn }));
+      const { reducedMotion, zoom, sound: soundOn, stick } = store.get().settings;
+      store.update(() => newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn, stick }));
       showHazard(0, true);
       game.setFocus(null);
       game.moveTo(commune.spawn);
@@ -517,6 +520,8 @@ export function createUi(deps: UiDeps): Ui {
     setLayer,
     isReducedMotion: deps.isReducedMotion,
     setReducedMotion: deps.setReducedMotion,
+    isStickShown: deps.isStickShown,
+    setStick: deps.setStick,
     isSoundOn: () => store.get().settings.sound,
     setSound,
     replayChapter,
@@ -531,6 +536,8 @@ export function createUi(deps: UiDeps): Ui {
     onNewGame: async () => {
       if (deps.hasSave && !(await restart())) return;
       startDialog.close();
+      // Sans manette, rien à l'écran ne dit qu'on se déplace en touchant la carte : on le dit une fois, au début.
+      if (isTouchScreen() && !deps.isStickShown()) toast('Touchez la carte pour vous déplacer : le personnage s’y rend par les rues. Gardez le doigt appuyé et glissez pour le diriger.');
     },
   });
   /** La partie a commencé : l'écran d'accueil est refermé. */

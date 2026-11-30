@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clearGame, loadGame, memoryStorage, saveGame, type LoadContext } from '../src/core/save';
-import { markVisited, movePlayer, newGame, withAsset, withNews, withoutNews, withRecord, withResult } from '../src/core/state';
+import { DEFAULT_SETTINGS, markVisited, movePlayer, newGame, withAsset, withNews, withoutNews, withRecord, withResult } from '../src/core/state';
 import { Store } from '../src/core/store';
 
 const context: LoadContext = {
@@ -69,7 +69,7 @@ describe('sauvegarde', () => {
     expect(state?.visited).toEqual(['mairie']);
     expect(state?.chapter.phase).toBe('accueil');
     expect(state?.badges).toEqual([]);
-    expect(state?.settings).toEqual({ reducedMotion: true, hazardLayer: null, zoom: null, sound: true });
+    expect(state?.settings).toEqual({ reducedMotion: true, hazardLayer: null, zoom: null, sound: true, stick: false });
   });
 
   it('nettoie un chapitre sauvegardé : actions, réponses et badges inconnus sont écartés', () => {
@@ -187,6 +187,20 @@ describe('sauvegarde', () => {
     expect(loadGame(storage, context)?.settings.sound).toBe(false);
     write({ sound: 'oui' });
     expect(loadGame(storage, context)?.settings.sound).toBe(true);
+  });
+
+  it('masque la manette de déplacement tant que le joueur ne l’a pas demandée, y compris dans une partie d’avant ce réglage', () => {
+    const storage = memoryStorage();
+    const write = (settings: object) => storage.setItem('jcrm:partie', JSON.stringify({ version: 3, player: { x: 5, y: 5 }, settings }));
+    write({});
+    expect(loadGame(storage, context)?.settings.stick).toBe(false);
+    write({ stick: true });
+    expect(loadGame(storage, context)?.settings.stick).toBe(true);
+    write({ stick: 'oui' });
+    expect(loadGame(storage, context)?.settings.stick).toBe(false);
+    // Le réglage survit à l'enregistrement.
+    saveGame(storage, newGame({ x: 1, y: 1 }, { ...DEFAULT_SETTINGS, stick: true }));
+    expect(loadGame(storage, context)?.settings.stick).toBe(true);
   });
 
   it('efface la partie', () => {

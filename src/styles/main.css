@@ -648,17 +648,18 @@ kbd {
 }
 
 /*
- * Manette de déplacement, sur les écrans tactiles : on la pousse du pouce dans la
- * direction voulue, à fond pour courir. Elle est au milieu, en bas de la carte : le
- * pouce droit comme le pouce gauche l'atteignent. Le reste s'organise autour d'elle :
- * la légende à gauche, le zoom à droite, le lieu à ouvrir juste au-dessus.
+ * Manette de déplacement, sur les écrans tactiles, si le joueur l'a demandée dans les
+ * réglages (`data-stick`) : par défaut, on se déplace en touchant la carte. On la pousse
+ * du pouce dans la direction voulue, à fond pour courir. Elle est au milieu, en bas de la
+ * carte : le pouce droit comme le pouce gauche l'atteignent. Le reste s'organise autour
+ * d'elle : la légende à gauche, le zoom à droite, le lieu à ouvrir juste au-dessus.
  */
 .stick {
   display: none;
 }
 
 @media (pointer: coarse) {
-  .stick {
+  :root[data-stick='on'] .stick {
     position: absolute;
     left: 50%;
     bottom: 1.25rem;
@@ -707,8 +708,8 @@ kbd {
   }
 
   /* (Le sélecteur est renforcé : ces règles passent avant celles des petits écrans, écrites plus bas.) */
-  /* Le lieu à ouvrir : juste au-dessus de la manette, sous le pouce. */
-  .stage .prompt {
+  /* Le lieu à ouvrir : juste au-dessus de la manette, sous le pouce. Sans manette, il garde sa place en bas de la carte. */
+  :root[data-stick='on'] .stage .prompt {
     bottom: calc(1.25rem + 7rem + 0.6rem);
     max-width: calc(100% - 1.5rem);
   }
@@ -745,7 +746,7 @@ kbd {
 
 /* Téléphone tenu en largeur : la carte est basse. Le lieu à ouvrir se range à droite de la manette, plutôt qu'au-dessus. */
 @media (pointer: coarse) and (max-height: 30rem) {
-  .stage .prompt {
+  :root[data-stick='on'] .stage .prompt {
     left: calc(50% + 4rem);
     right: 4.25rem;
     bottom: 1.25rem;
