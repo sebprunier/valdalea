@@ -2,6 +2,7 @@ import { newChapter, PHASES, type Chapter, type Phase } from './chapter';
 import type { Vec } from './geometry';
 import { OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
 
+// « jcrm » : le nom de code du projet à ses débuts. La clé reste, pour que les parties déjà enregistrées se retrouvent.
 const KEY = 'jcrm:partie';
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

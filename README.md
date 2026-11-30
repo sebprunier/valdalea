@@ -89,7 +89,7 @@ Le workflow vérifie que l'étiquette est bien la version de `package.json` et q
 
 4. Préparer la suivante : `npm version 1.0.0-beta.2 --no-git-tag-version`, et une nouvelle entrée, sans date, en tête du journal.
 
-En développement, `window.jcrm` donne accès au jeu depuis la console du navigateur.
+En développement, `window.valdalea` donne accès au jeu depuis la console du navigateur.
 
 ### Erreurs
 
@@ -99,7 +99,7 @@ Une erreur que rien n'a rattrapée ne laisse pas le joueur devant un jeu figé o
 - **Avant que le jeu ait démarré**, un petit script de `index.html`, écrit pour les vieux navigateurs aussi, montre un message plutôt qu'une page vide : « Votre navigateur est trop ancien pour ce jeu » (s'il manque `<dialog>`, Canvas ou les fonctions de 2022 dont le jeu a besoin), ou « Le jeu n'a pas pu démarrer », avec un bouton pour recharger.
 - **La partie ne peut pas être enregistrée à moitié** : chaque changement d'état est entier ou n'est pas, et la sauvegarde l'écrit d'un bloc.
 
-Pour les voir : `?essai=navigateur-ancien` dans l'adresse (aussi en ligne, sur n'importe quel appareil) ; en développement, `?essai=panne-demarrage`, et `jcrm.panne()` ou `jcrm.panne('promesse')` dans la console, en cours de partie.
+Pour les voir : `?essai=navigateur-ancien` dans l'adresse (aussi en ligne, sur n'importe quel appareil) ; en développement, `?essai=panne-demarrage`, et `valdalea.panne()` ou `valdalea.panne('promesse')` dans la console, en cours de partie.
 
 ## Contenus et sources
 

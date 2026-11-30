@@ -22,7 +22,7 @@ export interface CrashDeps {
 }
 
 export interface CrashWatch {
-  /** Signale une erreur à la main (en développement : `jcrm.panne()`). */
+  /** Signale une erreur à la main (en développement : `valdalea.panne()`). */
   report(reason: unknown, where?: string): void;
 }
 

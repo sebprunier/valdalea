@@ -135,7 +135,7 @@ ui.showStart();
 // En développement uniquement : accès au jeu depuis la console du navigateur.
 if (import.meta.env.DEV) {
   Object.assign(window, {
-    jcrm: {
+    valdalea: {
       game,
       store,
       commune,
@@ -143,7 +143,7 @@ if (import.meta.env.DEV) {
       elevation,
       weather,
       sound,
-      /** Provoque une erreur, pour voir ce que le joueur en voit : `jcrm.panne()`, ou `jcrm.panne('promesse')`. */
+      /** Provoque une erreur, pour voir ce que le joueur en voit : `valdalea.panne()`, ou `valdalea.panne('promesse')`. */
       panne: (kind: 'erreur' | 'promesse' = 'erreur') => {
         if (kind === 'promesse') void Promise.reject(new Error('Panne provoquée pour essai (promesse)'));
         else
@@ -155,5 +155,5 @@ if (import.meta.env.DEV) {
     },
   });
   // Banc de mesure du son, chargé à part : il n'entre pas dans le jeu publié.
-  void import('./audio/lab').then(({ soundLab }) => Object.assign((window as unknown as { jcrm: object }).jcrm, { soundLab }));
+  void import('./audio/lab').then(({ soundLab }) => Object.assign((window as unknown as { valdalea: object }).valdalea, { soundLab }));
 }
