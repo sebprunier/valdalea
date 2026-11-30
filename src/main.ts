@@ -10,6 +10,7 @@ import { WeatherLayer } from './render/weather';
 import { saveContext } from './saveContext';
 import { createUi, type Ui } from './ui/app';
 import { watchErrors } from './ui/crash';
+import { createStats } from './ui/stats';
 import { requireElement } from './ui/dom';
 import { buildElevation } from './world/elevation';
 import { buildRoadMask, buildWalkGrid } from './world/grid';
@@ -51,10 +52,13 @@ document.addEventListener('visibilitychange', () => {
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('essai') === 'panne-demarrage') {
   throw new Error('Panne de démarrage provoquée pour essai');
 }
+// La mesure d'audience, anonyme et désactivable (voir core/stats).
+const stats = createStats({ enabled: () => store.get().settings.stats });
 // Une erreur que rien n'a rattrapée : le joueur est prévenu, sa partie enregistrée sur-le-champ (voir ui/crash).
 const crash = watchErrors({
   where: () => ({ chapterId: store.get().chapterId, phase: store.get().chapter.phase }),
   save: flush,
+  counted: () => stats.event('erreur', 'Erreur technique'),
 });
 
 // --------------------------------------------------------------------- Jeu
@@ -116,6 +120,7 @@ ui = createUi({
   weather,
   sound,
   hasSave: saved !== null,
+  stats,
   persistent,
   isReducedMotion,
   setReducedMotion: (reduced) => {
@@ -131,6 +136,7 @@ ui = createUi({
 
 game.start();
 ui.showStart();
+stats.visit();
 
 // En développement uniquement : accès au jeu depuis la console du navigateur.
 if (import.meta.env.DEV) {

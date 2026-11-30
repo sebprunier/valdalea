@@ -13,6 +13,8 @@ export const CREDITS = {
   issues: 'https://github.com/sebprunier/valdalea/issues',
   /** L'adresse du jeu : avis des joueurs, contact. */
   contact: 'contact@valdalea.fr',
+  /** La mesure d'audience, anonyme (voir core/stats) : le service, et son adresse de comptage. */
+  stats: { service: 'GoatCounter', endpoint: 'https://valdalea.goatcounter.com/count' as string | null },
   /** Les pages qui se lisent sans lancer de partie, à côté du jeu. */
   pages: {
     legal: { label: 'Mentions légales et données personnelles', url: './mentions-legales.html' },

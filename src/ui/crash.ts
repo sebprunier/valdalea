@@ -19,6 +19,8 @@ export interface CrashDeps {
   where(): { chapterId: string | null; phase: string };
   /** Enregistre la partie tout de suite, telle qu'elle est. */
   save(): void;
+  /** La première erreur depuis l'ouverture du jeu : la mesure d'audience la compte, sans rien de son contenu. */
+  counted?(): void;
 }
 
 export interface CrashWatch {
@@ -46,6 +48,7 @@ export function watchErrors(deps: CrashDeps): CrashWatch {
       }
       if (!shown) {
         shown = true;
+        deps.counted?.();
         show(describeError(reason, where));
       }
     } catch (failure) {

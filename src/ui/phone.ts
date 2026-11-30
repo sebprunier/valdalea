@@ -80,6 +80,10 @@ export interface PhoneDeps {
   /** La manette de déplacement, sur un écran tactile. */
   isStickShown(): boolean;
   setStick(shown: boolean): void;
+  /** La mesure d'audience anonyme, et si le navigateur la refuse d'office. */
+  isStatsOn(): boolean;
+  setStats(on: boolean): void;
+  statsRefusedByBrowser: boolean;
   isSoundOn(): boolean;
   setSound(on: boolean): void;
   /** Le joueur demande à rejouer le chapitre en cours ; renvoie vrai s'il a confirmé. */
@@ -546,6 +550,21 @@ export function createPhone(deps: PhoneDeps): Phone {
   motion.addEventListener('change', () => deps.setReducedMotion(motion.checked));
   const soundBox = h('input', { type: 'checkbox', id: 'reglage-son' });
   soundBox.addEventListener('change', () => deps.setSound(soundBox.checked));
+  const statsBox = h('input', { type: 'checkbox', id: 'reglage-mesure' });
+  statsBox.addEventListener('change', () => deps.setStats(statsBox.checked));
+  const statsField = h(
+    'div',
+    { class: 'field' },
+    statsBox,
+    h('label', { for: 'reglage-mesure' }, 'Mesure d’audience anonyme'),
+    h(
+      'p',
+      { class: 'fine-print' },
+      'Le jeu compte, sans savoir qui vous êtes, les visites et les étapes des chapitres : on voit ainsi où les joueurs s’arrêtent. Ni compte, ni cookie, ni adresse IP conservée. ',
+      newTabLink('Données personnelles', `${CREDITS.pages.legal.url}#mesure`),
+      deps.statsRefusedByBrowser ? ' Votre navigateur demande à ne pas être suivi : rien n’est compté, quel que soit ce réglage.' : null,
+    ),
+  );
   const stickBox = h('input', { type: 'checkbox', id: 'reglage-manette' });
   stickBox.addEventListener('change', () => deps.setStick(stickBox.checked));
   // La manette ne sert qu'au doigt : le réglage n'est proposé que sur un écran tactile (vérifié à chaque ouverture).
@@ -582,6 +601,7 @@ export function createPhone(deps: PhoneDeps): Phone {
       h('p', { class: 'fine-print' }, "Ambiance (pluie, rivière, forêt…) et signaux du récit. Tout ce que dit le son est aussi écrit à l'écran. Le signal d'alerte est inventé : ce n'est pas le vrai signal de FR-Alert."),
     ),
     stickField,
+    statsField,
     h('h3', null, 'Partie'),
     h('p', null, 'La partie est enregistrée automatiquement dans ce navigateur. Aucune limite de temps réel : le temps du jeu n’avance que lorsque vous agissez ou vous déplacez.'),
     h(
@@ -650,7 +670,8 @@ export function createPhone(deps: PhoneDeps): Phone {
     h('p', null, CREDITS.portraits),
     h('p', null, "Projet indépendant, sans lien avec les services de l'État. En cas de doute, la source officielle fait foi."),
     h('h3', null, 'Vos données'),
-    h('p', null, "Le jeu ne collecte rien : pas de compte, pas de traceur, pas de serveur. La partie est enregistrée dans votre navigateur, et nulle part ailleurs."),
+    h('p', null, "Pas de compte, pas de cookie, pas de publicité. La partie est enregistrée dans votre navigateur, et nulle part ailleurs."),
+    h('p', null, `Le jeu compte, sans savoir qui vous êtes, les visites et les étapes des chapitres (avec ${CREDITS.stats.service}) : on voit ainsi où les joueurs s’arrêtent. Cette mesure se coupe dans Paramètres, puis Réglages.`),
     h('p', null, 'Comme tout hébergeur, GitHub, qui héberge le site, enregistre l’adresse IP des visiteurs, pour des raisons de sécurité.'),
     h('p', null, `Si vous écrivez à ${CREDITS.contact}, votre message part de votre messagerie : le jeu, lui, n’envoie rien.`),
     h('h3', null, 'Informations légales'),
@@ -709,6 +730,7 @@ export function createPhone(deps: PhoneDeps): Phone {
       motion.checked = deps.isReducedMotion();
       soundBox.checked = deps.isSoundOn();
       stickBox.checked = deps.isStickShown();
+      statsBox.checked = deps.isStatsOn();
       stickField.hidden = !isTouchScreen();
     },
   };
