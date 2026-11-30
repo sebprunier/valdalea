@@ -52,6 +52,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'jeanne-refuge',
+    speaker: 'jeanne',
     lexicon: ['zone-refuge'],
     place: 'jeanne',
     phase: 'preparation',
@@ -77,6 +78,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'ecole-plan',
+    speaker: 'directrice',
     lexicon: ['ppms'],
     place: 'ecole',
     phase: 'preparation',
@@ -89,6 +91,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'camping-consignes',
+    speaker: 'gerant',
     place: 'camping',
     phase: 'preparation',
     minutes: 30,
@@ -568,6 +571,7 @@ export const VIGILANCE_SCALE: {
 export const STORY = {
   debut: {
     id: 'debut',
+    speaker: 'maire',
     when: 'Samedi, midi',
     title: "L'automne arrive",
     paragraphs: [

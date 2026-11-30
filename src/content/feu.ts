@@ -55,6 +55,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'lucien-debroussailler',
+    speaker: 'lucien',
     place: 'lucien',
     phase: 'preparation',
     minutes: 60,
@@ -91,6 +92,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'camping-barbecue',
+    speaker: 'gerant',
     place: 'camping',
     phase: 'preparation',
     minutes: 20,
@@ -614,6 +616,7 @@ export const ALERTE_FEU: Bulletin = {
 
 const OPENING: StoryCard = {
   id: 'debut',
+  speaker: 'maire',
   when: 'Un samedi de mai, 9 h',
   title: "Avant l'été",
   paragraphs: [

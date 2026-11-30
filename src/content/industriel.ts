@@ -78,6 +78,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'ines-ruban',
+    speaker: 'ines',
     place: 'ines',
     phase: 'preparation',
     minutes: 20,
@@ -89,6 +90,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'ecole-abri',
+    speaker: 'directrice',
     lexicon: ['ppms'],
     place: 'ecole',
     phase: 'preparation',
@@ -559,6 +561,7 @@ export const ALERTE_SUITE: Bulletin = {
 export const STORY = {
   debut: {
     id: 'debut',
+    speaker: 'maire',
     when: 'Un mardi de janvier, 9 h',
     title: "L'usine d'à côté",
     paragraphs: [
