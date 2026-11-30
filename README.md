@@ -38,7 +38,7 @@ Autour des chapitres :
 - **La légende de la carte** (bouton en bas à gauche, touche G) : ce que représentent les couleurs et les motifs du plan, et les repères posés dessus.
 - **Le carnet de mission**, ouvert depuis le bandeau, qui liste les gestes de la journée, dit par où commencer et y conduit. Sur la carte, des flèches pointent vers les lieux où il reste quelque chose à faire.
 - **Le téléphone**, télécommande du jeu : chapitres (chacun garde son bilan et ses badges une fois mené au bout), carte, lieux (on s'y rend d'un geste, sans la carte), météo et prévisions, messages de la mairie, vigilance et alertes, documents, lexique, badges (ceux des chapitres et ceux de toute la partie : kit prêt, tous les lieux visités, tous les chapitres achevés), réglages, et « À propos » (auteur, code source, licences, origine des consignes, données du joueur). Une pastille y signale ce qui vient d'arriver.
-- **Le déplacement** : au clavier (flèches ou ZQSD, Maj pour courir), en désignant un point de la carte, que le personnage rejoint par les rues, ou, sur un écran tactile, avec la manette en bas de l'écran. Vers un point éloigné, le personnage court de lui-même. L'aide (touche H) rappelle les commandes, celles du clavier ou celles du tactile selon l'appareil.
+- **Le déplacement** : au clavier (flèches ou ZQSD, Maj pour courir), ou en désignant un point de la carte, que le personnage rejoint par les rues ; au doigt, on peut aussi glisser pour le diriger. Sur un écran tactile, une manette de déplacement peut s'afficher en bas de l'écran, si le joueur la demande dans les réglages ; elle est masquée par défaut. Vers un point éloigné, le personnage court de lui-même. L'aide (touche H) rappelle les commandes, celles du clavier ou celles du tactile selon l'appareil.
 - **Le zoom** de la carte, sur quatre niveaux : touches + et -, molette, pincement, ou boutons.
 - **Le son** : une ambiance qui suit le temps qu'il fait (pluie, vent quand il se lève), les lieux proches (la rivière, la forêt et ses oiseaux, l'usine) et le feu quand il approche ; quelques signaux ponctuent le récit (le téléphone qui vibre, l'alerte, la sirène de l'usine), et une cloche prévient quand le temps presse. Il se coupe d'un bouton.
 - **Les questions** : leurs réponses sont proposées dans un ordre tiré au sort à chaque affichage, pour que la bonne ne soit jamais « toujours la première ».
@@ -130,7 +130,7 @@ Unités : une unité « monde » vaut un mètre. La commune fait 4,5 km sur 3 ; 
 Le jeu vise les critères du RGAA :
 
 - l'interface est en HTML sémantique, les fenêtres utilisent l'élément natif `<dialog>` ;
-- tout se fait au clavier, et le focus reste visible ; sur un écran tactile, une manette de déplacement s'ajoute au toucher de la carte ;
+- tout se fait au clavier, et le focus reste visible ; sur un écran tactile, on touche la carte, et une manette de déplacement peut s'y ajouter, dans les réglages ;
 - la carte et les illustrations ne sont pas indispensables : la liste des lieux, le carnet de mission et la liste des gestes en sont l'alternative, et chaque carte de risque est décrite en toutes lettres ;
 - on ne quitte pas le jeu par mégarde : un « retour » du navigateur ouvre une confirmation du jeu ; fermer l'onglet, recharger la page ou partir vers un autre site déclenche celle du navigateur (sa fenêtre et son texte, qu'une page ne peut pas choisir) ;
 - rien n'est chronométré, et le récit n'avance jamais seul : chaque étape attend le joueur ;

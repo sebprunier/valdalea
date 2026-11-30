@@ -1,5 +1,8 @@
 /** Petits outils de construction du DOM, sans bibliothèque. */
 
+/** L'écran est d'abord tactile (téléphone, tablette) : les commandes se donnent au doigt, pas au clavier. */
+export const isTouchScreen = (): boolean => window.matchMedia('(pointer: coarse)').matches;
+
 type Child = Node | string | null | undefined | false;
 type Attributes = Record<string, string | boolean | undefined>;
 

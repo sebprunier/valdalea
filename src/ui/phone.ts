@@ -13,7 +13,7 @@ import { RISK_IDS, type Commune, type Place, type RiskId } from '../world/model'
 import { createChaptersView } from './chapters';
 import { createDialog } from './dialog';
 import { badgeList, bilanContent, bulletinContent, lexiconEntry, sourceList } from './documents';
-import { h, icon, type IconName } from './dom';
+import { h, icon, isTouchScreen, type IconName } from './dom';
 import { formatDistance, type PlaceInfo } from './screens';
 
 /**
@@ -75,6 +75,9 @@ export interface PhoneDeps {
   setLayer(risk: RiskId | null): void;
   isReducedMotion(): boolean;
   setReducedMotion(reduced: boolean): void;
+  /** La manette de déplacement, sur un écran tactile. */
+  isStickShown(): boolean;
+  setStick(shown: boolean): void;
   isSoundOn(): boolean;
   setSound(on: boolean): void;
   /** Le joueur demande à rejouer le chapitre en cours ; renvoie vrai s'il a confirmé. */
@@ -529,6 +532,16 @@ export function createPhone(deps: PhoneDeps): Phone {
   motion.addEventListener('change', () => deps.setReducedMotion(motion.checked));
   const soundBox = h('input', { type: 'checkbox', id: 'reglage-son' });
   soundBox.addEventListener('change', () => deps.setSound(soundBox.checked));
+  const stickBox = h('input', { type: 'checkbox', id: 'reglage-manette' });
+  stickBox.addEventListener('change', () => deps.setStick(stickBox.checked));
+  // La manette ne sert qu'au doigt : le réglage n'est proposé que sur un écran tactile (vérifié à chaque ouverture).
+  const stickField = h(
+    'div',
+    { class: 'field' },
+    stickBox,
+    h('label', { for: 'reglage-manette' }, 'Afficher la manette de déplacement'),
+    h('p', { class: 'fine-print' }, 'Une manette en bas de la carte, pour diriger le personnage du pouce ; poussée à fond, il court. Sans elle, touchez la carte : le personnage s’y rend par les rues.'),
+  );
   const replayChapter = h('button', { type: 'button', class: 'button' }, 'Rejouer le chapitre');
   replayChapter.addEventListener('click', async () => {
     if (await deps.replayChapter()) dialog.close();
@@ -554,6 +567,7 @@ export function createPhone(deps: PhoneDeps): Phone {
       h('label', { for: 'reglage-son' }, 'Son du jeu'),
       h('p', { class: 'fine-print' }, "Ambiance (pluie, rivière, forêt…) et signaux du récit. Tout ce que dit le son est aussi écrit à l'écran. Le signal d'alerte est inventé : ce n'est pas le vrai signal de FR-Alert."),
     ),
+    stickField,
     h('h3', null, 'Partie'),
     h('p', null, 'La partie est enregistrée automatiquement dans ce navigateur. Aucune limite de temps réel : le temps du jeu n’avance que lorsque vous agissez ou vous déplacez.'),
     h(
@@ -626,6 +640,8 @@ export function createPhone(deps: PhoneDeps): Phone {
     reglages: () => {
       motion.checked = deps.isReducedMotion();
       soundBox.checked = deps.isSoundOn();
+      stickBox.checked = deps.isStickShown();
+      stickField.hidden = !isTouchScreen();
     },
   };
   dialog.body.append(back, ...Object.values(views));

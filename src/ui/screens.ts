@@ -1,7 +1,7 @@
 import { CREDITS } from '../content/credits';
 import { UNITS_PER_METER } from '../game/constants';
 import { createDialog, type DialogHandle } from './dialog';
-import { h } from './dom';
+import { h, isTouchScreen } from './dom';
 
 /** Écrans simples : accueil et aide. La liste des lieux est une application du téléphone. */
 
@@ -21,18 +21,16 @@ function arrowKeys(): HTMLElement {
   return h('span', null, glyphs, h('span', { class: 'sr-only' }, 'les flèches du clavier'));
 }
 
-/** L'écran est d'abord tactile (téléphone, tablette) : les commandes se donnent au doigt, pas au clavier. */
-const isTouchScreen = (): boolean => window.matchMedia('(pointer: coarse)').matches;
-
 function controlsList(): HTMLElement {
   const row = (action: string, ...how: Array<Node | string>): HTMLElement[] => [h('dt', null, action), h('dd', null, ...how)];
   if (isTouchScreen()) {
     return h(
       'dl',
       { class: 'controls' },
-      ...row('Se déplacer', 'poussez la manette, en bas de la carte, dans la direction voulue ; ou touchez un point de la carte, et le personnage s’y rend'),
-      ...row('Courir', 'poussez la manette à fond ; vers un point éloigné, le personnage court de lui-même'),
-      ...row('Ouvrir un lieu', 'touchez son repère sur la carte, ou le bouton à son nom qui apparaît au-dessus de la manette quand vous êtes devant'),
+      ...row('Se déplacer', 'touchez un point de la carte : le personnage s’y rend par les rues ; gardez le doigt appuyé et glissez pour le diriger'),
+      ...row('Courir', 'vers un point éloigné, le personnage court de lui-même'),
+      ...row('Ouvrir un lieu', 'touchez son repère sur la carte, ou le bouton à son nom qui apparaît en bas de la carte quand vous êtes devant'),
+      ...row('Manette de déplacement', 'à afficher dans le téléphone, application Réglages, si vous préférez diriger le personnage du pouce'),
       ...row('Zoomer, dézoomer', 'écartez ou pincez deux doigts, ou utilisez les boutons en bas à droite de la carte'),
       ...row('Carnet de mission, téléphone, aide', 'les boutons en haut de l’écran'),
       ...row('Légende de la carte', 'le bouton en bas à gauche de la carte'),

@@ -95,6 +95,13 @@ const applyMotion = (): void => {
 systemMotion.addEventListener('change', applyMotion);
 applyMotion();
 
+// ------------------------------------------------------ Manette de déplacement
+// Sur un écran tactile, la manette ne s'affiche que si le joueur l'a demandée, dans les réglages.
+const applyStick = (): void => {
+  document.documentElement.dataset.stick = store.get().settings.stick ? 'on' : 'off';
+};
+applyStick();
+
 // --------------------------------------------------------------- Interface
 ui = createUi({
   commune,
@@ -109,6 +116,11 @@ ui = createUi({
   setReducedMotion: (reduced) => {
     store.update((state) => ({ ...state, settings: { ...state.settings, reducedMotion: reduced } }));
     applyMotion();
+  },
+  isStickShown: () => store.get().settings.stick,
+  setStick: (shown) => {
+    store.update((state) => ({ ...state, settings: { ...state.settings, stick: shown } }));
+    applyStick();
   },
 });
 
