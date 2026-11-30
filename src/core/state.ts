@@ -17,7 +17,7 @@ export interface Settings {
 }
 
 /** Applications du téléphone qui peuvent signaler une nouveauté. */
-export const NEWS_IDS = ['messages', 'alertes', 'documents', 'chapitres', 'badges'] as const;
+export const NEWS_IDS = ['messages', 'alertes', 'documents', 'chapitres', 'badges', 'nouveautes'] as const;
 export type NewsId = (typeof NEWS_IDS)[number];
 
 /** Ce qu'il faut garder d'un chapitre mené au bout pour en redonner le bilan : les gestes accomplis et les décisions prises. */
@@ -48,13 +48,15 @@ export interface GameState {
   documents: string[];
   /** Applications du téléphone où quelque chose de nouveau attend d'être regardé. */
   news: NewsId[];
+  /** La dernière version du jeu dont le joueur a vu les nouveautés ; `null` pour une partie d'avant elles. */
+  seenVersion: string | null;
   settings: Settings;
 }
 
 export const DEFAULT_SETTINGS: Settings = { reducedMotion: null, hazardLayer: null, zoom: null, sound: true, stick: false };
 
 export function newGame(spawn: Vec, settings: Settings = DEFAULT_SETTINGS, badges: string[] = []): GameState {
-  return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], settings };
+  return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], seenVersion: null, settings };
 }
 
 /** Origine d'un acquis obtenu hors chapitre : il vaut alors pour tous les chapitres. */
@@ -90,6 +92,21 @@ export function withNews(state: GameState, id: NewsId): GameState {
 /** La nouveauté a été regardée. */
 export function withoutNews(state: GameState, id: NewsId): GameState {
   return state.news.includes(id) ? { ...state, news: state.news.filter((other) => other !== id) } : state;
+}
+
+/**
+ * À l'ouverture du jeu, dans la version `version`. Une nouvelle partie n'a rien à découvrir : elle part de cette
+ * version. Une partie qui n'en a pas encore vu les nouveautés reçoit la pastille de l'application Nouveautés.
+ */
+export function openedIn(state: GameState, version: string, fresh: boolean): GameState {
+  if (fresh) return { ...state, seenVersion: version };
+  return state.seenVersion === version ? state : withNews(state, 'nouveautes');
+}
+
+/** Le joueur a ouvert l'application Nouveautés : celles de la version `version` sont vues. */
+export function newsSeen(state: GameState, version: string): GameState {
+  const after = withoutNews(state, 'nouveautes');
+  return after.seenVersion === version ? after : { ...after, seenVersion: version };
 }
 
 export function markVisited(state: GameState, placeId: string): GameState {

@@ -163,6 +163,8 @@ export function loadGame(storage: KeyValueStore, context: LoadContext): GameStat
     documents,
     // L'application DICRIM est devenue l'application Documents.
     news: knownIds(Array.isArray(data.news) ? data.news.map((id) => (id === 'dicrim' ? 'documents' : id)) : [], new Set<string>(NEWS_IDS)) as NewsId[],
+    // Une partie d'avant les nouveautés n'en a vu aucune.
+    seenVersion: typeof data.seenVersion === 'string' ? data.seenVersion : null,
     settings: {
       reducedMotion: typeof settings.reducedMotion === 'boolean' ? settings.reducedMotion : null,
       // Les premières sauvegardes ne connaissaient que la zone inondable, par oui ou par non.

@@ -3,6 +3,7 @@ import { DOCUMENTS, earnedIn, shelf } from '../content/documents';
 import { mixOf } from '../audio/mix';
 import type { Sound } from '../audio/sound';
 import type { SkyId } from '../content/model';
+import { CURRENT_VERSION } from '../content/nouveautes';
 import {
   clockParts,
   formatDuration,
@@ -19,7 +20,7 @@ import {
   type Chapter,
   type Phase,
 } from '../core/chapter';
-import { DEFAULT_SETTINGS, markVisited, newGame, OFF_CHAPTER, withAsset, withBadges, withChapter, withDocuments, withNews, withoutNews, withRecord, withResult, type GameState, type NewsId } from '../core/state';
+import { DEFAULT_SETTINGS, markVisited, newGame, newsSeen, OFF_CHAPTER, openedIn, withAsset, withBadges, withChapter, withDocuments, withNews, withoutNews, withRecord, withResult, type GameState, type NewsId } from '../core/state';
 import { distToPolygon, type Vec } from '../core/geometry';
 import type { Store } from '../core/store';
 import { ZOOM_LEVELS } from '../game/constants';
@@ -459,7 +460,7 @@ export function createUi(deps: UiDeps): Ui {
     });
     if (confirmed) {
       const { reducedMotion, zoom, sound: soundOn, stick } = store.get().settings;
-      store.update(() => newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn, stick }));
+      store.update(() => openedIn(newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn, stick }), CURRENT_VERSION, true));
       showHazard(0, true);
       game.setFocus(null);
       game.moveTo(commune.spawn);
@@ -512,7 +513,8 @@ export function createUi(deps: UiDeps): Ui {
     },
     getBadgesOf: badgesOf,
     getBadgeGroups: () => BADGE_GROUPS,
-    clearNews: (id) => store.update((state) => withoutNews(state, id)),
+    // Ouvrir l'application Nouveautés, c'est avoir vu celles de la version en cours.
+    clearNews: (id) => store.update((state) => (id === 'nouveautes' ? newsSeen(state, CURRENT_VERSION) : withoutNews(state, id))),
     isDicrimRead: dicrimRead,
     getDocuments: () => ({ owned: shelf(store.get().documents), total: DOCUMENTS.length }),
     openDocument: (id) => booklets[id]?.open(null),
