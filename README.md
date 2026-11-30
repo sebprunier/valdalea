@@ -44,6 +44,7 @@ Autour des chapitres :
 - **Les questions** : leurs réponses sont proposées dans un ordre tiré au sort à chaque affichage, pour que la bonne ne soit jamais « toujours la première ».
 - **Le lexique**, qui explique les mots de la prévention (batardeau, zone refuge, PCS…), schémas à l'appui.
 - **Les vues rapprochées** des lieux, en fausse 3D, qui reflètent les gestes accomplis et la hauteur de l'eau.
+- **Les portraits des personnages** : le maire, Jeanne, Lucien, la directrice de l'école, le gérant du camping, Nadia, Inès et sa famille. Chacun est présenté, avec son portrait, dans la fiche du lieu où il vit ou travaille ; son portrait accompagne aussi le résultat des gestes faits avec lui, et le maire, la mission qui ouvre chaque chapitre. Les portraits se montrent dans les moments calmes, pas pendant l'alerte ni la crise.
 
 Les autres risques (argiles, cavités, chutes de blocs) sont cartographiés et décrits dans le DICRIM, mais pas encore jouables.
 
@@ -58,6 +59,7 @@ npm test           # tests unitaires
 npm run typecheck  # vérification des types seule
 npm run build      # vérification des types, puis site statique dans dist/
 npm run preview    # sert le contenu de dist/ pour le vérifier
+npm run portraits  # refait les portraits du jeu à partir des originaux du dossier illustrations/ (demande cwebp)
 npm run liens      # vérifie que les pages officielles citées répondent toujours (celles qui refusent les lectures automatiques sont signalées : à relire à la main)
 ```
 
@@ -88,6 +90,7 @@ Toute consigne de sécurité affichée dans le jeu reprend une page officielle, 
 - `src/content/documents.ts` : le catalogue des documents du téléphone, et ce qui vaut chacun (un geste, un chapitre commencé, un acquis).
 - `src/content/lexique.ts` : les définitions du lexique.
 - `src/content/places.ts` : textes de présentation des lieux (aucune consigne).
+- `src/content/personnages.ts` : les personnages, leur portrait et les lieux où on les rencontre (aucune consigne). Les portraits sont dans `src/assets/portraits/` : des WebP de 192 pixels de côté, recadrés par `npm run portraits` à partir des originaux du dossier `illustrations/`, générés par intelligence artificielle avec ChatGPT d'après une planche de référence commune (voir `illustrations/README.md`).
 - `src/content/credits.ts` : l'auteur, le dépôt et les licences, tels que « À propos » les affiche.
 
 Un chapitre est un contenu, pas du code : ses gestes, ses horaires, son récit d'ouverture, son indicateur de danger (`ChapterContent`, dans `src/content/model.ts`), et le script de sa crise (`CrisisScript`) : le récit et les messages qui l'annoncent, les situations à trancher, le niveau du danger montré sur la carte à chaque moment (la hauteur de la crue, l'avancée du feu, l'étendue du nuage), les enjeux et les badges du bilan. Les règles et l'interface sont les mêmes pour tous.
@@ -112,8 +115,10 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/game` | Boucle de jeu, entrées (clavier, pointeur, manette tactile), caméra. |
 | `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
+| `src/assets` | Images du jeu : les portraits des personnages. |
 | `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde. |
-| `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`). |
+| `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`). |
+| `illustrations` | Originaux des images du jeu, non publiés tels quels : la planche des personnages et leurs portraits. |
 | `public` | Fichiers publiés tels quels : l'image d'aperçu. |
 
 Les livrets (le DICRIM, la brochure de l'usine) sont mis en pages dans le navigateur : leurs blocs (titres, paragraphes, cartes, listes) sont répartis sur des pages de 794 × 1123 px, soit une feuille A4 à 96 points par pouce, en mesurant ce qui tient. Une carte est réduite si cela évite une page presque vide. L'impression reprend exactement ces pages ; c'est la fenêtre d'impression du navigateur qui propose l'enregistrement en PDF. Sur un écran étroit, les mêmes pages se lisent en continu, à la largeur de l'écran.
@@ -147,4 +152,4 @@ Aucun audit de conformité n'a encore été réalisé.
 ## Licence
 
 - Code : [MIT](LICENSE).
-- Contenus (textes du jeu, documentation) : [CC BY-SA 4.0](LICENSE-CONTENUS.md).
+- Contenus (textes du jeu, illustrations, documentation) : [CC BY-SA 4.0](LICENSE-CONTENUS.md). Les illustrations ont été générées par intelligence artificielle (ChatGPT, d'OpenAI).

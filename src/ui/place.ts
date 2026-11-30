@@ -1,5 +1,6 @@
 import { KIT_CARE, KIT_CONTENTS, KIT_SOURCES } from '../content/kit';
 import type { ActionDef, Question } from '../content/model';
+import { charactersAt } from '../content/personnages';
 import { PLACE_TEXTS } from '../content/places';
 import { actionsAt, actionStatus, formatDuration, isTimed, remaining, type ActionStatus, type Chapter } from '../core/chapter';
 import { findPlace, findSector, type Commune, type Place } from '../world/model';
@@ -7,6 +8,7 @@ import { createDialog } from './dialog';
 import { lexiconBox, mountQuestion, sourceList } from './documents';
 import { h, icon } from './dom';
 import { floodMarkFigure } from './figures';
+import { peopleList, saidBy } from './portrait';
 import { buildBrushScene, buildScene } from './scenes';
 
 /**
@@ -171,10 +173,13 @@ export function createPlaceUi(deps: PlaceUiDeps): PlaceUi {
     const back = h('button', { type: 'button', class: 'button' }, 'Revenir à la carte');
     back.addEventListener('click', () => dialog.close());
 
+    // Les personnes du lieu, avec leur portrait : seulement hors de l'alerte et de la crise.
+    const calm = chapter.phase !== 'vigilance' && chapter.phase !== 'crise';
     const text = h(
       'div',
       { class: 'stack' },
       h('p', null, PLACE_TEXTS[current.id]?.description ?? ''),
+      calm ? peopleList(charactersAt(current.id)) : null,
       actions.length > 0 ? h('h3', null, 'À faire ici') : null,
       actions.length > 0 ? timeNote(chapter) : null,
       todo,
@@ -217,7 +222,7 @@ export function createPlaceUi(deps: PlaceUiDeps): PlaceUi {
       host.replaceChildren(
         ...[
           h('p', { class: 'verdict verdict--ok' }, icon('coche'), "C'est fait"),
-          h('p', { class: 'lead' }, action.done),
+          saidBy(action.speaker, h('p', { class: 'lead' }, action.done)),
           actionFigure(action),
           isTimed(after.phase) && !action.endsPhase ? h('p', { class: 'fine-print' }, `Il vous reste ${formatDuration(after.minutesLeft)} de jeu.`) : null,
           h('div', { class: 'dialog__actions' }, next),
@@ -282,7 +287,7 @@ export function createPlaceUi(deps: PlaceUiDeps): PlaceUi {
       host.append(h('div', { class: 'dialog__actions' }, go));
     } else if (state.state === 'faite') {
       const figure = actionFigure(action);
-      host.append(h('p', { class: 'verdict verdict--ok' }, icon('coche'), "C'est fait"), h('p', null, action.done));
+      host.append(h('p', { class: 'verdict verdict--ok' }, icon('coche'), "C'est fait"), saidBy(action.speaker, h('p', null, action.done)));
       if (figure) host.append(figure);
     } else if (state.state === 'verrouillee') {
       host.append(h('p', { class: 'verdict verdict--ko' }, icon('fermer'), 'Impossible maintenant'), h('p', null, action.locked ?? ''));

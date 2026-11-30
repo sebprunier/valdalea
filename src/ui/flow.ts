@@ -3,6 +3,7 @@ import { answer, assess, currentSituation, isTimeUp, nextPhase, type Assessment,
 import { createDialog, type DialogHandle } from './dialog';
 import { bilanContent, mountQuestion } from './documents';
 import { h } from './dom';
+import { speakerHeader } from './portrait';
 
 /**
  * Déroulé du chapitre : moments de récit, bulletins, passage d'une phase à
@@ -116,7 +117,7 @@ export function createFlow(deps: FlowDeps): Flow {
     const paragraphs = late && card.late ? [card.late, ...card.paragraphs.slice(1)] : card.paragraphs;
     const next = h('button', { type: 'button', class: 'button button--primary' }, card.next);
     storyDialog.setTitle(card.title);
-    storyDialog.body.replaceChildren(h('p', { class: 'dialog__kicker' }, card.when), ...paragraphs.map((text) => h('p', null, text)), h('div', { class: 'dialog__actions' }, next));
+    storyDialog.body.replaceChildren(speakerHeader(card.speaker, h('p', { class: 'dialog__kicker' }, card.when)), ...paragraphs.map((text) => h('p', null, text)), h('div', { class: 'dialog__actions' }, next));
     telling = true;
     if (storyDialog.isOpen) storyDialog.focusTitle();
     else storyDialog.open(deps.focusTarget);

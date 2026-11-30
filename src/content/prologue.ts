@@ -8,6 +8,7 @@ import type { ActionDef } from './model';
 export const PROLOGUE: ActionDef[] = [
   {
     id: 'mairie-accueil',
+    speaker: 'maire',
     place: 'mairie',
     phase: 'accueil',
     minutes: 0,

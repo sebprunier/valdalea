@@ -1,3 +1,4 @@
+import type { CharacterId } from './personnages';
 import sourcesData from './sources.json';
 
 /**
@@ -70,6 +71,8 @@ export interface ActionDef {
   who: string;
   /** Ce qui se passe une fois le geste accompli. */
   done: string;
+  /** Le personnage avec qui le geste se fait : son portrait accompagne le résultat. Seulement pour un geste des moments calmes. */
+  speaker?: CharacterId;
   /** Message affiché quand l'action préalable manque. */
   locked?: string;
   sources: string[];
@@ -149,6 +152,8 @@ export interface StoryCard {
   /** Jour et heure du récit. */
   when: string;
   title: string;
+  /** Le personnage dont on rapporte les paroles : son portrait accompagne le récit. Seulement dans les moments calmes. */
+  speaker?: CharacterId;
   paragraphs: string[];
   /** Premier paragraphe quand la phase précédente s'est achevée faute de temps. */
   late?: string;
