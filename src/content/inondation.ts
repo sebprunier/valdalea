@@ -166,6 +166,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'jeanne-accueil',
+    speaker: 'jeanne',
     place: 'jeanne',
     phase: 'vigilance',
     minutes: 20,
