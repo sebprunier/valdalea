@@ -14,7 +14,7 @@ const CROPS = {
   ines: [180, 50, 880],
   colette: [190, 60, 920],
   malo: [180, 30, 900],
-  karim: [180, 50, 880],
+  karim: [150, 0, 940],
 };
 
 for (const [id, [x, y, side]] of Object.entries(CROPS)) {
