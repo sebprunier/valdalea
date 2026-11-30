@@ -1421,6 +1421,23 @@ kbd {
   margin-top: 0;
 }
 
+/* --------------------------------------------------------------- Erreurs */
+
+/* Le rapport d'une erreur, à copier : du texte brut, qui revient à la ligne plutôt que de déborder. */
+.error-report {
+  max-height: 14rem;
+  margin: 0.5rem 0 0;
+  padding: 0.6rem 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---------------------------------------------------------------- Portraits */
 
 /* Un portrait se lit toujours avec le nom du personnage à côté : il est rond, sur le beige des illustrations. */

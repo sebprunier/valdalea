@@ -7,6 +7,11 @@
 /** Le départ est voulu (le joueur l'a confirmé, ou la page se recharge d'elle-même) : on ne redemande rien. */
 let leaving = false;
 
+/** Le joueur a demandé lui-même à recharger le jeu (après une erreur) : on le laisse faire sans redemander. */
+export function allowLeave(): void {
+  leaving = true;
+}
+
 /** Un lien vient de confier quelque chose à une autre application (la messagerie) : la page reste ouverte. */
 let handingOff = false;
 

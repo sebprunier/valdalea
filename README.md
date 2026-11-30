@@ -91,6 +91,16 @@ Le workflow vérifie que l'étiquette est bien la version de `package.json` et q
 
 En développement, `window.jcrm` donne accès au jeu depuis la console du navigateur.
 
+### Erreurs
+
+Une erreur que rien n'a rattrapée ne laisse pas le joueur devant un jeu figé ou une page vide :
+
+- **Pendant la partie**, une fenêtre du jeu le prévient : sa partie est enregistrée sur-le-champ, il peut recharger le jeu (sans que le navigateur demande « Quitter le site ? ») ou continuer. Un rapport (version, où en était la partie, écran, navigateur, erreur et pile) se lit et se copie, pour l'envoyer à `contact@valdalea.fr` ; rien ne part tout seul. La fenêtre ne s'ouvre qu'une fois par ouverture du jeu ; les erreurs suivantes sont comptées dans le rapport (`src/ui/crash.ts`, `src/core/errorReport.ts`).
+- **Avant que le jeu ait démarré**, un petit script de `index.html`, écrit pour les vieux navigateurs aussi, montre un message plutôt qu'une page vide : « Votre navigateur est trop ancien pour ce jeu » (s'il manque `<dialog>`, Canvas ou les fonctions de 2022 dont le jeu a besoin), ou « Le jeu n'a pas pu démarrer », avec un bouton pour recharger.
+- **La partie ne peut pas être enregistrée à moitié** : chaque changement d'état est entier ou n'est pas, et la sauvegarde l'écrit d'un bloc.
+
+Pour les voir : `?essai=navigateur-ancien` dans l'adresse (aussi en ligne, sur n'importe quel appareil) ; en développement, `?essai=panne-demarrage`, et `jcrm.panne()` ou `jcrm.panne('promesse')` dans la console, en cours de partie.
+
 ## Contenus et sources
 
 Toute consigne de sécurité affichée dans le jeu reprend une page officielle, relue à la source, et la cite. Les personnages, les dates, le déroulé de la crue et celui du feu sont de la fiction.
@@ -132,7 +142,7 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/audio` | Son du jeu, synthétisé avec l'API Web Audio (ambiance, signaux, cloche) : aucun fichier sonore. Le mixage (`mix.ts`) est un calcul pur, testé ; `sound.ts` le fait entendre ; `lab.ts` mesure les niveaux, en développement seulement. |
 | `src/render` | Dessin du plan, mis en cache par tuiles, cartes de risques, nappes d'eau, feu de forêt, nuage toxique, temps qu'il fait (voile, pluie, fumée) et éléments animés. |
 | `src/game` | Boucle de jeu, entrées (clavier, pointeur, manette tactile), caméra. |
-| `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
+| `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, fenêtre d'erreur, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
 | `src/assets` | Images du jeu : les portraits des personnages. |
 | `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, journal des nouveautés ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
