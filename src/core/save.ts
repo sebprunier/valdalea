@@ -11,6 +11,12 @@ export const SAVE_KEY = 'valdalea:partie';
 export const LEGACY_SAVE_KEYS = ['jcrm:partie'] as const;
 const KEY = SAVE_KEY;
 
+/**
+ * Les applications du téléphone qui n'existent plus, et celle qui a pris leur place : l'application DICRIM est
+ * devenue Documents ; les Alertes (FR-Alert, l'usine) sont rangées dans les Messages, les Badges dans les Chapitres.
+ */
+const FORMER_APPS: Record<string, string> = { dicrim: 'documents', alertes: 'messages', badges: 'chapitres' };
+
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** Stockage en mémoire, utilisé quand localStorage est indisponible (navigation privée, blocage). */
@@ -191,7 +197,8 @@ export function loadGame(storage: KeyValueStore, context: LoadContext): GameStat
     assets,
     documents,
     // L'application DICRIM est devenue l'application Documents.
-    news: knownIds(Array.isArray(data.news) ? data.news.map((id) => (id === 'dicrim' ? 'documents' : id)) : [], new Set<string>(NEWS_IDS)) as NewsId[],
+    // Les applications d'avant, réunies depuis dans d'autres : leur pastille passe sur celle qui les remplace.
+    news: [...new Set(knownIds(Array.isArray(data.news) ? data.news.map((id) => (typeof id === 'string' ? (FORMER_APPS[id] ?? id) : id)) : [], new Set<string>(NEWS_IDS)))] as NewsId[],
     // Une partie d'avant les nouveautés n'en a vu aucune.
     seenVersion: typeof data.seenVersion === 'string' ? data.seenVersion : null,
     settings: {

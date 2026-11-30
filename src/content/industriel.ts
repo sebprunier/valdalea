@@ -528,18 +528,6 @@ export const ALERTE_NUAGE: Bulletin = {
   sources: ['georisques-industriel', 'fr-alert'],
 };
 
-export const MESSAGE_MAIRIE: Bulletin = {
-  id: 'nuage-mairie',
-  kind: 'message',
-  from: "Mairie de Val-d'Aléa",
-  title: "Restez à l'abri là où vous êtes",
-  paragraphs: [
-    "Jeudi, 10 h 25. Fuite sur une cuve de l'usine Engrais du Val. Le préfet a déclenché le plan particulier d'intervention ; les secours sont sur place. Le vent, faible, pousse le nuage vers la cité des Vannes.",
-    "La réserve communale n'intervient pas dans la zone. Mettez-vous à l'abri là où vous êtes, dans le bâtiment le plus proche, et aidez ceux qui vous accueillent à fermer et à calfeutrer leur maison. N'essayez pas de rentrer chez vous, ni de rejoindre la mairie.",
-  ],
-  sources: ['georisques-industriel'],
-};
-
 export const ALERTE_SUITE: Bulletin = {
   id: 'nuage-alerte-suite',
   kind: 'alerte',
@@ -583,6 +571,7 @@ export const STORY = {
     paragraphs: [
       'Trois semaines ont passé. Ce matin, vous traversez la cité des Vannes ; il gèle, et l’air est presque immobile.',
       'Vous êtes au milieu de la rue quand la sirène retentit, longuement. Elle ne s’arrête pas. Au-dessus des cuves de l’usine, quelque chose s’élève, qui n’est pas de la vapeur. Votre téléphone se met à sonner.',
+      'Réserviste ou pas, ici, vous n’avez rien à faire dehors : dans la zone, ce sont les secours qui interviennent. Votre place est à l’abri, comme tout le monde.',
     ],
     late: 'La matinée de janvier s’est achevée sans que vous ayez tout fait, et trois semaines ont passé. Ce matin, vous traversez la cité des Vannes ; il gèle, et l’air est presque immobile.',
     next: "Lire l'alerte",
@@ -659,7 +648,7 @@ export const HIVER: ChapterContent = {
   opening: STORY.debut,
   period: { preparation: 'la matinée', vigilance: "l'alerte" },
   alerts: { preparation: 'Le temps presse : il vous reste {reste} avant 14 heures.', vigilance: 'Le nuage approche : il vous reste {reste} pour fermer et calfeutrer la maison.' },
-  hazardApp: 'alertes',
+  hazardApp: 'messages',
   alertInfo: {
     title: "Le signal national d'alerte",
     text: "Une sirène qui retentit trois fois pendant 1 minute et 41 secondes : c'est le signal d'alerte. Dès qu'on l'entend, on se met à l'abri dans un bâtiment en dur. La fin de l'alerte est donnée par un autre signal sonore, de 30 secondes.",
@@ -675,7 +664,7 @@ export const HIVER: ChapterContent = {
     lookSouth: 300,
     // Quand la sirène retentit, c'est l'usine que l'on regarde : la fuite, et le nuage qui en sort.
     watchSource: true,
-    vigilance: [{ tell: STORY.sirene, hazard: NUAGE.alerte[0] }, { bulletin: ALERTE_NUAGE }, { bulletin: MESSAGE_MAIRIE }],
+    vigilance: [{ tell: STORY.sirene, hazard: NUAGE.alerte[0] }, { bulletin: ALERTE_NUAGE }],
     ready: 'Alerte : la sirène a retenti. Vous êtes dans la cité des Vannes : mettez-vous à l’abri chez Inès, à deux pas.',
     // La rue se voile pendant que le joueur lit : il voit le nuage avant que l'alerte ne le nomme.
     onset: [{ tell: STORY.nuage, hazard: NUAGE.arrive }, { bulletin: ALERTE_SUITE }],

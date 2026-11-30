@@ -53,8 +53,8 @@ export interface FlowDeps {
   /** Met en scène un moment de récit ; `null` revient à l'état normal de la phase. */
   stage(scene: Scene | null): void;
   /**
-   * Fait lire un message ou une alerte au joueur, dans son téléphone : la messagerie
-   * pour l'un, l'application Alertes pour l'autre. Rendu quand il a refermé.
+   * Fait lire un message, une alerte ou un bulletin de vigilance au joueur, dans son téléphone : les Messages,
+   * ou la Météo pour la vigilance. Rendu quand il a refermé.
    */
   readBulletin(bulletin: Bulletin): Promise<void>;
   /** Fait entendre le signal d'un moment de récit. */

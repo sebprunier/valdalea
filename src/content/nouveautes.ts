@@ -4,7 +4,7 @@ import data from './nouveautes.json';
 /**
  * Les versions du jeu et ce qui change dans chacune, écrit pour les joueurs.
  *
- * Une seule source : l'application Nouveautés du téléphone l'affiche, et les
+ * Une seule source : la page Nouveautés du téléphone (dans Paramètres) l'affiche, et les
  * notes de chaque version publiée sur GitHub en sont tirées
  * (`scripts/version.mjs`). La plus récente en premier.
  */

@@ -167,8 +167,8 @@ describe('sauvegarde', () => {
   it('reprend les nouveautés du téléphone et le niveau de zoom, en écartant ce qui est inconnu', () => {
     const storage = memoryStorage();
     const write = (extra: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: 5, y: 5 }, ...extra }));
-    write({ news: ['badges', 'inconnue', 'badges', 3], settings: { zoom: 1 } });
-    expect(loadGame(storage, context)?.news).toEqual(['badges']);
+    write({ news: ['chapitres', 'inconnue', 'chapitres', 3], settings: { zoom: 1 } });
+    expect(loadGame(storage, context)?.news).toEqual(['chapitres']);
     expect(loadGame(storage, context)?.settings.zoom).toBe(1);
     // Une sauvegarde d'avant ces réglages, ou une valeur aberrante : valeurs par défaut.
     write({ settings: { zoom: 2.5 } });
@@ -254,19 +254,26 @@ describe('état', () => {
     storage.setItem(SAVE_KEY, JSON.stringify(old));
     const loaded = loadGame(storage, context)!;
     expect(loaded.documents).toEqual(['dicrim']);
-    // L'application DICRIM est devenue l'application Documents : sa pastille « nouveau » la suit.
-    expect(loaded.news).toEqual(['documents', 'badges']);
+    // L'application DICRIM est devenue l'application Documents, les Badges ont rejoint les Chapitres : leur pastille « nouveau » les suit.
+    expect(loaded.news).toEqual(['documents', 'chapitres']);
     // Une partie toute neuve n'a encore rien.
     saveGame(storage, newGame({ x: 1, y: 1 }));
     expect(loadGame(storage, context)?.documents).toEqual([]);
   });
 
   it('signale une nouveauté une seule fois, et la retire quand elle a été vue', () => {
-    const state = withNews(newGame({ x: 1, y: 1 }), 'alertes');
-    expect(withNews(state, 'alertes')).toBe(state);
-    expect(withNews(state, 'badges').news).toEqual(['alertes', 'badges']);
-    expect(withoutNews(state, 'alertes').news).toEqual([]);
+    const state = withNews(newGame({ x: 1, y: 1 }), 'meteo');
+    expect(withNews(state, 'meteo')).toBe(state);
+    expect(withNews(state, 'chapitres').news).toEqual(['meteo', 'chapitres']);
+    expect(withoutNews(state, 'meteo').news).toEqual([]);
     expect(withoutNews(state, 'documents')).toBe(state);
+  });
+
+  it('reporte la pastille d’une application disparue sur celle qui la remplace, une seule fois', () => {
+    const storage = memoryStorage();
+    // Les Alertes sont rangées dans les Messages, les Badges dans les Chapitres.
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, news: ['alertes', 'messages', 'badges', 'carte'] }));
+    expect(loadGame(storage, context)?.news).toEqual(['messages', 'chapitres']);
   });
 
   it('retient le premier chapitre où un acquis a été obtenu', () => {

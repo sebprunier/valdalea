@@ -194,8 +194,8 @@ describe('cohérence des contenus', () => {
           const before = beats[index - 1];
           expect(before && ('bulletin' in before || before.tell.sound), `${id} : signal avant « ${beat.bulletin.title} »`).toBeTruthy();
           expect(beat.bulletin.paragraphs.length, beat.bulletin.id).toBeGreaterThan(0);
-          // Le téléphone sait où le ranger : la messagerie, ou les alertes.
-          expect(['message', 'alerte'], beat.bulletin.id).toContain(beat.bulletin.kind);
+          // Le téléphone sait où le ranger : les Messages, ou la Météo pour un bulletin de vigilance.
+          expect(['message', 'alerte', 'vigilance'], beat.bulletin.id).toContain(beat.bulletin.kind);
           // Une consigne a sa source ; un message de pur récit n'en donne pas.
           if (beat.bulletin.advice) expect(beat.bulletin.sources.length, beat.bulletin.id).toBeGreaterThan(0);
         });
@@ -206,11 +206,12 @@ describe('cohérence des contenus', () => {
         const first = beats[0];
         expect('tell' in first && first.tell.late, `${id} : variante « trop tard »`).toBeTruthy();
       }
-      // L'alerte, elle, sonne ; et chaque chapitre reçoit un message de la mairie avant elle.
+      // L'alerte, elle, sonne. Avant la crise, le joueur reçoit un message : celui de la mairie, quand le danger
+      // s'annonce (la crue, le feu), ou directement l'alerte, quand il surgit sans prévenir (l'accident industriel).
       const alert = crisis.onset.find((beat) => 'tell' in beat);
       expect(alert && 'tell' in alert && alert.tell.sound, id).toBe('alerte');
       expect(bulletinsOf(crisis).filter((bulletin) => bulletin.kind === 'alerte').length, id).toBeGreaterThan(0);
-      expect(crisis.vigilance.some((beat) => 'bulletin' in beat && beat.bulletin.kind === 'message'), id).toBe(true);
+      expect(crisis.vigilance.some((beat) => 'bulletin' in beat && (beat.bulletin.kind === 'message' || beat.bulletin.kind === 'alerte')), id).toBe(true);
       expect(crisis.ready.length, id).toBeGreaterThan(10);
       expect(crisis.bilan.title.length, id).toBeGreaterThan(5);
       expect(crisis.bilan.lead.length, id).toBeGreaterThan(20);

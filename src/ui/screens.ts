@@ -31,7 +31,7 @@ function controlsList(): HTMLElement {
       ...row('Se déplacer', 'touchez un point de la carte : le personnage s’y rend par les rues ; gardez le doigt appuyé et glissez pour le diriger'),
       ...row('Courir', 'vers un point éloigné, le personnage court de lui-même'),
       ...row('Ouvrir un lieu', 'touchez son repère sur la carte, ou le bouton à son nom qui apparaît en bas de la carte quand vous êtes devant'),
-      ...row('Manette de déplacement', 'à afficher dans le téléphone, application Réglages, si vous préférez diriger le personnage du pouce'),
+      ...row('Manette de déplacement', 'à afficher dans le téléphone, Paramètres puis Réglages, si vous préférez diriger le personnage du pouce'),
       ...row('Zoomer, dézoomer', 'écartez ou pincez deux doigts, ou utilisez les boutons en bas à droite de la carte'),
       ...row('Carnet de mission, téléphone, aide', 'les boutons en haut de l’écran'),
       ...row('Légende de la carte', 'le bouton en bas à gauche de la carte'),
@@ -54,7 +54,7 @@ function controlsList(): HTMLElement {
 }
 
 const WITHOUT_MAP =
-  "Vous pouvez jouer sans la carte : dans le téléphone, l'application Lieux donne accès à toute la commune, au clavier comme avec un lecteur d'écran.";
+  "Vous pouvez jouer sans la carte : dans le téléphone, l'application Plan donne la liste de tous les lieux de la commune (touche L), au clavier comme avec un lecteur d'écran.";
 
 // ------------------------------------------------------------------ Accueil
 
@@ -115,7 +115,7 @@ export function createStartDialog(options: StartOptions): DialogHandle {
     h(
       'p',
       { class: 'fine-print' },
-      `Un jeu libre de ${CREDITS.author} : crédits et code source dans le téléphone, application « À propos ». `,
+      `Un jeu libre de ${CREDITS.author} : crédits et code source dans le téléphone, Paramètres puis « À propos ». `,
       "Version de travail : tous les chapitres ne sont pas encore jouables. ",
       "Jeu indépendant, sans lien avec les services de l'État. Aucune donnée personnelle n'est collectée. ",
       options.persistent
@@ -158,13 +158,13 @@ export function createHelpDialog(): DialogHandle {
     h(
       'p',
       null,
-      "Le téléphone est la télécommande du jeu : chapitres (avec le bilan de chacun), carte, lieux, météo, messages, alertes, documents (le DICRIM, puis ceux que vous recevrez), lexique, badges, nouveautés (ce qui change à chaque version du jeu), mon avis, réglages. En haut de l'écran, deux boutons donnent le temps qu'il fait et le niveau de vigilance ; ils ouvrent les applications Météo et Alertes. Une pastille orange sur le téléphone signale qu'une nouveauté vous y attend : un message, une alerte, un document, un bilan, un badge.",
+      "Le téléphone est la télécommande du jeu, en six applications : Chapitres (avec le bilan de chacun, et vos badges), Plan (la carte, les cartes de risque, et la liste des lieux, où l'on se rend d'un geste), Météo (le temps, les prévisions, la vigilance et ses bulletins), Messages (la mairie, et les alertes comme FR-Alert), Documents (le DICRIM, ceux que vous recevrez, et le lexique) et Paramètres (réglages, nouveautés, votre avis, à propos). En haut de l'écran, deux boutons donnent le temps qu'il fait et le niveau de danger ; ils ouvrent l'application qui en parle. Une pastille orange sur le téléphone signale qu'une nouveauté vous y attend : un message, une alerte, un bulletin de vigilance, un document, un bilan, un badge, une nouvelle version du jeu.",
     ),
     h('h3', null, 'Recommencer'),
     h(
       'p',
       null,
-      "Dans le téléphone : l'application Chapitres permet de rejouer un chapitre ou d'en changer ; dans l'application Réglages, « Rejouer le chapitre » reprend le chapitre en cours à son début en gardant vos badges, « Tout recommencer » efface la partie, prologue compris.",
+      "Dans le téléphone : l'application Chapitres permet de rejouer un chapitre ou d'en changer ; dans Paramètres puis Réglages, « Rejouer le chapitre » reprend le chapitre en cours à son début en gardant vos badges, « Tout recommencer » efface la partie, prologue compris.",
     ),
     h('h3', null, 'Donner votre avis'),
     h(
@@ -172,7 +172,7 @@ export function createHelpDialog(): DialogHandle {
       null,
       'Une remarque, un problème, une idée ? Écrivez à l’auteur du jeu, à ',
       contactLink(),
-      ' : l’adresse est aussi dans le téléphone (application Mon avis), à la fin de chaque bilan et dans « À propos ». Le message part de votre messagerie ; le jeu, lui, n’envoie rien.',
+      ' : l’adresse est aussi dans le téléphone (Paramètres, puis « Donner mon avis »), à la fin de chaque bilan, et dans « À propos ». Le message part de votre messagerie ; le jeu, lui, n’envoie rien.',
     ),
     h('h3', null, 'Le son'),
     h(
