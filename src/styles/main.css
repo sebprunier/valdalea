@@ -880,15 +880,6 @@ kbd {
   background: var(--paper-2);
 }
 
-/* Un lien qui a l'allure d'un bouton (écrire son avis) : ni souligné, ni dans la couleur des liens. */
-a.button {
-  text-decoration: none;
-}
-
-a.button:not(.button--primary) {
-  color: inherit;
-}
-
 .button--primary {
   border-color: var(--accent);
   background: var(--accent);
@@ -1428,12 +1419,6 @@ a.button:not(.button--primary) {
 
 .feedback-box > h3 {
   margin-top: 0;
-}
-
-.feedback__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
 }
 
 /* ---------------------------------------------------------------- Portraits */

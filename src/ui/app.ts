@@ -3,8 +3,7 @@ import { DOCUMENTS, earnedIn, shelf } from '../content/documents';
 import { mixOf } from '../audio/mix';
 import type { Sound } from '../audio/sound';
 import type { SkyId } from '../content/model';
-import { CURRENT_VERSION, currentRelease } from '../content/nouveautes';
-import type { FeedbackInput } from '../core/feedback';
+import { CURRENT_VERSION } from '../content/nouveautes';
 import {
   clockParts,
   formatDuration,
@@ -36,7 +35,7 @@ import { createConfirm, onModalChange, setFallbackFocus } from './dialog';
 import type { Booklet } from './booklet';
 import { createBrochureViewer } from './brochure';
 import { createDicrimViewer } from './dicrim';
-import { deviceInfo, feedbackBox } from './avis';
+import { feedbackBox } from './avis';
 import { createAnnouncer, h, icon, isTouchScreen, requireElement } from './dom';
 import { createFlow, type Scene } from './flow';
 import { guardBack, guardUnload } from './leave';
@@ -296,39 +295,13 @@ export function createUi(deps: UiDeps): Ui {
   }
 
   // ------------------------------------------------------------- Déroulé
-  // ------------------------------------------------------------ Avis du joueur
-  /** Où en est la partie, en mots de joueur : ce que résume l'avis qu'il écrit. */
-  const PHASE_WORDS: Record<Phase, string> = {
-    accueil: 'prologue',
-    libre: 'hors chapitre',
-    preparation: 'préparation',
-    vigilance: 'vigilance ou alerte',
-    crise: 'crise',
-    bilan: 'bilan établi',
-  };
-  function feedbackInput(): FeedbackInput {
-    const state = store.get();
-    const release = currentRelease();
-    const inChapter = state.chapter.phase !== 'accueil' && state.chapterId !== null;
-    return {
-      versionName: release ? release.nom.toLowerCase() : null,
-      version: CURRENT_VERSION,
-      chapter: inChapter ? (findChapter(state.chapterId)?.title ?? state.chapterId) : null,
-      phase: inChapter || state.chapter.phase === 'accueil' ? PHASE_WORDS[state.chapter.phase] : 'aucun chapitre choisi',
-      done: state.chapter.done,
-      finished: Object.entries(state.record).map(([id, score]) => ({ title: findChapter(id)?.title ?? id, score })),
-      badges: state.badges.length,
-      ...deviceInfo(),
-    };
-  }
-
   const flow = createFlow({
     getChapter: chapter,
     getContent: () => playbook().content,
     leaveChapter: () => store.update((state) => ({ ...withChapter(state, leaveChapter(state.chapter, playbook().actions)), news: state.news.filter((id) => id === 'documents') })),
     setChapter,
     getBadges: () => store.get().badges,
-    feedbackBox: () => feedbackBox(feedbackInput(), findChapter(store.get().chapterId)?.title ?? 'ce chapitre'),
+    feedbackBox: () => feedbackBox(findChapter(store.get().chapterId)?.title ?? 'ce chapitre'),
     // Un badge de plus : l'application Badges le signale.
     addBadges: (ids) => store.update((state) => (ids.some((id) => !state.badges.includes(id)) ? withNews(withBadges(state, ids), 'badges') : state)),
     replay,
@@ -541,8 +514,6 @@ export function createUi(deps: UiDeps): Ui {
       return run ? assessChapter(chapterId, run) : null;
     },
     getBadgesOf: badgesOf,
-    getFeedbackInput: feedbackInput,
-    feedbackBox: (title) => feedbackBox(feedbackInput(), title),
     getBadgeGroups: () => BADGE_GROUPS,
     // Ouvrir l'application Nouveautés, c'est avoir vu celles de la version en cours.
     clearNews: (id) => store.update((state) => (id === 'nouveautes' ? newsSeen(state, CURRENT_VERSION) : withoutNews(state, id))),

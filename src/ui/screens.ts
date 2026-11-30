@@ -1,4 +1,5 @@
 import { CREDITS } from '../content/credits';
+import { contactLink } from './avis';
 import { UNITS_PER_METER } from '../game/constants';
 import { createDialog, type DialogHandle } from './dialog';
 import { h, isTouchScreen } from './dom';
@@ -169,7 +170,9 @@ export function createHelpDialog(): DialogHandle {
     h(
       'p',
       null,
-      `Dans le téléphone, l'application « Mon avis », et à la fin de chaque bilan : le bouton « Écrire mon avis » ouvre votre messagerie, avec un message adressé à l'auteur du jeu (${CREDITS.contact}). Il contient trois questions (ce qui vous a plu ; ce qui vous a gêné, bloqué ou semblé faux ; une idée pour améliorer le jeu) et un résumé de votre partie : la version du jeu, le chapitre et la phase en cours, les gestes accomplis, l'indice de préparation des chapitres terminés, le nombre de badges, le type et la taille de votre écran, et votre navigateur. Vous voyez tout avant d'envoyer, vous pouvez tout modifier ou effacer, et rien ne part tant que vous n'avez pas envoyé le message vous-même. Le jeu, lui, n'envoie rien.`,
+      'Une remarque, un problème, une idée ? Écrivez à l’auteur du jeu, à ',
+      contactLink(),
+      ' : l’adresse est aussi dans le téléphone (application Mon avis), à la fin de chaque bilan et dans « À propos ». Le message part de votre messagerie ; le jeu, lui, n’envoie rien.',
     ),
     h('h3', null, 'Le son'),
     h(
