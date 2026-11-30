@@ -22,16 +22,21 @@ export interface PlayerLook {
 /** Hauteur du personnage, des pieds au sommet de la tête, en unités de dessin (avant l'échelle). */
 export const PLAYER_HEIGHT = 33;
 
-const INK = '#1b2733';
+/** Ses couleurs : aussi celles du réserviste qui sert d'échelle à côté du repère de crue (ui/figures). */
+export const PLAYER_COLORS = {
+  ink: '#1b2733',
+  vest: '#ea6a22',
+  vestDark: '#b8501a',
+  band: '#fbe9a0',
+  sleeve: '#31506b',
+  trousers: '#2f3f55',
+  shoes: '#22262c',
+  skin: '#d9a982',
+  hair: '#3a2d26',
+} as const;
+
 const HALO = '#ffffff';
-const VEST = '#ea6a22';
-const VEST_DARK = '#b8501a';
-const BAND = '#fbe9a0';
-const SLEEVE = '#31506b';
-const TROUSERS = '#2f3f55';
-const SHOES = '#22262c';
-const SKIN = '#d9a982';
-const HAIR = '#3a2d26';
+const { ink: INK, vest: VEST, vestDark: VEST_DARK, band: BAND, sleeve: SLEEVE, trousers: TROUSERS, shoes: SHOES, skin: SKIN, hair: HAIR } = PLAYER_COLORS;
 
 type Facing = 'face' | 'dos' | 'gauche' | 'droite';
 

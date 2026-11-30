@@ -1,3 +1,4 @@
+import { PLAYER_COLORS } from '../render/player';
 import { h } from './dom';
 
 /**
@@ -84,6 +85,80 @@ function zoneRefuge(): HTMLElement {
   );
 }
 
+/** Taille de l'adulte qui sert d'échelle à côté du repère de crue, en mètres. */
+const ADULT = 1.7;
+
+/**
+ * Jusqu'où l'eau monterait sur un adulte de 1,70 m, debout : « lui arriverait au menton ». Les repères, pour cette
+ * taille : le sommet de la tête à 1,70 m, le menton vers 1,47 m, les épaules vers 1,40 m, la taille vers 1,05 m.
+ */
+export function waterOnAdult(height: number): string {
+  if (height >= ADULT) return 'passerait par-dessus la tête';
+  if (height >= 1.45) return 'arriverait au menton';
+  if (height >= 1.35) return 'arriverait aux épaules';
+  if (height >= 1.15) return 'arriverait à la poitrine';
+  if (height >= 0.95) return 'arriverait à la taille';
+  if (height >= 0.6) return 'arriverait aux cuisses';
+  return 'arriverait aux genoux';
+}
+
+/**
+ * Le réserviste du joueur, de face, aux proportions d'un adulte de 1,70 m, et pas à celles du personnage de la
+ * carte, dont la grosse tête fausserait la comparaison. Ses couleurs sont les mêmes. Les repères du corps, en
+ * mètres : le sommet de la tête, le menton, les épaules, la taille, l'entrejambe, le genou ; les mains pendent
+ * jusqu'à mi-cuisse.
+ * @param x milieu du personnage
+ * @param ground le sol, sous ses pieds
+ * @param scale pixels par mètre
+ */
+function reservist(x: number, ground: number, scale: number): string {
+  const C = PLAYER_COLORS;
+  const at = (meters: number): number => Math.round((ground - meters * scale) * 10) / 10;
+  const X = (dx: number): number => Math.round((x + dx) * 10) / 10;
+  const outline = `stroke="${C.ink}" stroke-width="1.5" stroke-linejoin="round"`;
+  const top = at(ADULT);
+  const chin = at(1.46);
+  const neck = at(1.42);
+  const shoulder = at(1.36);
+  const waist = at(1.0);
+  const vestEnd = at(0.86);
+  const crotch = at(0.78);
+  const ankle = at(0.09);
+  const headY = (top + chin) / 2;
+  const ry = (chin - top) / 2;
+  const rx = ry * 0.8;
+  // Un membre : un trait épais au contour sombre (le contour, puis la couleur, un peu moins large).
+  const limb = (x1: number, y1: number, x2: number, y2: number, width: number, fill: string): string =>
+    `<path d="M${X(x1)} ${y1}L${X(x2)} ${y2}" stroke="${C.ink}" stroke-width="${width + 3}" stroke-linecap="round"/>` +
+    `<path d="M${X(x1)} ${y1}L${X(x2)} ${y2}" stroke="${fill}" stroke-width="${width}" stroke-linecap="round"/>`;
+  // Les jambes, du bassin aux chevilles, un peu plus étroites en bas.
+  const leg = (side: number): string =>
+    `<path d="M${X(side * 15.5)} ${crotch - 8}L${X(side * 0.8)} ${crotch - 8}L${X(side * 1.8)} ${ankle}L${X(side * 12.5)} ${ankle}Z" fill="${C.trousers}" ${outline}/>`;
+  return `<g>
+    <ellipse cx="${x}" cy="${ground}" rx="24" ry="4" fill="${C.ink}" opacity="0.18"/>
+    ${leg(-1)}${leg(1)}
+    <path d="M${X(-15)} ${waist}L${X(15)} ${waist}L${X(15.6)} ${crotch - 2}L${X(-15.6)} ${crotch - 2}Z" fill="${C.trousers}" ${outline}/>
+    <path d="M${X(-0.2)} ${crotch - 3}L${X(0.8)} ${crotch + 6}" stroke="${C.ink}" stroke-width="1.2"/>
+    <path d="M${X(-16.5)} ${ground}L${X(-16.5)} ${ankle + 1}Q${X(-16.5)} ${ankle - 2} ${X(-12)} ${ankle - 2}L${X(-1.5)} ${ankle - 2}L${X(-1.5)} ${ground}Z" fill="${C.shoes}" ${outline}/>
+    <path d="M${X(16.5)} ${ground}L${X(16.5)} ${ankle + 1}Q${X(16.5)} ${ankle - 2} ${X(12)} ${ankle - 2}L${X(1.5)} ${ankle - 2}L${X(1.5)} ${ground}Z" fill="${C.shoes}" ${outline}/>
+    <rect x="${X(-4.5)}" y="${chin - 4}" width="9" height="${neck - chin + 8}" fill="${C.skin}" ${outline}/>
+    <path d="M${X(-6)} ${neck}L${X(-17)} ${shoulder - 2}Q${X(-21)} ${shoulder} ${X(-20.5)} ${shoulder + 6}L${X(-16.5)} ${waist + 4}L${X(16.5)} ${waist + 4}L${X(20.5)} ${shoulder + 6}Q${X(21)} ${shoulder} ${X(17)} ${shoulder - 2}L${X(6)} ${neck}Z" fill="${C.sleeve}" ${outline}/>
+    ${limb(-18, shoulder + 3, -22, at(0.84), 8, C.sleeve)}
+    ${limb(18, shoulder + 3, 22, at(0.84), 8, C.sleeve)}
+    <ellipse cx="${X(-22.4)}" cy="${at(0.77)}" rx="4" ry="5.6" fill="${C.skin}" ${outline}/>
+    <ellipse cx="${X(22.4)}" cy="${at(0.77)}" rx="4" ry="5.6" fill="${C.skin}" ${outline}/>
+    <path d="M${X(-6)} ${neck}L${X(-14.5)} ${shoulder - 1}L${X(-17)} ${shoulder + 10}L${X(-17)} ${vestEnd - 2}Q${X(-17)} ${vestEnd} ${X(-15)} ${vestEnd}L${X(15)} ${vestEnd}Q${X(17)} ${vestEnd} ${X(17)} ${vestEnd - 2}L${X(17)} ${shoulder + 10}L${X(14.5)} ${shoulder - 1}L${X(6)} ${neck}L${X(0)} ${neck + 10}Z" fill="${C.vest}" ${outline}/>
+    <rect x="${X(-16.2)}" y="${at(1.1)}" width="32.4" height="5" fill="${C.band}"/>
+    <path d="M${X(0)} ${neck + 10.5}V${at(1.1)}M${X(0)} ${at(1.1) + 5}V${vestEnd - 1}" stroke="${C.vestDark}" stroke-width="1.5"/>
+    <circle cx="${X(-rx)}" cy="${headY + 1}" r="2.4" fill="${C.skin}" ${outline}/>
+    <circle cx="${X(rx)}" cy="${headY + 1}" r="2.4" fill="${C.skin}" ${outline}/>
+    <ellipse cx="${x}" cy="${headY}" rx="${rx}" ry="${ry}" fill="${C.skin}" ${outline}/>
+    <path d="M${X(-rx - 0.6)} ${headY + 0.5}C${X(-rx - 1.8)} ${top - 5} ${X(rx + 1.8)} ${top - 5.5} ${X(rx + 0.6)} ${headY + 0.5}Q${X(rx - 0.5)} ${top + 6.5} ${X(2)} ${top + 6.2}Q${X(-4.5)} ${top + 6} ${X(-rx - 0.6)} ${headY + 0.5}Z" fill="${C.hair}" ${outline}/>
+    <circle cx="${X(-3.2)}" cy="${headY + 1.8}" r="1.2" fill="${C.ink}"/>
+    <circle cx="${X(3.2)}" cy="${headY + 1.8}" r="1.2" fill="${C.ink}"/>
+  </g>`;
+}
+
 /**
  * Le repère de crue du pont, vu de près.
  * @param height hauteur du trait au-dessus du quai, en mètres
@@ -92,7 +167,6 @@ export function floodMarkFigure(height: number): HTMLElement {
   const ground = 236;
   const scale = 86; // pixels par mètre
   const line = ground - height * scale;
-  const person = ground - 1.7 * scale;
   const label = `${height.toFixed(2).replace('.', ',')} m`;
   const blocks = [0, 1, 2, 3, 4, 5]
     .map((row) => {
@@ -105,6 +179,7 @@ export function floodMarkFigure(height: number): HTMLElement {
     <rect x="0" y="0" width="420" height="260" fill="#d9cfbb"/>
     ${blocks}
     <rect x="0" y="${ground}" width="420" height="24" fill="#a59c8a"/>
+    ${reservist(70, ground, scale)}
     <line x1="0" y1="${line}" x2="420" y2="${line}" stroke="#b93d0a" stroke-width="2" stroke-dasharray="8 6"/>
     <rect x="150" y="${line - 62}" width="176" height="74" rx="4" fill="#1f4e79" stroke="#ffffff" stroke-width="3"/>
     <rect x="156" y="${line - 56}" width="164" height="62" rx="2" fill="none" stroke="#ffffff" stroke-width="1"/>
@@ -113,16 +188,14 @@ export function floodMarkFigure(height: number): HTMLElement {
     <path d="M164 ${line}h148" stroke="#ffffff" stroke-width="3"/>
     <polygon points="160,${line} 170,${line - 6} 170,${line + 6}" fill="#ffffff"/>
     <polygon points="316,${line} 306,${line - 6} 306,${line + 6}" fill="#ffffff"/>
-    <circle cx="70" cy="${person + 14}" r="13" fill="#1b2733" opacity="0.8"/>
-    <path d="M52 ${ground}v-${Math.round(1.7 * scale) - 62}q0-26 18-26t18 26v${Math.round(1.7 * scale) - 62}z" fill="#1b2733" opacity="0.8"/>
     <path d="M372 ${ground}v-${Math.round(height * scale)}" stroke="${INK}" stroke-width="2"/>
     <polygon points="372,${line} 367,${line + 10} 377,${line + 10}" fill="${INK}"/>
     <polygon points="372,${ground} 367,${ground - 10} 377,${ground - 10}" fill="${INK}"/>
     <rect x="336" y="${(line + ground) / 2 - 12}" width="72" height="24" rx="4" fill="#ffffff" opacity="0.9"/>
     ${text(372, (line + ground) / 2 + 5, label, 'middle', 14, 700)}`;
   return wrap(
-    svg('0 0 420 260', `Le repère de crue du pont : une plaque émaillée bleue, scellée dans la pierre, qui porte l'inscription « Crue du 12 octobre 1958 ». Le trait qui marque le niveau atteint par l'eau est à ${label} au-dessus du quai, plus haut que les épaules d'un adulte.`, content),
-    `Le trait marque le niveau atteint par l'eau le 12 octobre 1958 : ${label} au-dessus du quai.`,
+    svg('0 0 420 260', `Le repère de crue du pont : une plaque émaillée bleue, scellée dans la pierre, qui porte l'inscription « Crue du 12 octobre 1958 ». Le trait qui marque le niveau atteint par l'eau est à ${label} au-dessus du quai. À côté, debout sur le quai, un réserviste de 1,70 m en chasuble orange : l'eau ${waterOnAdult(height)}.`, content),
+    `Le trait marque le niveau atteint par l'eau le 12 octobre 1958 : ${label} au-dessus du quai. L'eau ${waterOnAdult(height)} d'un adulte de 1,70 m.`,
   );
 }
 
