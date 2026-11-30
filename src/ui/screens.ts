@@ -2,7 +2,7 @@ import { CREDITS } from '../content/credits';
 import { contactLink } from './avis';
 import { UNITS_PER_METER } from '../game/constants';
 import { createDialog, type DialogHandle } from './dialog';
-import { h, isTouchScreen } from './dom';
+import { h, isTouchScreen, newTabLink } from './dom';
 
 /** Écrans simples : accueil et aide. La liste des lieux est une application du téléphone. */
 
@@ -122,6 +122,8 @@ export function createStartDialog(options: StartOptions): DialogHandle {
         ? 'La partie est enregistrée uniquement dans votre navigateur.'
         : "Votre navigateur bloque l'enregistrement local : la partie ne sera pas conservée après la fermeture de la page.",
     ),
+    // Les pages hors du jeu, dès l'accueil : la mention d'accessibilité y est attendue.
+    h('p', { class: 'fine-print start__links' }, newTabLink(CREDITS.pages.legal.label, CREDITS.pages.legal.url), ' · ', newTabLink(CREDITS.pages.accessibility.label, CREDITS.pages.accessibility.url)),
   );
   return dialog;
 }

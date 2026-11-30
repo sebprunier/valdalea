@@ -91,6 +91,15 @@ Le workflow vérifie que l'étiquette est bien la version de `package.json` et q
 
 En développement, `window.valdalea` donne accès au jeu depuis la console du navigateur.
 
+### Pages hors du jeu
+
+Deux pages se lisent sans lancer de partie, construites avec le jeu (`vite.config.ts`) et liées depuis l'écran d'accueil et « À propos », dans un nouvel onglet :
+
+- `mentions-legales.html` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
+- `accessibilite.html` : la déclaration d'accessibilité.
+
+Leur style est dans `src/styles/pages.css`. Ce qu'elles disent doit rester vrai : une mesure d'audience (#7), un service tiers, ou l'audit d'accessibilité (#3) demandent de les mettre à jour, tout comme les phrases du jeu sur les données (accueil, « À propos »).
+
 ### Erreurs
 
 Une erreur que rien n'a rattrapée ne laisse pas le joueur devant un jeu figé ou une page vide :
@@ -168,7 +177,7 @@ Le jeu vise les critères du RGAA :
 - les animations se désactivent, et suivent par défaut le réglage du système : la pluie reste alors visible, mais immobile ;
 - le son est un décor : tout ce qu'il dit est aussi écrit à l'écran. Il ne démarre qu'après le premier geste du joueur, se choisit dès l'écran d'accueil et se coupe d'un bouton toujours visible.
 
-Aucun audit de conformité n'a encore été réalisé.
+Aucun audit de conformité n'a encore été réalisé : la déclaration d'accessibilité (`accessibilite.html`) dit donc « non conforme », comme le demande le RGAA, et sera mise à jour avec les résultats de l'audit (#3).
 
 ## Feuille de route
 

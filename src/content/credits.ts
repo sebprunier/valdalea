@@ -13,6 +13,12 @@ export const CREDITS = {
   issues: 'https://github.com/sebprunier/valdalea/issues',
   /** L'adresse du jeu : avis des joueurs, contact. */
   contact: 'contact@valdalea.fr',
+  /** Les pages qui se lisent sans lancer de partie, à côté du jeu. */
+  pages: {
+    legal: { label: 'Mentions légales et données personnelles', url: './mentions-legales.html' },
+    /** La mention que le RGAA demande d'afficher : « non conforme » tant qu'aucun audit n'a été fait (#3). */
+    accessibility: { label: 'Accessibilité : non conforme', url: './accessibilite.html' },
+  },
   /** D'où viennent les portraits des personnages. */
   portraits: 'Les portraits des personnages ont été générés par intelligence artificielle, avec ChatGPT (OpenAI), d’après une planche de référence commune.',
   licences: {
