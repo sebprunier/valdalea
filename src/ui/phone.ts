@@ -639,6 +639,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     { class: 'stack' },
     h('p', { class: 'lead' }, 'Une remarque, un problème, une idée ?'),
     h('p', null, 'Écrivez à l’auteur du jeu : ', contactLink(), '. Ce qui vous a plu, ce qui vous a gêné ou bloqué, ce qui vous a semblé faux : tout aide à améliorer le jeu.'),
+    h('p', null, 'Le ', newTabLink(CREDITS.pages.guide.label.toLowerCase(), CREDITS.pages.guide.url), ' dit quoi essayer pendant la bêta, ce qu’il est utile de signaler, et les problèmes déjà connus.'),
   );
 
   // ---------------------------------------------------------------- À propos

@@ -1,4 +1,6 @@
+import { CHAPTERS, LATER } from '../content/chapitres';
 import { CREDITS } from '../content/credits';
+import { CURRENT_VERSION, currentRelease } from '../content/nouveautes';
 import { contactLink } from './avis';
 import { UNITS_PER_METER } from '../game/constants';
 import { createDialog, type DialogHandle } from './dialog';
@@ -107,6 +109,7 @@ export function createStartDialog(options: StartOptions): DialogHandle {
       null,
       "Vous venez de rejoindre sa réserve communale de sécurité civile. Le maire vous attend : il vous remettra le DICRIM de la commune, puis vous choisirez vos missions, saison après saison.",
     ),
+    ...betaNote(),
     actions,
     soundField,
     h('h3', null, 'Commandes'),
@@ -116,7 +119,6 @@ export function createStartDialog(options: StartOptions): DialogHandle {
       'p',
       { class: 'fine-print' },
       `Un jeu libre de ${CREDITS.author} : crédits et code source dans le téléphone, Paramètres puis « À propos ». `,
-      "Version de travail : tous les chapitres ne sont pas encore jouables. ",
       "Jeu indépendant, sans lien avec les services de l'État. Aucune donnée personnelle n'est collectée : le jeu compte seulement, de façon anonyme, les visites et les chapitres joués (désactivable dans les réglages). ",
       options.persistent
         ? 'La partie est enregistrée uniquement dans votre navigateur.'
@@ -126,6 +128,28 @@ export function createStartDialog(options: StartOptions): DialogHandle {
     h('p', { class: 'fine-print start__links' }, newTabLink(CREDITS.pages.legal.label, CREDITS.pages.legal.url), ' · ', newTabLink(CREDITS.pages.accessibility.label, CREDITS.pages.accessibility.url)),
   );
   return dialog;
+}
+
+/**
+ * Pendant la bêta, l'accueil dit ce qu'on joue : une version de test, ses chapitres jouables et ceux qui viendront,
+ * l'adresse où écrire, et le guide du testeur. Tout vient des contenus : la note suit les versions d'elle-même.
+ * Une version publiée (sans « -beta ») n'en a plus.
+ */
+function betaNote(): HTMLElement[] {
+  if (!CURRENT_VERSION.includes('-')) return [];
+  const name = currentRelease()?.nom ?? `Version ${CURRENT_VERSION}`;
+  // Les titres entre guillemets : « La crue de la Follette » garde sa majuscule au milieu de la phrase.
+  const playable = CHAPTERS.filter((chapter) => chapter.playable).map((chapter) => `« ${chapter.title} »`);
+  const count = ['aucun', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'][playable.length] ?? String(playable.length);
+  const list = (items: readonly string[]): string => (items.length > 1 ? `${items.slice(0, -1).join(', ')} et ${items[items.length - 1]}` : (items[0] ?? ''));
+  return [
+    h(
+      'div',
+      { class: 'beta-note' },
+      h('p', null, h('strong', null, `${name} : une version de test.`), ` Le prologue et ${count} chapitres se jouent de bout en bout : ${list(playable)}. Viendront ensuite : ${list(LATER.map((risk) => risk.toLowerCase()))}.`),
+      h('p', null, 'Une remarque, un problème, une idée ? Écrivez à ', contactLink(), '. Le ', newTabLink(CREDITS.pages.guide.label.toLowerCase(), CREDITS.pages.guide.url), ' dit quoi essayer, et ce qu’il est utile de signaler.'),
+    ),
+  ];
 }
 
 // --------------------------------------------------------------------- Aide

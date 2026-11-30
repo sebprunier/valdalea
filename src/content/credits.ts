@@ -17,6 +17,8 @@ export const CREDITS = {
   stats: { service: 'GoatCounter', endpoint: 'https://valdalea.goatcounter.com/count' as string | null },
   /** Les pages qui se lisent sans lancer de partie, à côté du jeu. */
   pages: {
+    /** Pendant la bêta : ce qu'il y a à jouer, quoi essayer, quoi signaler, les problèmes connus (tenus à la main). */
+    guide: { label: 'Guide du testeur', url: './guide-du-testeur.html' },
     legal: { label: 'Mentions légales et données personnelles', url: './mentions-legales.html' },
     /** La mention que le RGAA demande d'afficher : « non conforme » tant qu'aucun audit n'a été fait (#3). */
     accessibility: { label: 'Accessibilité : non conforme', url: './accessibilite.html' },
