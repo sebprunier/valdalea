@@ -1,7 +1,7 @@
 import type { Vec } from '../core/geometry';
 import type { Place, PlaceKind } from '../world/model';
 
-/** Éléments dessinés à chaque image par-dessus le plan : le joueur et les repères de lieux. */
+/** Éléments dessinés à chaque image par-dessus le plan : les repères de lieux, l'itinéraire (le joueur : render/player). */
 
 export interface PlayerPose {
   x: number;
@@ -11,65 +11,6 @@ export interface PlayerPose {
   /** Avancement du cycle de marche. */
   phase: number;
   moving: boolean;
-}
-
-/** Le joueur vu de dessus : un réserviste en chasuble orange. */
-export function paintPlayer(ctx: CanvasRenderingContext2D, pose: PlayerPose, size = 1): void {
-  const swing = pose.moving ? Math.sin(pose.phase) : 0;
-  ctx.save();
-  ctx.translate(pose.x, pose.y);
-  // Dessiné un peu plus grand que son emprise au sol, pour rester lisible sur le plan,
-  // et grossi d'autant quand la carte est dézoomée (`size`).
-  ctx.scale(1.2 * size, 1.2 * size);
-
-  ctx.fillStyle = 'rgba(30, 30, 20, 0.28)';
-  ctx.beginPath();
-  ctx.ellipse(2, 4, 11, 10, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.rotate(pose.facing);
-
-  // Pieds
-  ctx.fillStyle = '#2b2f36';
-  ctx.beginPath();
-  ctx.ellipse(swing * 5, -4.5, 4.2, 2.8, 0, 0, Math.PI * 2);
-  ctx.ellipse(-swing * 5, 4.5, 4.2, 2.8, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Bras
-  ctx.fillStyle = '#31506b';
-  ctx.beginPath();
-  ctx.arc(-swing * 3.5, -10, 3.2, 0, Math.PI * 2);
-  ctx.arc(swing * 3.5, 10, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Buste : chasuble orange à bande réfléchissante
-  ctx.fillStyle = '#ea6a22';
-  ctx.strokeStyle = '#8a3209';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 6.5, 10.5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.strokeStyle = '#fbe9a0';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-1.5, -9);
-  ctx.lineTo(-1.5, 9);
-  ctx.stroke();
-
-  // Tête : cheveux, et visage tourné vers l'avant
-  ctx.fillStyle = '#3a2d26';
-  ctx.beginPath();
-  ctx.arc(0.5, 0, 5.4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#d9a982';
-  ctx.beginPath();
-  ctx.arc(0.5, 0, 5.4, -1.05, 1.05);
-  ctx.closePath();
-  ctx.fill();
-
-  ctx.restore();
 }
 
 /** Itinéraire d'un déplacement à la souris ou au doigt : un pointillé jusqu'à la destination, cerclée. */

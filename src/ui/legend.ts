@@ -1,5 +1,6 @@
-import { paintPlaceMarker, paintPlayer } from '../render/actors';
+import { paintPlaceMarker } from '../render/actors';
 import { paintFireSample } from '../render/fire';
+import { paintPlayer } from '../render/player';
 import { paintPlumeSample } from '../render/plume';
 import { paintFloodSample } from '../render/flood';
 import { paintLegendSample, type LegendSample } from '../render/painter';
@@ -113,7 +114,8 @@ export function legendContent(deps: MapLegendDeps, options: LegendContentOptions
     const groups = GROUPS.flatMap((group) => [title(group.title), h('ul', { class: 'map-legend' }, ...group.entries.map(([kind, label]) => row(terrain(kind), label)))]);
     const you = sample(48, 48, 0.75, (ctx, w, hh) => {
       paintLegendSample(ctx, 'pre', w, hh);
-      paintPlayer(ctx, { x: w / 2, y: hh / 2, facing: -Math.PI / 2, phase: 0, moving: false });
+      // De face, les pieds en bas de l'échantillon : il tient debout dans la case.
+      paintPlayer(ctx, { x: w / 2, y: hh - 5, facing: Math.PI / 2, phase: 0, moving: false }, 1, { running: false, clock: 0, still: true });
     });
     element.append(
       ...groups,
