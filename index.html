@@ -157,6 +157,62 @@
       <p class="noscript">Ce jeu a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur, puis rechargez la page.</p>
     </noscript>
 
+    <!--
+      Si le jeu ne peut pas démarrer, un message plutôt qu'une page vide : le navigateur est trop ancien, ou une
+      erreur est survenue au démarrage. Le script juste en dessous les montre ; une fois le jeu démarré, c'est le jeu
+      qui prévient lui-même (ui/crash). Leurs styles sont écrits ici : la feuille du jeu peut manquer.
+    -->
+    <div id="navigateur-ancien" class="demarrage" role="alert" hidden style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; padding: 2rem 1.5rem; background: #1b2733; color: #fbf8f1; font: 1.0625rem/1.55 system-ui, sans-serif; overflow: auto">
+      <div style="max-width: 34rem; margin: 10vh auto 0">
+        <h2 style="margin: 0 0 1rem; font-size: 1.5rem">Votre navigateur est trop ancien pour ce jeu</h2>
+        <p>Val-d'Aléa demande une version récente de Firefox, Chrome, Edge ou Safari : de 2022 ou plus récente. Mettez votre navigateur à jour, ou ouvrez le jeu dans un autre.</p>
+        <p>Une question ? Écrivez à <a href="mailto:contact@valdalea.fr" style="color: #ffd9a8">contact@valdalea.fr</a>.</p>
+      </div>
+    </div>
+    <div id="demarrage-rate" class="demarrage" role="alert" hidden style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; padding: 2rem 1.5rem; background: #1b2733; color: #fbf8f1; font: 1.0625rem/1.55 system-ui, sans-serif; overflow: auto">
+      <div style="max-width: 34rem; margin: 10vh auto 0">
+        <h2 style="margin: 0 0 1rem; font-size: 1.5rem">Le jeu n'a pas pu démarrer</h2>
+        <p>Rechargez la page : votre partie, enregistrée dans ce navigateur, n'est pas perdue.</p>
+        <p><button type="button" onclick="window.location.reload()" style="min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 2px solid #fbf8f1; border-radius: 0.625rem; background: #b93d0a; color: #fff; font: inherit; font-weight: 600">Recharger la page</button></p>
+        <p>Si le problème continue, écrivez à <a href="mailto:contact@valdalea.fr" style="color: #ffd9a8">contact@valdalea.fr</a>, en précisant votre appareil et votre navigateur.</p>
+      </div>
+    </div>
+    <script>
+      // Écrit pour les vieux navigateurs aussi (pas de flèches, pas de const) : il doit pouvoir les prévenir.
+      (function () {
+        var root = document.documentElement;
+        function montrer(id) {
+          var message = document.getElementById(id);
+          if (!message || root.getAttribute('data-demarrage')) return;
+          root.setAttribute('data-demarrage', id);
+          message.hidden = false;
+          message.style.display = 'block';
+        }
+        // `?essai=navigateur-ancien` montre le message, pour le vérifier sur n'importe quel appareil.
+        var essai = /[?&]essai=navigateur-ancien(&|$)/.test(window.location.search);
+        var moderne =
+          !essai &&
+          typeof HTMLDialogElement === 'function' &&
+          typeof Object.hasOwn === 'function' &&
+          typeof Array.prototype.at === 'function' &&
+          typeof window.structuredClone === 'function' &&
+          !!document.createElement('canvas').getContext;
+        if (!moderne) {
+          montrer('navigateur-ancien');
+          return;
+        }
+        // Tant que le jeu n'a pas pris la relève (data-erreurs), une erreur de script veut dire : il n'a pas démarré.
+        // Capturée à la fenêtre, elle comprend un script du jeu qui n'a pas pu être chargé.
+        function auDemarrage(event) {
+          if (root.getAttribute('data-erreurs') === 'jeu') return;
+          var target = event.target;
+          if (event.type === 'error' && target && target !== window && target.tagName !== 'SCRIPT') return;
+          montrer('demarrage-rate');
+        }
+        window.addEventListener('error', auDemarrage, true);
+        window.addEventListener('unhandledrejection', auDemarrage);
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

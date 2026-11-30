@@ -49,6 +49,8 @@ const ICONS = {
   lune: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
   son: 'M4 9.5h3l4.5-4v13l-4.5-4H4v-5Zm11.5-1a4.5 4.5 0 0 1 0 7m2.5-9.5a8 8 0 0 1 0 12',
   muet: 'M4 9.5h3l4.5-4v13l-4.5-4H4v-5Zm11.5.5 5 5m0-5-5 5',
+  // Deux feuilles l'une sur l'autre : copier.
+  copier: 'M9 9h11v11H9V9Zm-3 6H4V4h11v2',
   // Un crayon qui écrit : donner son avis.
   avis: 'M4 20h4L18.5 9.5l-4-4L4 16v4Zm8.5-12.5 4 4M13 20h7',
   // Une étoile à quatre branches, et une plus petite : ce qui est nouveau.

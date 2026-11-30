@@ -9,11 +9,17 @@ import { Game } from './game/game';
 import { WeatherLayer } from './render/weather';
 import { saveContext } from './saveContext';
 import { createUi, type Ui } from './ui/app';
+import { watchErrors } from './ui/crash';
 import { requireElement } from './ui/dom';
 import { buildElevation } from './world/elevation';
 import { buildRoadMask, buildWalkGrid } from './world/grid';
 import { Pathfinder } from './world/pathfinding';
 import { buildValDAlea } from './world/valdalea';
+
+// Un navigateur trop ancien : le script de index.html l'a dit au joueur ; le jeu ne démarre pas par-dessus.
+if (document.documentElement.getAttribute('data-demarrage') === 'navigateur-ancien') {
+  throw new Error('Navigateur trop ancien : le jeu ne démarre pas.');
+}
 
 const commune = buildValDAlea();
 const grid = buildWalkGrid(commune);
@@ -37,6 +43,18 @@ store.subscribe(() => {
 window.addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') flush();
+});
+
+// ------------------------------------------------------------------ Erreurs
+// En développement, `?essai=panne-demarrage` fait échouer le démarrage : c'est alors le script de index.html qui
+// prévient le joueur, puisque le jeu n'a pas pris la relève.
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('essai') === 'panne-demarrage') {
+  throw new Error('Panne de démarrage provoquée pour essai');
+}
+// Une erreur que rien n'a rattrapée : le joueur est prévenu, sa partie enregistrée sur-le-champ (voir ui/crash).
+const crash = watchErrors({
+  where: () => ({ chapterId: store.get().chapterId, phase: store.get().chapter.phase }),
+  save: flush,
 });
 
 // --------------------------------------------------------------------- Jeu
@@ -116,7 +134,26 @@ ui.showStart();
 
 // En développement uniquement : accès au jeu depuis la console du navigateur.
 if (import.meta.env.DEV) {
-  Object.assign(window, { jcrm: { game, store, commune, grid, elevation, weather, sound } });
+  Object.assign(window, {
+    valdalea: {
+      game,
+      store,
+      commune,
+      grid,
+      elevation,
+      weather,
+      sound,
+      /** Provoque une erreur, pour voir ce que le joueur en voit : `valdalea.panne()`, ou `valdalea.panne('promesse')`. */
+      panne: (kind: 'erreur' | 'promesse' = 'erreur') => {
+        if (kind === 'promesse') void Promise.reject(new Error('Panne provoquée pour essai (promesse)'));
+        else
+          window.setTimeout(() => {
+            throw new Error('Panne provoquée pour essai');
+          });
+      },
+      crash,
+    },
+  });
   // Banc de mesure du son, chargé à part : il n'entre pas dans le jeu publié.
-  void import('./audio/lab').then(({ soundLab }) => Object.assign((window as unknown as { jcrm: object }).jcrm, { soundLab }));
+  void import('./audio/lab').then(({ soundLab }) => Object.assign((window as unknown as { valdalea: object }).valdalea, { soundLab }));
 }

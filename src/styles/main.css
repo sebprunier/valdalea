@@ -1409,6 +1409,39 @@ kbd {
 
 /* ------------------------------------------------------------ Donner son avis */
 
+/* L'adresse du jeu, et l'icône qui la copie : un bouton discret, de 24 px, la taille minimale d'une cible au doigt. */
+.contact {
+  white-space: nowrap;
+}
+
+.copy-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--ink-soft);
+  vertical-align: middle;
+}
+
+.copy-button:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.copy-button[data-copied='true'] {
+  color: var(--ok);
+}
+
+.copy-button .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
 /* À la fin d'un bilan : un encadré discret, après les badges. */
 .feedback-box {
   padding: 0.75rem 0.9rem;
@@ -1419,6 +1452,23 @@ kbd {
 
 .feedback-box > h3 {
   margin-top: 0;
+}
+
+/* --------------------------------------------------------------- Erreurs */
+
+/* Le rapport d'une erreur, à copier : du texte brut, qui revient à la ligne plutôt que de déborder. */
+.error-report {
+  max-height: 14rem;
+  margin: 0.5rem 0 0;
+  padding: 0.6rem 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* ---------------------------------------------------------------- Portraits */

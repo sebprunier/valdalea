@@ -2,7 +2,14 @@ import { newChapter, PHASES, type Chapter, type Phase } from './chapter';
 import type { Vec } from './geometry';
 import { OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
 
-const KEY = 'jcrm:partie';
+/** Où la partie est enregistrée, dans le navigateur. */
+export const SAVE_KEY = 'valdalea:partie';
+/**
+ * Les clés d'avant : « jcrm » est le nom de code du projet à ses débuts (jusqu'à la version 0.2.0). Une partie
+ * enregistrée sous l'une d'elles est reprise, puis rangée sous la nouvelle clé.
+ */
+export const LEGACY_SAVE_KEYS = ['jcrm:partie'] as const;
+const KEY = SAVE_KEY;
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -40,6 +47,7 @@ export function saveGame(storage: KeyValueStore, state: GameState): boolean {
 export function clearGame(storage: KeyValueStore): void {
   try {
     storage.removeItem(KEY);
+    for (const legacy of LEGACY_SAVE_KEYS) storage.removeItem(legacy);
   } catch {
     // Rien à faire : la partie sera simplement écrasée à la prochaine sauvegarde.
   }
@@ -80,10 +88,31 @@ export interface LoadContext {
  * chapitres) est reprise au prologue ; une partie de la version 2 (un seul
  * chapitre, sans prologue) est reprise où elle en était.
  */
+/**
+ * La partie enregistrée, telle quelle. Sous une ancienne clé, elle est rangée sous la nouvelle, et l'ancienne
+ * effacée : la reprise ne se fait qu'une fois.
+ */
+function readSaved(storage: KeyValueStore): string | null {
+  const current = storage.getItem(KEY);
+  if (current !== null) return current;
+  for (const legacy of LEGACY_SAVE_KEYS) {
+    const raw = storage.getItem(legacy);
+    if (raw === null) continue;
+    try {
+      storage.setItem(KEY, raw);
+      storage.removeItem(legacy);
+    } catch {
+      // Stockage plein ou refusé : la partie se lit quand même ; elle sera rangée à la prochaine sauvegarde.
+    }
+    return raw;
+  }
+  return null;
+}
+
 export function loadGame(storage: KeyValueStore, context: LoadContext): GameState | null {
   let raw: string | null;
   try {
-    raw = storage.getItem(KEY);
+    raw = readSaved(storage);
   } catch {
     return null;
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import pkg from '../package.json';
 import { CURRENT_VERSION, currentRelease, formatReleaseDate, RELEASES } from '../src/content/nouveautes';
-import { loadGame, memoryStorage } from '../src/core/save';
+import { LEGACY_SAVE_KEYS, loadGame, memoryStorage, SAVE_KEY } from '../src/core/save';
 import { newGame, newsSeen, openedIn } from '../src/core/state';
 import { saveContext } from '../src/saveContext';
 import { buildWalkGrid } from '../src/world/grid';
@@ -66,7 +66,8 @@ describe('sauvegardes des versions publiées', () => {
   for (const [file, json] of Object.entries(saves)) {
     it(`reprend la partie enregistrée par la version ${file.replace(/^.*\/(.*)\.json$/, '$1')}`, () => {
       const storage = memoryStorage();
-      storage.setItem('jcrm:partie', json);
+      // Jusqu'à la version 0.2.0, la partie était rangée sous l'ancienne clé : la reprise passe aussi par là.
+      storage.setItem(file.endsWith('/0.2.0.json') ? LEGACY_SAVE_KEYS[0] : SAVE_KEY, json);
       const state = loadGame(storage, context);
       expect(state).not.toBeNull();
       const original = JSON.parse(json);
