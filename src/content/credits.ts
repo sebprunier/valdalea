@@ -11,6 +11,8 @@ export const CREDITS = {
   site: 'https://www.valdalea.fr',
   repository: 'https://github.com/sebprunier/valdalea',
   issues: 'https://github.com/sebprunier/valdalea/issues',
+  /** L'adresse du jeu : avis des joueurs, contact. */
+  contact: 'contact@valdalea.fr',
   /** D'où viennent les portraits des personnages. */
   portraits: 'Les portraits des personnages ont été générés par intelligence artificielle, avec ChatGPT (OpenAI), d’après une planche de référence commune.',
   licences: {

@@ -1,5 +1,6 @@
 import { findChapter, type BadgeInfo, type ChapterInfo } from '../content/chapitres';
 import { CREDITS } from '../content/credits';
+import { FEEDBACK_QUESTIONS, feedbackSummary, type FeedbackInput } from '../core/feedback';
 import { CURRENT_VERSION, currentRelease, formatReleaseDate, RELEASES } from '../content/nouveautes';
 import { VIGILANCE_SCALE } from '../content/inondation';
 import { LEXICON } from '../content/lexique';
@@ -11,6 +12,7 @@ import { distance, type Vec } from '../core/geometry';
 import { NEWS_IDS, type GameState, type NewsId } from '../core/state';
 import { RISK_NAMES } from '../render/riskmap';
 import { RISK_IDS, type Commune, type Place, type RiskId } from '../world/model';
+import { feedbackActions } from './avis';
 import { createChaptersView } from './chapters';
 import { createDialog } from './dialog';
 import { badgeList, bilanContent, bulletinContent, lexiconEntry, sourceList } from './documents';
@@ -55,6 +57,10 @@ export interface PhoneDeps {
   getAssessmentOf(chapterId: string): Assessment | null;
   /** Les badges d'un chapitre. */
   getBadgesOf(chapterId: string): readonly BadgeInfo[];
+  /** Ce que contiendra l'avis du joueur : la version, où en est sa partie, son appareil. */
+  getFeedbackInput(): FeedbackInput;
+  /** L'encadré « Votre avis » d'un bilan, pour le chapitre nommé. */
+  feedbackBox(chapterTitle: string): HTMLElement;
   /** Tous les badges du jeu, rangés par groupe : ceux de toute la partie, puis chapitre par chapitre. */
   getBadgeGroups(): ReadonlyArray<{ title: string; badges: readonly BadgeInfo[] }>;
   /** Ce que la liste des lieux affiche de chacun. */
@@ -87,7 +93,7 @@ export interface PhoneDeps {
   restart(): Promise<boolean>;
 }
 
-export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'carte' | 'carnet' | 'meteo' | 'messages' | 'alertes' | 'documents' | 'lexique' | 'badges' | 'nouveautes' | 'reglages' | 'apropos';
+export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'carte' | 'carnet' | 'meteo' | 'messages' | 'alertes' | 'documents' | 'lexique' | 'badges' | 'nouveautes' | 'avis' | 'reglages' | 'apropos';
 
 export interface Phone {
   /** Ouvre le téléphone, sur l'écran des applications ou directement dans l'une d'elles. */
@@ -117,6 +123,7 @@ const APPS: Array<{ view: Exclude<View, 'accueil' | 'bilan'>; label: string; ico
   { view: 'lexique', label: 'Lexique', icon: 'aide' },
   { view: 'badges', label: 'Badges', icon: 'medaille' },
   { view: 'nouveautes', label: 'Nouveautés', icon: 'etoile' },
+  { view: 'avis', label: 'Mon avis', icon: 'avis' },
   { view: 'reglages', label: 'Réglages', icon: 'reglages' },
   { view: 'apropos', label: 'À propos', icon: 'info' },
 ];
@@ -134,6 +141,7 @@ const TITLES: Record<View, string> = {
   bilan: 'Bilan',
   badges: 'Badges',
   nouveautes: 'Nouveautés',
+  avis: 'Donner mon avis',
   reglages: 'Réglages',
   apropos: 'À propos',
 };
@@ -508,6 +516,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     bilanView.replaceChildren(
       h('p', { class: 'fine-print' }, `C'est le bilan de votre dernière partie.${deps.getState().record[info.id] !== undefined ? ` Votre meilleur indice de préparation sur ce chapitre : ${deps.getState().record[info.id]} sur 100.` : ''}`),
       bilanContent(assessment, deps.getBadgesOf(info.id), deps.getState().badges, []),
+      deps.feedbackBox(info.title),
       again,
     );
   }
@@ -602,21 +611,48 @@ export function createPhone(deps: PhoneDeps): Phone {
     );
   }
 
+  // ------------------------------------------------------------------- Avis
+  // Le joueur écrit son avis dans sa messagerie, et l'envoie lui-même : on lui dit ce que contient le message.
+  const feedbackView = h('div', { class: 'stack' });
+  function renderFeedback(): void {
+    const input = deps.getFeedbackInput();
+    feedbackView.replaceChildren(
+      h('p', { class: 'lead' }, 'Votre avis aide à améliorer le jeu : ce qui vous a plu, ce qui vous a gêné ou bloqué, ce qui vous a semblé faux.'),
+      h('p', null, `Le bouton ouvre votre messagerie avec un message prêt à compléter, adressé à l’auteur du jeu (${CREDITS.contact}). Vous le relisez, le modifiez, puis l’envoyez vous-même : rien ne part sans vous.`),
+      feedbackActions(input),
+      h(
+        'details',
+        null,
+        h('summary', null, 'Ce que contient le message'),
+        h('p', null, 'Trois questions, sous lesquelles vous écrivez :'),
+        h('ul', { class: 'bullets' }, ...FEEDBACK_QUESTIONS.map((question) => h('li', null, question.replace(/ :$/, '')))),
+        h('p', null, 'Puis un résumé de votre partie, qui aide à comprendre ce que vous décrivez. Vous pouvez l’effacer avant d’envoyer :'),
+        h('ul', { class: 'bullets' }, ...feedbackSummary(input).map((line) => h('li', null, line))),
+      ),
+      h('p', { class: 'fine-print' }, 'Vous avez un compte GitHub ? Vous pouvez aussi ', external('ouvrir un ticket', CREDITS.issues), ' pour signaler un problème ou proposer une amélioration.'),
+    );
+  }
+
   // ---------------------------------------------------------------- À propos
   /** Lien vers l'extérieur : il s'ouvre dans un nouvel onglet, et le dit. */
   const external = (label: string, url: string): HTMLElement => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label, h('span', { class: 'sr-only' }, ' (nouvelle fenêtre)'));
+  const aboutFeedback = h('button', { type: 'button', class: 'button' }, icon('avis'), 'Donner mon avis');
+  aboutFeedback.addEventListener('click', () => show('avis'));
   const aboutView = h(
     'div',
     { class: 'stack about' },
     h('p', { class: 'lead' }, `${CREDITS.name}, un jeu pour se préparer aux risques majeurs.`),
     h('p', null, `Un jeu de ${CREDITS.author}. Version ${CREDITS.version}.`),
+    h('h3', null, 'Votre avis'),
+    h('p', null, 'Ce qui vous a plu, gêné ou semblé faux : l’application « Mon avis » prépare un message à l’auteur du jeu, que vous relisez et envoyez vous-même.'),
+    aboutFeedback,
     h('h3', null, 'Un jeu libre'),
     h('p', null, 'Le code source est public : chacun peut le lire, le réutiliser, l’améliorer.'),
     h(
       'ul',
       { class: 'bullets' },
       h('li', null, external('Le code source, sur GitHub', CREDITS.repository)),
-      h('li', null, external('Signaler un problème ou proposer une amélioration', CREDITS.issues)),
+      h('li', null, external('Les tickets du projet, sur GitHub (compte nécessaire)', CREDITS.issues)),
       h('li', null, 'Code : ', external(`licence ${CREDITS.licences.code.name}`, CREDITS.licences.code.url)),
       h('li', null, 'Textes, contenus et illustrations : ', external(`licence ${CREDITS.licences.contents.name}`, CREDITS.licences.contents.url)),
     ),
@@ -630,6 +666,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     h('p', null, "Projet indépendant, sans lien avec les services de l'État. En cas de doute, la source officielle fait foi."),
     h('h3', null, 'Vos données'),
     h('p', null, "Le jeu ne collecte rien : pas de compte, pas de traceur, pas de serveur. La partie est enregistrée dans votre navigateur, et nulle part ailleurs."),
+    h('p', null, `Si vous donnez votre avis, le message part de votre messagerie, vers ${CREDITS.contact}, et seulement quand vous l’envoyez ; vous voyez avant tout ce qu’il contient.`),
   );
 
   // ------------------------------------------------------------ Navigation
@@ -646,6 +683,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     bilan: bilanView,
     badges: badgesView,
     nouveautes: releasesView,
+    avis: feedbackView,
     reglages: settingsView,
     apropos: aboutView,
   };
@@ -661,6 +699,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     bilan: renderBilan,
     badges: renderBadges,
     nouveautes: renderReleases,
+    avis: renderFeedback,
     reglages: () => {
       motion.checked = deps.isReducedMotion();
       soundBox.checked = deps.isSoundOn();

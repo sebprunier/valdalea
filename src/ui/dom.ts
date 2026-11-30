@@ -49,6 +49,8 @@ const ICONS = {
   lune: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
   son: 'M4 9.5h3l4.5-4v13l-4.5-4H4v-5Zm11.5-1a4.5 4.5 0 0 1 0 7m2.5-9.5a8 8 0 0 1 0 12',
   muet: 'M4 9.5h3l4.5-4v13l-4.5-4H4v-5Zm11.5.5 5 5m0-5-5 5',
+  // Un crayon qui écrit : donner son avis.
+  avis: 'M4 20h4L18.5 9.5l-4-4L4 16v4Zm8.5-12.5 4 4M13 20h7',
   // Une étoile à quatre branches, et une plus petite : ce qui est nouveau.
   etoile: 'M10 3.5l1.6 4.9 4.9 1.6-4.9 1.6L10 16.5l-1.6-4.9L3.5 10l4.9-1.6L10 3.5Zm8 10.5l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8.8-2.2Z',
   eclaircie: 'M8 19a3.5 3.5 0 0 1-.5-6.96A4.8 4.8 0 0 1 16.6 11a3.7 3.7 0 0 1 .4 8H8ZM12 3v1.5M5.6 5.6l1.1 1.1M3 12h1.5m13.9-6.4-1.1 1.1M9 8.2a3.6 3.6 0 0 1 6 1',

@@ -33,6 +33,8 @@ export interface FlowDeps {
   leaveChapter(): void;
   setChapter(recipe: (chapter: Chapter) => Chapter): void;
   getBadges(): readonly string[];
+  /** L'encadré « Votre avis », à la fin du bilan du chapitre en cours. */
+  feedbackBox(): HTMLElement;
   addBadges(ids: readonly string[]): void;
   /** Recommence le chapitre, en gardant les badges. */
   replay(): void;
@@ -289,7 +291,7 @@ export function createFlow(deps: FlowDeps): Flow {
     });
     explore.addEventListener('click', () => bilanDialog.close());
     bilanDialog.setTitle(crisis.bilan.title);
-    bilanDialog.body.replaceChildren(h('p', { class: 'lead' }, crisis.bilan.lead), bilanContent(result, crisis.badges, deps.getBadges(), fresh), h('div', { class: 'dialog__actions' }, again, others, explore));
+    bilanDialog.body.replaceChildren(h('p', { class: 'lead' }, crisis.bilan.lead), bilanContent(result, crisis.badges, deps.getBadges(), fresh), deps.feedbackBox(), h('div', { class: 'dialog__actions' }, again, others, explore));
     bilanDialog.open(deps.focusTarget);
     await closed(bilanDialog);
     deps.setFocus(null);
