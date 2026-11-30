@@ -175,7 +175,8 @@ export function bulletinContent(bulletin: Bulletin): HTMLElement {
     ...bulletin.paragraphs.map((text) => h('p', null, text)),
     bulletin.advice ? h('h3', null, 'Conseils de comportement') : null,
     bulletin.advice ? h('ul', { class: 'bullets' }, ...bulletin.advice.map((line) => h('li', null, line))) : null,
-    sourceList(bulletin.sources),
+    // Un message de la mairie n'est que du récit : sans consigne, il n'a pas de source à citer.
+    bulletin.sources.length > 0 ? sourceList(bulletin.sources) : null,
   );
 }
 
