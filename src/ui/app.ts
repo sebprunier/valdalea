@@ -522,7 +522,6 @@ export function createUi(deps: UiDeps): Ui {
     isDicrimRead: dicrimRead,
     getDocuments: () => ({ owned: shelf(store.get().documents), total: DOCUMENTS.length }),
     openDocument: (id) => booklets[id]?.open(null),
-    openLegend: () => legend.open(null),
     setLayer,
     isReducedMotion: deps.isReducedMotion,
     setReducedMotion: deps.setReducedMotion,

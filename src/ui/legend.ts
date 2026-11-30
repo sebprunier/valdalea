@@ -86,21 +86,38 @@ const overlay = (kind: LegendSample, draw: (ctx: CanvasRenderingContext2D, w: nu
 
 const row = (image: HTMLCanvasElement, label: string): HTMLElement => h('li', null, image, h('span', null, label));
 
-export function createMapLegend(deps: MapLegendDeps): MapLegend {
-  const dialog = createDialog({ id: 'legende', title: 'Légende de la carte' });
+/** La légende, telle qu'on peut la poser dans une fenêtre ou dans le téléphone. */
+export interface LegendContent {
+  readonly element: HTMLElement;
+  /** Met à jour la légende de la carte de risque affichée ; dessine le reste la première fois. */
+  render(): void;
+}
+
+export interface LegendContentOptions {
+  /** Niveau des titres de la légende : `h3` sous le titre d'une fenêtre, `h4` dans une partie du téléphone. */
+  level: 'h3' | 'h4';
+  /** Où l'on change de carte de risque, dit à côté de sa légende. */
+  changeHint: string;
+  /** Après « Masquer cette carte » : rendre le focus, mettre à jour ce qui l'entoure. */
+  afterHide(): void;
+}
+
+/** Le contenu de la légende : la carte de risque affichée, s'il y en a une, puis le plan, la crise et les repères. */
+export function legendContent(deps: MapLegendDeps, options: LegendContentOptions): LegendContent {
+  const title = (text: string): HTMLElement => h(options.level, null, text);
   const layerBox = h('div', { class: 'stack' });
+  const element = h('div', { class: 'stack' }, layerBox);
   let built = false;
 
   function build(): void {
-    const groups = GROUPS.flatMap((group) => [h('h3', null, group.title), h('ul', { class: 'map-legend' }, ...group.entries.map(([kind, label]) => row(terrain(kind), label)))]);
+    const groups = GROUPS.flatMap((group) => [title(group.title), h('ul', { class: 'map-legend' }, ...group.entries.map(([kind, label]) => row(terrain(kind), label)))]);
     const you = sample(48, 48, 0.75, (ctx, w, hh) => {
       paintLegendSample(ctx, 'pre', w, hh);
       paintPlayer(ctx, { x: w / 2, y: hh / 2, facing: -Math.PI / 2, phase: 0, moving: false });
     });
-    dialog.body.append(
-      layerBox,
+    element.append(
       ...groups,
-      h('h3', null, 'Pendant une crise'),
+      title('Pendant une crise'),
       h(
         'ul',
         { class: 'map-legend' },
@@ -109,7 +126,7 @@ export function createMapLegend(deps: MapLegendDeps): MapLegend {
         row(overlay('foret', (ctx, w, hh) => paintFireSample(ctx, 'brule', w, hh)), 'Feu de forêt : ce qui a brûlé'),
         row(overlay('maison', paintPlumeSample), 'Accident industriel : le nuage toxique'),
       ),
-      h('h3', null, 'Les repères'),
+      title('Les repères'),
       h(
         'ul',
         { class: 'map-legend map-legend--tall' },
@@ -134,24 +151,41 @@ export function createMapLegend(deps: MapLegendDeps): MapLegend {
     hide.addEventListener('click', () => {
       deps.hideLayer();
       renderLayer();
-      dialog.focusTitle();
+      options.afterHide();
     });
     layerBox.hidden = false;
     layerBox.replaceChildren(
-      h('h3', null, `Carte de risque affichée : ${RISK_NAMES[risk].toLowerCase()}`),
+      title(`Carte de risque affichée : ${RISK_NAMES[risk].toLowerCase()}`),
       h('ul', { class: 'legend-list' }, ...legendOf(risk).map((entry) => h('li', null, h('span', { class: 'legend-list__swatch', style: entry.swatch, 'aria-hidden': 'true' }), entry.label))),
-      h('p', { class: 'fine-print' }, "C'est une carte du DICRIM, posée sur le plan : elle montre où le risque existe, pas ce qui se passe en ce moment. Vous pouvez en changer dans le téléphone, application Plan."),
+      h('p', { class: 'fine-print' }, `C'est une carte du DICRIM, posée sur le plan : elle montre où le risque existe, pas ce qui se passe en ce moment. ${options.changeHint}`),
       hide,
     );
   }
 
   return {
-    open(returnFocus) {
+    element,
+    render() {
       if (!built) {
         build();
         built = true;
       }
       renderLayer();
+    },
+  };
+}
+
+/** La légende dans sa fenêtre, ouverte depuis la carte (bouton « Légende », touche G). */
+export function createMapLegend(deps: MapLegendDeps): MapLegend {
+  const dialog = createDialog({ id: 'legende', title: 'Légende de la carte' });
+  const content = legendContent(deps, {
+    level: 'h3',
+    changeHint: 'Vous pouvez en changer dans le téléphone, application Plan.',
+    afterHide: () => dialog.focusTitle(),
+  });
+  dialog.body.append(content.element);
+  return {
+    open(returnFocus) {
+      content.render();
       dialog.open(returnFocus);
     },
   };

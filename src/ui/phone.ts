@@ -14,6 +14,7 @@ import { RISK_IDS, type Commune, type Place, type RiskId } from '../world/model'
 import { contactLink, feedbackBox } from './avis';
 import { createChaptersView } from './chapters';
 import { createDialog } from './dialog';
+import { legendContent } from './legend';
 import { badgeList, bilanContent, bulletinContent, lexiconEntry, sourceList } from './documents';
 import { h, icon, isTouchScreen, type IconName } from './dom';
 import { formatDistance, type PlaceInfo } from './screens';
@@ -72,8 +73,6 @@ export interface PhoneDeps {
   getDocuments(): { owned: readonly DocumentInfo[]; total: number };
   /** Ouvre un livret (le DICRIM, la brochure de l'usine) par-dessus le téléphone. */
   openDocument(id: string): void;
-  /** Ouvre la légende de la carte par-dessus le téléphone. */
-  openLegend(): void;
   /** Affiche une carte de risque sur le plan du jeu, ou aucune. */
   setLayer(risk: RiskId | null): void;
   isReducedMotion(): boolean;
@@ -220,8 +219,15 @@ export function createPhone(deps: PhoneDeps): Phone {
     layerChoice('aucune', 'Aucune'),
     ...RISK_IDS.map((risk) => layerChoice(risk, RISK_NAMES[risk])),
   );
-  const legendButton = h('button', { type: 'button', class: 'button button--small' }, 'Légende de la carte');
-  legendButton.addEventListener('click', () => deps.openLegend());
+  // La légende se déplie ici même, sans quitter le téléphone ; elle se dessine la première fois qu'on l'ouvre.
+  const legend = legendContent(
+    { getLayer: () => (deps.getState().settings.hazardLayer as RiskId | null) ?? null, hideLayer: () => deps.setLayer(null) },
+    { level: 'h4', changeHint: 'Vous pouvez en changer juste au-dessus.', afterHide: () => renderMap() },
+  );
+  const legendDetails = h('details', { class: 'legend-details' }, h('summary', null, 'Légende de la carte'), legend.element);
+  legendDetails.addEventListener('toggle', () => {
+    if (legendDetails.open) legend.render();
+  });
   // La liste des lieux : la touche L y mène directement, le focus sur son titre.
   const placesHeading = h('h3', { tabindex: '-1' }, 'Lieux');
   const placesView = h('div', { class: 'stack' });
@@ -231,14 +237,15 @@ export function createPhone(deps: PhoneDeps): Phone {
     mapWhere,
     mapCanvas,
     h('p', { class: 'fine-print' }, 'Votre position est le point orange. Les numéros renvoient à la liste des lieux, plus bas.'),
-    legendButton,
     mapZoneField,
+    legendDetails,
     placesHeading,
     placesView,
   );
 
   function renderMap(): void {
     const state = deps.getState();
+    if (legendDetails.open) legend.render();
     const player = deps.getPlayer();
     mapZoneField.hidden = !deps.isDicrimRead();
     for (const [value, input] of layerInputs) input.checked = value === (state.settings.hazardLayer ?? 'aucune');

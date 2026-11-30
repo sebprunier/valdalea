@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIONS as WINTER_ACTIONS, ALERTE_NUAGE, ALERTE_SUITE, BADGES, HIVER, MESSAGE_MAIRIE, NUAGE, QUESTIONS, SITUATIONS, STAKES, STORY } from '../src/content/industriel';
+import { ACTIONS as WINTER_ACTIONS, ALERTE_NUAGE, ALERTE_SUITE, BADGES, HIVER, NUAGE, QUESTIONS, SITUATIONS, STAKES, STORY } from '../src/content/industriel';
 import { PROLOGUE } from '../src/content/prologue';
 import { actionMinutes, actionStatus, answer, assess, clockLabel, MINUTES_PER_UNIT, newChapter, pendingAt, perform, startChapter, type Chapter } from '../src/core/chapter';
 import { pointInPolygon, type Vec } from '../src/core/geometry';
@@ -144,12 +144,12 @@ describe('le nuage des Vannes : consignes', () => {
     ...QUESTIONS.filter((question) => !question.id.startsWith('kit')).map((question) => question.lesson),
     ...SITUATIONS.map((situation) => situation.lesson),
     ...STAKES.map((stake) => stake.lesson),
-    ...[ALERTE_NUAGE, ALERTE_SUITE, MESSAGE_MAIRIE].flatMap((bulletin) => [...bulletin.paragraphs, ...(bulletin.advice ?? [])]),
+    ...[ALERTE_NUAGE, ALERTE_SUITE].flatMap((bulletin) => [...bulletin.paragraphs, ...(bulletin.advice ?? [])]),
     HIVER.alertInfo!.text,
   ];
 
   it('s’appuie partout sur la page « Que faire en cas d’accident industriel ? »', () => {
-    for (const item of [...WINTER_ACTIONS.filter((a) => !a.narrative), ...SITUATIONS, ...STAKES, ALERTE_NUAGE, ALERTE_SUITE, MESSAGE_MAIRIE]) expect(item.sources, item.id).toContain('georisques-industriel');
+    for (const item of [...WINTER_ACTIONS.filter((a) => !a.narrative), ...SITUATIONS, ...STAKES, ALERTE_NUAGE, ALERTE_SUITE]) expect(item.sources, item.id).toContain('georisques-industriel');
     expect(HIVER.alertInfo!.sources).toContain('georisques-industriel');
   });
 
@@ -167,11 +167,11 @@ describe('le nuage des Vannes : consignes', () => {
     }
   });
 
-  it('fait sonner la sirène d’abord, le téléphone ensuite, puis le message de la mairie', () => {
+  it('fait sonner la sirène d’abord, le téléphone ensuite : une seule alerte, sans message de la mairie qui la double', () => {
     const crisis = HIVER.crisis!;
     expect(crisis.hazard).toBe('nuage');
     expect(STORY.sirene.sound).toBe('sirene');
-    expect(crisis.vigilance.map((beat) => ('tell' in beat ? beat.tell.id : beat.bulletin.kind))).toEqual(['sirene', 'alerte', 'message']);
+    expect(crisis.vigilance.map((beat) => ('tell' in beat ? beat.tell.id : beat.bulletin.kind))).toEqual(['sirene', 'alerte']);
     expect(crisis.onset.map((beat) => ('tell' in beat ? beat.tell.id : beat.bulletin.kind))).toEqual(['nuage', 'alerte']);
     // On ne part pas : l'alerte commence dans la rue, et se passe dans la maison la plus proche.
     expect(crisis.places).toEqual({ vigilance: 'cite', crise: 'ines' });
