@@ -44,7 +44,7 @@ Autour des chapitres :
 - **Les questions** : leurs réponses sont proposées dans un ordre tiré au sort à chaque affichage, pour que la bonne ne soit jamais « toujours la première ».
 - **Le lexique**, qui explique les mots de la prévention (batardeau, zone refuge, PCS…), schémas à l'appui.
 - **Les vues rapprochées** des lieux, en fausse 3D, qui reflètent les gestes accomplis et la hauteur de l'eau.
-- **Les portraits des personnages** : le maire, Jeanne, Lucien, la directrice de l'école, le gérant du camping, Nadia, Inès et sa famille. Chacun est présenté, avec son portrait, dans la fiche du lieu où il vit ou travaille ; son portrait accompagne aussi le résultat des gestes faits avec lui, et le maire, la mission qui ouvre chaque chapitre. Les portraits se montrent dans les moments calmes, pas pendant l'alerte ni la crise.
+- **Les portraits des personnages** : le maire, Jeanne, Lucien, la directrice de l'école, le gérant du camping, Nadia, Inès et sa famille. Chacun est présenté, avec son portrait, dans la fiche du lieu où il vit ou travaille (hors de l'alerte, quand chacun n'est plus forcément chez lui) ; son portrait accompagne aussi le résultat des gestes faits avec lui, préparation et alerte comprises, et le maire, la mission qui ouvre chaque chapitre. Jamais dans les décisions de crise, le dénouement ni le bilan.
 
 Les autres risques (argiles, cavités, chutes de blocs) sont cartographiés et décrits dans le DICRIM, mais pas encore jouables.
 

@@ -135,6 +135,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'ines-fermer',
+    speaker: 'colette',
     place: 'ines',
     phase: 'vigilance',
     minutes: 5,
@@ -146,6 +147,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'ines-ventilation',
+    speaker: 'ines',
     place: 'ines',
     phase: 'vigilance',
     minutes: 5,
@@ -159,6 +161,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'ines-calfeutrer',
+    speaker: 'ines',
     place: 'ines',
     phase: 'vigilance',
     minutes: 15,
@@ -172,6 +175,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'ines-abri',
+    speaker: 'colette',
     place: 'ines',
     phase: 'vigilance',
     minutes: 0,

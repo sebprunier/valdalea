@@ -71,7 +71,7 @@ export interface ActionDef {
   who: string;
   /** Ce qui se passe une fois le geste accompli. */
   done: string;
-  /** Le personnage avec qui le geste se fait : son portrait accompagne le résultat. Seulement pour un geste des moments calmes. */
+  /** Le personnage avec qui le geste se fait : son portrait accompagne le résultat. Jamais dans les décisions de crise. */
   speaker?: CharacterId;
   /** Message affiché quand l'action préalable manque. */
   locked?: string;

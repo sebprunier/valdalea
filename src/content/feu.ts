@@ -149,6 +149,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'lucien-abords',
+    speaker: 'lucien',
     place: 'lucien',
     phase: 'vigilance',
     minutes: 20,
@@ -162,6 +163,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'lucien-fermer',
+    speaker: 'lucien',
     place: 'lucien',
     phase: 'vigilance',
     minutes: 15,
@@ -173,6 +175,7 @@ export const ACTIONS: ActionDef[] = [
   },
   {
     id: 'lucien-partir',
+    speaker: 'lucien',
     place: 'lucien',
     phase: 'vigilance',
     minutes: 0,

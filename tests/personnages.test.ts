@@ -42,12 +42,17 @@ describe('personnages', () => {
     }
   });
 
-  it('un geste fait avec un personnage se passe chez lui, dans un moment calme', () => {
+  it('un geste fait avec un personnage se passe chez lui', () => {
     const withSomeone = ALL_ACTIONS.filter((action) => action.speaker);
     expect(withSomeone.length).toBeGreaterThan(0);
-    for (const action of withSomeone) {
-      expect(['accueil', 'libre', 'preparation'], action.id).toContain(action.phase);
-      expect(CHARACTERS[action.speaker!].places, action.id).toContain(action.place);
+    for (const action of withSomeone) expect(CHARACTERS[action.speaker!].places, action.id).toContain(action.place);
+  });
+
+  it('chaque geste qui nomme un personnage du lieu montre son portrait', () => {
+    for (const action of ALL_ACTIONS) {
+      const text = `${action.title} ${action.done}`.toLowerCase();
+      const named = charactersAt(action.place).filter((character) => text.includes(character.name.toLowerCase()));
+      if (named.length > 0) expect(action.speaker, action.id).toBeDefined();
     }
   });
 

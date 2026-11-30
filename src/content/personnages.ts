@@ -15,10 +15,11 @@ import nadia from '../assets/portraits/nadia.webp';
  * Fiction : les personnages sont inventés, et leurs portraits ont été créés avec
  * ChatGPT d'après une planche de référence commune. Ils ne portent aucune consigne.
  *
- * Un portrait se montre dans les moments calmes : la fiche du lieu où vit ou
- * travaille le personnage, le résultat d'un geste fait avec lui, la mission que
- * confie le maire. Pas pendant l'alerte ni la crise : un visage souriant n'y a
- * pas sa place.
+ * Où se montre un portrait : la fiche du lieu où vit ou travaille le personnage,
+ * hors de l'alerte (pendant l'alerte, chacun n'est plus forcément chez lui) ; le
+ * résultat d'un geste fait avec lui, préparation et alerte comprises ; la mission
+ * que confie le maire. Jamais dans les décisions de crise, le dénouement ni le
+ * bilan : un visage souriant n'y a pas sa place.
  */
 
 export const CHARACTER_IDS = ['maire', 'jeanne', 'lucien', 'directrice', 'gerant', 'nadia', 'ines', 'colette', 'malo', 'karim'] as const;
