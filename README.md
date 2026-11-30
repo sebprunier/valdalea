@@ -77,7 +77,7 @@ Les versions sont numérotées comme `1.0.0-beta.1` : `1.0.0-beta.2`, etc., pend
 Au fil du développement, chaque changement que le joueur verra ajoute sa ligne à l'entrée de la version en préparation (celle de `package.json`, sans date). Pour publier cette version :
 
 1. Dans `src/content/nouveautes.json`, relire l'entrée de la version et lui donner sa date de publication.
-2. Garder une vraie sauvegarde de la version dans `tests/sauvegardes/<version>.json` : jouer un peu, puis copier ce que le navigateur a enregistré (`localStorage.getItem('jcrm:partie')`). Les tests vérifient que chaque version reprend les parties de toutes les précédentes.
+2. Garder une vraie sauvegarde de la version dans `tests/sauvegardes/<version>.json` : jouer un peu, puis copier ce que le navigateur a enregistré (`localStorage.getItem('valdalea:partie')`). Les tests vérifient que chaque version reprend les parties de toutes les précédentes.
 3. Committer sur `main`, pousser, puis poser l'étiquette et la pousser :
 
    ```sh

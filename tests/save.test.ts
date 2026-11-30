@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearGame, loadGame, memoryStorage, saveGame, type LoadContext } from '../src/core/save';
+import { clearGame, LEGACY_SAVE_KEYS, loadGame, memoryStorage, SAVE_KEY, saveGame, type LoadContext } from '../src/core/save';
 import { DEFAULT_SETTINGS, markVisited, movePlayer, newGame, withAsset, withNews, withoutNews, withRecord, withResult } from '../src/core/state';
 import { Store } from '../src/core/store';
 
@@ -35,20 +35,20 @@ describe('sauvegarde', () => {
 
   it('ignore une sauvegarde corrompue ou d’une autre version', () => {
     const storage = memoryStorage();
-    storage.setItem('jcrm:partie', '{pas du json');
+    storage.setItem(SAVE_KEY, '{pas du json');
     expect(loadGame(storage, context)).toBeNull();
-    storage.setItem('jcrm:partie', JSON.stringify({ version: 99, player: { x: 1, y: 1 } }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: 99, player: { x: 1, y: 1 } }));
     expect(loadGame(storage, context)).toBeNull();
-    storage.setItem('jcrm:partie', JSON.stringify({ version: 2, player: { x: 'a', y: 1 } }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: 'a', y: 1 } }));
     expect(loadGame(storage, context)).toBeNull();
-    storage.setItem('jcrm:partie', JSON.stringify([1, 2, 3]));
+    storage.setItem(SAVE_KEY, JSON.stringify([1, 2, 3]));
     expect(loadGame(storage, context)).toBeNull();
   });
 
   it('écarte les lieux inconnus et les doublons', () => {
     const storage = memoryStorage();
     storage.setItem(
-      'jcrm:partie',
+      SAVE_KEY,
       JSON.stringify({ version: 2, player: { x: 5, y: 5 }, visited: ['mairie', 'disparu', 'mairie', 12], settings: {} }),
     );
     expect(loadGame(storage, context)?.visited).toEqual(['mairie']);
@@ -56,13 +56,13 @@ describe('sauvegarde', () => {
 
   it('replace le joueur au départ si sa position n’est plus valable', () => {
     const storage = memoryStorage();
-    storage.setItem('jcrm:partie', JSON.stringify({ version: 2, player: { x: -50, y: 5 }, visited: [] }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: -50, y: 5 }, visited: [] }));
     expect(loadGame(storage, context)?.player).toEqual(context.spawn);
   });
 
   it('reprend une partie de la version 1 au prologue', () => {
     const storage = memoryStorage();
-    storage.setItem('jcrm:partie', JSON.stringify({ version: 1, player: { x: 5, y: 5 }, visited: ['mairie'], settings: { reducedMotion: true } }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: 1, player: { x: 5, y: 5 }, visited: ['mairie'], settings: { reducedMotion: true } }));
     const state = loadGame(storage, context);
     expect(state?.version).toBe(3);
     expect(state?.chapterId).toBeNull();
@@ -75,7 +75,7 @@ describe('sauvegarde', () => {
   it('nettoie un chapitre sauvegardé : actions, réponses et badges inconnus sont écartés', () => {
     const storage = memoryStorage();
     storage.setItem(
-      'jcrm:partie',
+      SAVE_KEY,
       JSON.stringify({
         version: 2,
         player: { x: 5, y: 5 },
@@ -92,7 +92,7 @@ describe('sauvegarde', () => {
 
   it('reprend une partie de la version 2 restée à l’accueil sans lui prêter de chapitre', () => {
     const storage = memoryStorage();
-    storage.setItem('jcrm:partie', JSON.stringify({ version: 2, player: { x: 5, y: 5 }, chapter: { phase: 'accueil', minutesLeft: 0, done: [], answers: {} } }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: 5, y: 5 }, chapter: { phase: 'accueil', minutesLeft: 0, done: [], answers: {} } }));
     const state = loadGame(storage, context);
     expect(state?.chapter.phase).toBe('accueil');
     expect(state?.chapterId).toBeNull();
@@ -100,7 +100,7 @@ describe('sauvegarde', () => {
 
   it('reprend le chapitre choisi et les indices obtenus, en écartant ce qui est inconnu', () => {
     const storage = memoryStorage();
-    const write = (extra: object) => storage.setItem('jcrm:partie', JSON.stringify({ version: 3, player: { x: 5, y: 5 }, ...extra }));
+    const write = (extra: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, ...extra }));
     write({ chapterId: 'automne', chapter: { phase: 'vigilance', minutesLeft: 90, done: ['mairie-accueil', 'mairie-dicrim'], answers: {} }, record: { automne: 71.4, hiver: 50, ete: 'beaucoup' } });
     let state = loadGame(storage, context);
     expect(state?.chapterId).toBe('automne');
@@ -115,7 +115,7 @@ describe('sauvegarde', () => {
 
   it('reprend ce que le joueur garde d’un chapitre à l’autre, en écartant ce qui est inconnu', () => {
     const storage = memoryStorage();
-    const write = (extra: object) => storage.setItem('jcrm:partie', JSON.stringify({ version: 3, player: { x: 5, y: 5 }, ...extra }));
+    const write = (extra: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, ...extra }));
     write({ assets: { kit: 'automne', jetpack: 'automne' } });
     expect(loadGame(storage, context)?.assets).toEqual({ kit: 'automne' });
     write({ assets: { kit: 'disparu' } });
@@ -134,7 +134,7 @@ describe('sauvegarde', () => {
 
   it('garde la dernière partie de chaque chapitre mené au bout, pour en redonner le bilan', () => {
     const storage = memoryStorage();
-    const write = (extra: object) => storage.setItem('jcrm:partie', JSON.stringify({ version: 3, player: { x: 5, y: 5 }, ...extra }));
+    const write = (extra: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, ...extra }));
     write({ results: { automne: { done: ['maison-kit', 'inventee'], answers: { enfants: 'ecole', cave: 'descendre' } }, disparu: { done: [], answers: {} }, hiver: 3 } });
     expect(loadGame(storage, context)?.results).toEqual({ automne: { done: ['maison-kit'], answers: { enfants: 'ecole' } } });
     // Une partie d'avant, enregistrée sur son bilan : il est gardé.
@@ -147,13 +147,13 @@ describe('sauvegarde', () => {
 
   it('repart d’un chapitre neuf si la phase sauvegardée est inconnue', () => {
     const storage = memoryStorage();
-    storage.setItem('jcrm:partie', JSON.stringify({ version: 2, player: { x: 5, y: 5 }, chapter: { phase: 'hiver', done: ['maison-kit'] } }));
+    storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: 5, y: 5 }, chapter: { phase: 'hiver', done: ['maison-kit'] } }));
     expect(loadGame(storage, context)?.chapter.phase).toBe('accueil');
   });
 
   it('reprend la carte de risque affichée, y compris depuis l’ancien format oui/non', () => {
     const storage = memoryStorage();
-    const write = (hazardLayer: unknown) => storage.setItem('jcrm:partie', JSON.stringify({ version: 2, player: { x: 5, y: 5 }, settings: { hazardLayer } }));
+    const write = (hazardLayer: unknown) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: 5, y: 5 }, settings: { hazardLayer } }));
     write(true);
     expect(loadGame(storage, context)?.settings.hazardLayer).toBe('inondation');
     write('cavites');
@@ -166,7 +166,7 @@ describe('sauvegarde', () => {
 
   it('reprend les nouveautés du téléphone et le niveau de zoom, en écartant ce qui est inconnu', () => {
     const storage = memoryStorage();
-    const write = (extra: object) => storage.setItem('jcrm:partie', JSON.stringify({ version: 2, player: { x: 5, y: 5 }, ...extra }));
+    const write = (extra: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: 5, y: 5 }, ...extra }));
     write({ news: ['badges', 'inconnue', 'badges', 3], settings: { zoom: 1 } });
     expect(loadGame(storage, context)?.news).toEqual(['badges']);
     expect(loadGame(storage, context)?.settings.zoom).toBe(1);
@@ -180,7 +180,7 @@ describe('sauvegarde', () => {
 
   it('garde le son actif tant que le joueur ne l’a pas coupé', () => {
     const storage = memoryStorage();
-    const write = (settings: object) => storage.setItem('jcrm:partie', JSON.stringify({ version: 2, player: { x: 5, y: 5 }, settings }));
+    const write = (settings: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 2, player: { x: 5, y: 5 }, settings }));
     write({});
     expect(loadGame(storage, context)?.settings.sound).toBe(true);
     write({ sound: false });
@@ -191,7 +191,7 @@ describe('sauvegarde', () => {
 
   it('masque la manette de déplacement tant que le joueur ne l’a pas demandée, y compris dans une partie d’avant ce réglage', () => {
     const storage = memoryStorage();
-    const write = (settings: object) => storage.setItem('jcrm:partie', JSON.stringify({ version: 3, player: { x: 5, y: 5 }, settings }));
+    const write = (settings: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, settings }));
     write({});
     expect(loadGame(storage, context)?.settings.stick).toBe(false);
     write({ stick: true });
@@ -201,6 +201,18 @@ describe('sauvegarde', () => {
     // Le réglage survit à l'enregistrement.
     saveGame(storage, newGame({ x: 1, y: 1 }, { ...DEFAULT_SETTINGS, stick: true }));
     expect(loadGame(storage, context)?.settings.stick).toBe(true);
+  });
+
+  it('reprend une partie enregistrée sous l’ancienne clé, et la range sous la nouvelle', () => {
+    const storage = memoryStorage();
+    const state = markVisited(newGame({ x: 10, y: 20 }), 'mairie');
+    storage.setItem(LEGACY_SAVE_KEYS[0], JSON.stringify(state));
+    expect(loadGame(storage, context)).toEqual(state);
+    expect(storage.getItem(SAVE_KEY)).toBe(JSON.stringify(state));
+    expect(storage.getItem(LEGACY_SAVE_KEYS[0])).toBeNull();
+    // La nouvelle clé l'emporte : une ancienne partie restée là ne remplace pas la partie en cours.
+    storage.setItem(LEGACY_SAVE_KEYS[0], JSON.stringify(newGame({ x: 1, y: 1 })));
+    expect(loadGame(storage, context)).toEqual(state);
   });
 
   it('efface la partie', () => {
@@ -239,7 +251,7 @@ describe('état', () => {
     const storage = memoryStorage();
     const old: Record<string, unknown> = { ...newGame({ x: 1, y: 1 }), chapter: { phase: 'libre', minutesLeft: 0, done: ['mairie-accueil', 'mairie-dicrim'], answers: {} }, news: ['dicrim', 'badges'] };
     delete old.documents;
-    storage.setItem('jcrm:partie', JSON.stringify(old));
+    storage.setItem(SAVE_KEY, JSON.stringify(old));
     const loaded = loadGame(storage, context)!;
     expect(loaded.documents).toEqual(['dicrim']);
     // L'application DICRIM est devenue l'application Documents : sa pastille « nouveau » la suit.
