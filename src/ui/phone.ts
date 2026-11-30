@@ -11,6 +11,7 @@ import { distance, type Vec } from '../core/geometry';
 import { NEWS_IDS, type GameState, type NewsId } from '../core/state';
 import { RISK_NAMES } from '../render/riskmap';
 import { RISK_IDS, type Commune, type Place, type RiskId } from '../world/model';
+import { contactLink, feedbackBox } from './avis';
 import { createChaptersView } from './chapters';
 import { createDialog } from './dialog';
 import { badgeList, bilanContent, bulletinContent, lexiconEntry, sourceList } from './documents';
@@ -87,7 +88,7 @@ export interface PhoneDeps {
   restart(): Promise<boolean>;
 }
 
-export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'carte' | 'carnet' | 'meteo' | 'messages' | 'alertes' | 'documents' | 'lexique' | 'badges' | 'nouveautes' | 'reglages' | 'apropos';
+export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'carte' | 'carnet' | 'meteo' | 'messages' | 'alertes' | 'documents' | 'lexique' | 'badges' | 'nouveautes' | 'avis' | 'reglages' | 'apropos';
 
 export interface Phone {
   /** Ouvre le téléphone, sur l'écran des applications ou directement dans l'une d'elles. */
@@ -117,6 +118,7 @@ const APPS: Array<{ view: Exclude<View, 'accueil' | 'bilan'>; label: string; ico
   { view: 'lexique', label: 'Lexique', icon: 'aide' },
   { view: 'badges', label: 'Badges', icon: 'medaille' },
   { view: 'nouveautes', label: 'Nouveautés', icon: 'etoile' },
+  { view: 'avis', label: 'Mon avis', icon: 'avis' },
   { view: 'reglages', label: 'Réglages', icon: 'reglages' },
   { view: 'apropos', label: 'À propos', icon: 'info' },
 ];
@@ -134,6 +136,7 @@ const TITLES: Record<View, string> = {
   bilan: 'Bilan',
   badges: 'Badges',
   nouveautes: 'Nouveautés',
+  avis: 'Donner mon avis',
   reglages: 'Réglages',
   apropos: 'À propos',
 };
@@ -508,6 +511,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     bilanView.replaceChildren(
       h('p', { class: 'fine-print' }, `C'est le bilan de votre dernière partie.${deps.getState().record[info.id] !== undefined ? ` Votre meilleur indice de préparation sur ce chapitre : ${deps.getState().record[info.id]} sur 100.` : ''}`),
       bilanContent(assessment, deps.getBadgesOf(info.id), deps.getState().badges, []),
+      feedbackBox(info.title),
       again,
     );
   }
@@ -602,6 +606,14 @@ export function createPhone(deps: PhoneDeps): Phone {
     );
   }
 
+  // ------------------------------------------------------------------- Avis
+  const feedbackView = h(
+    'div',
+    { class: 'stack' },
+    h('p', { class: 'lead' }, 'Une remarque, un problème, une idée ?'),
+    h('p', null, 'Écrivez à l’auteur du jeu : ', contactLink(), '. Ce qui vous a plu, ce qui vous a gêné ou bloqué, ce qui vous a semblé faux : tout aide à améliorer le jeu.'),
+  );
+
   // ---------------------------------------------------------------- À propos
   /** Lien vers l'extérieur : il s'ouvre dans un nouvel onglet, et le dit. */
   const external = (label: string, url: string): HTMLElement => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label, h('span', { class: 'sr-only' }, ' (nouvelle fenêtre)'));
@@ -610,13 +622,15 @@ export function createPhone(deps: PhoneDeps): Phone {
     { class: 'stack about' },
     h('p', { class: 'lead' }, `${CREDITS.name}, un jeu pour se préparer aux risques majeurs.`),
     h('p', null, `Un jeu de ${CREDITS.author}. Version ${CREDITS.version}.`),
+    h('h3', null, 'Votre avis'),
+    h('p', null, 'Une remarque, un problème, une idée ? Écrivez à ', contactLink(), '.'),
     h('h3', null, 'Un jeu libre'),
     h('p', null, 'Le code source est public : chacun peut le lire, le réutiliser, l’améliorer.'),
     h(
       'ul',
       { class: 'bullets' },
       h('li', null, external('Le code source, sur GitHub', CREDITS.repository)),
-      h('li', null, external('Signaler un problème ou proposer une amélioration', CREDITS.issues)),
+      h('li', null, external('Les tickets du projet, sur GitHub (compte nécessaire)', CREDITS.issues)),
       h('li', null, 'Code : ', external(`licence ${CREDITS.licences.code.name}`, CREDITS.licences.code.url)),
       h('li', null, 'Textes, contenus et illustrations : ', external(`licence ${CREDITS.licences.contents.name}`, CREDITS.licences.contents.url)),
     ),
@@ -630,6 +644,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     h('p', null, "Projet indépendant, sans lien avec les services de l'État. En cas de doute, la source officielle fait foi."),
     h('h3', null, 'Vos données'),
     h('p', null, "Le jeu ne collecte rien : pas de compte, pas de traceur, pas de serveur. La partie est enregistrée dans votre navigateur, et nulle part ailleurs."),
+    h('p', null, `Si vous écrivez à ${CREDITS.contact}, votre message part de votre messagerie : le jeu, lui, n’envoie rien.`),
   );
 
   // ------------------------------------------------------------ Navigation
@@ -646,6 +661,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     bilan: bilanView,
     badges: badgesView,
     nouveautes: releasesView,
+    avis: feedbackView,
     reglages: settingsView,
     apropos: aboutView,
   };

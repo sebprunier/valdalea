@@ -1,4 +1,5 @@
 import { CREDITS } from '../content/credits';
+import { contactLink } from './avis';
 import { UNITS_PER_METER } from '../game/constants';
 import { createDialog, type DialogHandle } from './dialog';
 import { h, isTouchScreen } from './dom';
@@ -157,13 +158,21 @@ export function createHelpDialog(): DialogHandle {
     h(
       'p',
       null,
-      "Le téléphone est la télécommande du jeu : chapitres (avec le bilan de chacun), carte, lieux, météo, messages, alertes, documents (le DICRIM, puis ceux que vous recevrez), lexique, badges, nouveautés (ce qui change à chaque version du jeu), réglages. En haut de l'écran, deux boutons donnent le temps qu'il fait et le niveau de vigilance ; ils ouvrent les applications Météo et Alertes. Une pastille orange sur le téléphone signale qu'une nouveauté vous y attend : un message, une alerte, un document, un bilan, un badge.",
+      "Le téléphone est la télécommande du jeu : chapitres (avec le bilan de chacun), carte, lieux, météo, messages, alertes, documents (le DICRIM, puis ceux que vous recevrez), lexique, badges, nouveautés (ce qui change à chaque version du jeu), mon avis, réglages. En haut de l'écran, deux boutons donnent le temps qu'il fait et le niveau de vigilance ; ils ouvrent les applications Météo et Alertes. Une pastille orange sur le téléphone signale qu'une nouveauté vous y attend : un message, une alerte, un document, un bilan, un badge.",
     ),
     h('h3', null, 'Recommencer'),
     h(
       'p',
       null,
       "Dans le téléphone : l'application Chapitres permet de rejouer un chapitre ou d'en changer ; dans l'application Réglages, « Rejouer le chapitre » reprend le chapitre en cours à son début en gardant vos badges, « Tout recommencer » efface la partie, prologue compris.",
+    ),
+    h('h3', null, 'Donner votre avis'),
+    h(
+      'p',
+      null,
+      'Une remarque, un problème, une idée ? Écrivez à l’auteur du jeu, à ',
+      contactLink(),
+      ' : l’adresse est aussi dans le téléphone (application Mon avis), à la fin de chaque bilan et dans « À propos ». Le message part de votre messagerie ; le jeu, lui, n’envoie rien.',
     ),
     h('h3', null, 'Le son'),
     h(

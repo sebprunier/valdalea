@@ -1407,6 +1407,20 @@ kbd {
   margin-top: 1rem;
 }
 
+/* ------------------------------------------------------------ Donner son avis */
+
+/* À la fin d'un bilan : un encadré discret, après les badges. */
+.feedback-box {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.feedback-box > h3 {
+  margin-top: 0;
+}
+
 /* ---------------------------------------------------------------- Portraits */
 
 /* Un portrait se lit toujours avec le nom du personnage à côté : il est rond, sur le beige des illustrations. */

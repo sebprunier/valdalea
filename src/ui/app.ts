@@ -35,6 +35,7 @@ import { createConfirm, onModalChange, setFallbackFocus } from './dialog';
 import type { Booklet } from './booklet';
 import { createBrochureViewer } from './brochure';
 import { createDicrimViewer } from './dicrim';
+import { feedbackBox } from './avis';
 import { createAnnouncer, h, icon, isTouchScreen, requireElement } from './dom';
 import { createFlow, type Scene } from './flow';
 import { guardBack, guardUnload } from './leave';
@@ -300,6 +301,7 @@ export function createUi(deps: UiDeps): Ui {
     leaveChapter: () => store.update((state) => ({ ...withChapter(state, leaveChapter(state.chapter, playbook().actions)), news: state.news.filter((id) => id === 'documents') })),
     setChapter,
     getBadges: () => store.get().badges,
+    feedbackBox: () => feedbackBox(findChapter(store.get().chapterId)?.title ?? 'ce chapitre'),
     // Un badge de plus : l'application Badges le signale.
     addBadges: (ids) => store.update((state) => (ids.some((id) => !state.badges.includes(id)) ? withNews(withBadges(state, ids), 'badges') : state)),
     replay,
