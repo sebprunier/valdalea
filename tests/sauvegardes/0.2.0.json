@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "player": {
+    "x": 2390,
+    "y": 2064
+  },
+  "visited": [
+    "mairie",
+    "jeanne"
+  ],
+  "chapter": {
+    "phase": "preparation",
+    "minutesLeft": 340,
+    "done": [
+      "mairie-accueil",
+      "mairie-dicrim",
+      "jeanne-refuge"
+    ],
+    "answers": {}
+  },
+  "chapterId": "automne",
+  "record": {},
+  "results": {},
+  "badges": [],
+  "assets": {},
+  "documents": [
+    "dicrim",
+    "fiche-inondation"
+  ],
+  "news": [
+    "documents"
+  ],
+  "settings": {
+    "reducedMotion": null,
+    "hazardLayer": null,
+    "zoom": 2,
+    "sound": false,
+    "stick": false
+  }
+}

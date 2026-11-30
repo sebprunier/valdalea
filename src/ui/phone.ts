@@ -1,5 +1,6 @@
 import { findChapter, type BadgeInfo, type ChapterInfo } from '../content/chapitres';
 import { CREDITS } from '../content/credits';
+import { CURRENT_VERSION, currentRelease, formatReleaseDate, RELEASES } from '../content/nouveautes';
 import { VIGILANCE_SCALE } from '../content/inondation';
 import { LEXICON } from '../content/lexique';
 import type { DocumentInfo } from '../content/documents';
@@ -86,7 +87,7 @@ export interface PhoneDeps {
   restart(): Promise<boolean>;
 }
 
-export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'carte' | 'carnet' | 'meteo' | 'messages' | 'alertes' | 'documents' | 'lexique' | 'badges' | 'reglages' | 'apropos';
+export type PhoneView = 'accueil' | 'chapitres' | 'bilan' | 'carte' | 'carnet' | 'meteo' | 'messages' | 'alertes' | 'documents' | 'lexique' | 'badges' | 'nouveautes' | 'reglages' | 'apropos';
 
 export interface Phone {
   /** Ouvre le téléphone, sur l'écran des applications ou directement dans l'une d'elles. */
@@ -115,6 +116,7 @@ const APPS: Array<{ view: Exclude<View, 'accueil' | 'bilan'>; label: string; ico
   { view: 'documents', label: 'Documents', icon: 'document' },
   { view: 'lexique', label: 'Lexique', icon: 'aide' },
   { view: 'badges', label: 'Badges', icon: 'medaille' },
+  { view: 'nouveautes', label: 'Nouveautés', icon: 'etoile' },
   { view: 'reglages', label: 'Réglages', icon: 'reglages' },
   { view: 'apropos', label: 'À propos', icon: 'info' },
 ];
@@ -131,6 +133,7 @@ const TITLES: Record<View, string> = {
   lexique: 'Lexique',
   bilan: 'Bilan',
   badges: 'Badges',
+  nouveautes: 'Nouveautés',
   reglages: 'Réglages',
   apropos: 'À propos',
 };
@@ -580,6 +583,25 @@ export function createPhone(deps: PhoneDeps): Phone {
     ),
   );
 
+  // -------------------------------------------------------------- Nouveautés
+  // Ce qui change à chaque version, la plus récente en premier : le journal que tirent aussi les notes de version.
+  const releasesView = h('div', { class: 'stack' });
+  function renderReleases(): void {
+    const current = currentRelease();
+    releasesView.replaceChildren(
+      h('p', { class: 'lead' }, current ? `Vous jouez à la ${current.nom.toLowerCase()} du jeu (version ${CURRENT_VERSION}).` : `Vous jouez à la version ${CURRENT_VERSION} du jeu.`),
+      ...RELEASES.map((release) =>
+        h(
+          'section',
+          { class: 'release' },
+          h('h3', null, release.nom),
+          h('p', { class: 'fine-print' }, release.date ? `Version ${release.version}, publiée le ${formatReleaseDate(release.date)}.` : `Version ${release.version}, en préparation.`),
+          h('ul', { class: 'bullets' }, ...release.changements.map((change) => h('li', null, change))),
+        ),
+      ),
+    );
+  }
+
   // ---------------------------------------------------------------- À propos
   /** Lien vers l'extérieur : il s'ouvre dans un nouvel onglet, et le dit. */
   const external = (label: string, url: string): HTMLElement => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label, h('span', { class: 'sr-only' }, ' (nouvelle fenêtre)'));
@@ -623,6 +645,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     lexique: lexiconView,
     bilan: bilanView,
     badges: badgesView,
+    nouveautes: releasesView,
     reglages: settingsView,
     apropos: aboutView,
   };
@@ -637,6 +660,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     documents: renderDocuments,
     bilan: renderBilan,
     badges: renderBadges,
+    nouveautes: renderReleases,
     reglages: () => {
       motion.checked = deps.isReducedMotion();
       soundBox.checked = deps.isSoundOn();

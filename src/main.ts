@@ -1,19 +1,17 @@
 import './styles/main.css';
 import { Sound } from './audio/sound';
-import { ALL_ACTIONS, ALL_BADGES, ALL_SITUATIONS, CHAPTERS, GRANTS } from './content/chapitres';
-import { DOCUMENT_IDS, earnedIn } from './content/documents';
-import { PROLOGUE } from './content/prologue';
 import { browserStorage, loadGame, saveGame } from './core/save';
-import { movePlayer, newGame, type GameState } from './core/state';
+import { CURRENT_VERSION } from './content/nouveautes';
+import { movePlayer, newGame, openedIn, type GameState } from './core/state';
 import { Store } from './core/store';
 import { DEFAULT_ZOOM, PLAYER_RADIUS } from './game/constants';
 import { Game } from './game/game';
 import { WeatherLayer } from './render/weather';
+import { saveContext } from './saveContext';
 import { createUi, type Ui } from './ui/app';
 import { requireElement } from './ui/dom';
 import { buildElevation } from './world/elevation';
 import { buildRoadMask, buildWalkGrid } from './world/grid';
-import { RISK_IDS } from './world/model';
 import { Pathfinder } from './world/pathfinding';
 import { buildValDAlea } from './world/valdalea';
 
@@ -23,20 +21,9 @@ const elevation = buildElevation(commune);
 
 // --------------------------------------------------------------- Sauvegarde
 const { storage, persistent } = browserStorage();
-const saved = loadGame(storage, {
-  placeIds: new Set(commune.places.map((place) => place.id)),
-  actionIds: new Set(ALL_ACTIONS.map((action) => action.id)),
-  chapterIds: new Set(CHAPTERS.filter((chapter) => chapter.playable).map((chapter) => chapter.id)),
-  legacy: { chapterId: 'automne', prologue: PROLOGUE.map((action) => action.id) },
-  situationChoices: new Map(ALL_SITUATIONS.map((situation) => [situation.id, new Set(situation.choices.map((choice) => choice.id))])),
-  badgeIds: new Set(ALL_BADGES.map((badge) => badge.id)),
-  grants: GRANTS,
-  documents: { ids: DOCUMENT_IDS, earnedIn },
-  riskIds: new Set(RISK_IDS),
-  isFree: (pos) => grid.circleFree(pos.x, pos.y, PLAYER_RADIUS),
-  spawn: commune.spawn,
-});
-const store = new Store<GameState>(saved ?? newGame(commune.spawn));
+const saved = loadGame(storage, saveContext(commune, grid));
+// Une partie qui revient après une mise à jour voit la pastille de l'application Nouveautés.
+const store = new Store<GameState>(openedIn(saved ?? newGame(commune.spawn), CURRENT_VERSION, saved === null));
 
 let saveTimer = 0;
 const flush = (): void => {

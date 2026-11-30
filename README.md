@@ -8,7 +8,7 @@ Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, p
 
 > Projet indépendant, sans lien avec les services de l'État. Il n'en reprend ni la charte ni les logos.
 
-**Jouer : <https://www.valdalea.fr>** (version de travail, mise à jour à chaque évolution).
+**Jouer : <https://www.valdalea.fr>** (la dernière version publiée ; ce qui change à chaque version est dans le téléphone du jeu, application Nouveautés).
 
 ## État d'avancement
 
@@ -37,7 +37,7 @@ Autour des chapitres :
 - **Les documents**, application du téléphone : tout ce que le joueur reçoit y reste. Le DICRIM d'abord ; puis la brochure de l'usine, « Si la sirène retentit », prise à la mairie dans le chapitre de l'accident industriel, un livret fictif mis en pages et imprimable comme le DICRIM (qui est concerné, le signal d'alerte en image, la conduite à tenir sur une page « à garder près de votre porte ») ; enfin les fiches officielles « Que faire en cas de… », remises avec la mission de chaque chapitre, et celle du kit d'urgence une fois le kit prêt. Ces fiches ne sont pas reproduites : le jeu renvoie à leur page officielle.
 - **La légende de la carte** (bouton en bas à gauche, touche G) : ce que représentent les couleurs et les motifs du plan, et les repères posés dessus.
 - **Le carnet de mission**, ouvert depuis le bandeau, qui liste les gestes de la journée, dit par où commencer et y conduit. Sur la carte, des flèches pointent vers les lieux où il reste quelque chose à faire.
-- **Le téléphone**, télécommande du jeu : chapitres (chacun garde son bilan et ses badges une fois mené au bout), carte, lieux (on s'y rend d'un geste, sans la carte), météo et prévisions, messages de la mairie, vigilance et alertes, documents, lexique, badges (ceux des chapitres et ceux de toute la partie : kit prêt, tous les lieux visités, tous les chapitres achevés), réglages, et « À propos » (auteur, code source, licences, origine des consignes, données du joueur). Une pastille y signale ce qui vient d'arriver.
+- **Le téléphone**, télécommande du jeu : chapitres (chacun garde son bilan et ses badges une fois mené au bout), carte, lieux (on s'y rend d'un geste, sans la carte), météo et prévisions, messages de la mairie, vigilance et alertes, documents, lexique, badges (ceux des chapitres et ceux de toute la partie : kit prêt, tous les lieux visités, tous les chapitres achevés), nouveautés (ce qui change à chaque version, avec une pastille quand une nouvelle version arrive), réglages, et « À propos » (auteur, code source, licences, origine des consignes, données du joueur). Une pastille y signale ce qui vient d'arriver.
 - **Le déplacement** : au clavier (flèches ou ZQSD, Maj pour courir), ou en désignant un point de la carte, que le personnage rejoint par les rues ; au doigt, on peut aussi glisser pour le diriger. Sur un écran tactile, une manette de déplacement peut s'afficher en bas de l'écran, si le joueur la demande dans les réglages ; elle est masquée par défaut. Vers un point éloigné, le personnage court de lui-même. L'aide (touche H) rappelle les commandes, celles du clavier ou celles du tactile selon l'appareil.
 - **Le zoom** de la carte, sur quatre niveaux : touches + et -, molette, pincement, ou boutons.
 - **Le son** : une ambiance qui suit le temps qu'il fait (pluie, vent quand il se lève), les lieux proches (la rivière, la forêt et ses oiseaux, l'usine) et le feu quand il approche ; quelques signaux ponctuent le récit (le téléphone qui vibre, l'alerte, la sirène de l'usine), et une cloche prévient quand le temps presse. Il se coupe d'un bouton.
@@ -67,9 +67,26 @@ Le dossier `public/` contient l'image d'aperçu (`apercu.png`) que les réseaux 
 
 Le dossier `dist/` se dépose tel quel sur n'importe quel hébergement statique. Les chemins sont relatifs : il fonctionne aussi dans un sous-dossier.
 
-### Mise en ligne
+### Versions et mise en ligne
 
-Chaque poussée sur la branche `main` lance les tests, construit le site et le publie sur GitHub Pages (`.github/workflows/publier.yml`), à l'adresse `www.valdalea.fr` (domaine déclaré dans les réglages du dépôt). Si un test échoue, rien n'est publié. Le développement se fait sur une branche par jalon : seule la fusion dans `main` met en ligne.
+Le site `www.valdalea.fr` (domaine déclaré dans les réglages du dépôt) est publié sur GitHub Pages par `.github/workflows/publier.yml`, **à chaque version, et seulement à chaque version** : les joueurs ont une version stable, qui a ses notes. Le développement se fait sur une branche par sujet, fusionnée dans `main` ; chaque poussée sur `main` lance les tests et la construction, sans rien mettre en ligne.
+
+Les versions sont numérotées comme `1.0.0-beta.1` : `1.0.0-beta.2`, etc., pendant la bêta, puis `1.0.0`. Le journal des nouveautés, `src/content/nouveautes.json`, dit pour chacune ce qui change, en mots de joueur : le jeu l'affiche dans l'application Nouveautés du téléphone, avec une pastille pour qui revient après une mise à jour, et les notes de version en sont tirées.
+
+Au fil du développement, chaque changement que le joueur verra ajoute sa ligne à l'entrée de la version en préparation (celle de `package.json`, sans date). Pour publier cette version :
+
+1. Dans `src/content/nouveautes.json`, relire l'entrée de la version et lui donner sa date de publication.
+2. Garder une vraie sauvegarde de la version dans `tests/sauvegardes/<version>.json` : jouer un peu, puis copier ce que le navigateur a enregistré (`localStorage.getItem('jcrm:partie')`). Les tests vérifient que chaque version reprend les parties de toutes les précédentes.
+3. Committer sur `main`, pousser, puis poser l'étiquette et la pousser :
+
+   ```sh
+   git tag v1.0.0-beta.1
+   git push origin v1.0.0-beta.1
+   ```
+
+Le workflow vérifie que l'étiquette est bien la version de `package.json` et que son entrée est datée (`node scripts/version.mjs verifier v1.0.0-beta.1`), lance les tests, construit, met en ligne, puis crée la publication GitHub avec ses notes (une préversion pour une bêta). Si un test échoue, rien n'est publié. L'environnement `github-pages` du dépôt n'accepte que `main` et les étiquettes `v*`.
+
+4. Préparer la suivante : `npm version 1.0.0-beta.2 --no-git-tag-version`, et une nouvelle entrée, sans date, en tête du journal.
 
 En développement, `window.jcrm` donne accès au jeu depuis la console du navigateur.
 
@@ -92,6 +109,7 @@ Toute consigne de sécurité affichée dans le jeu reprend une page officielle, 
 - `src/content/places.ts` : textes de présentation des lieux (aucune consigne).
 - `src/content/personnages.ts` : les personnages, leur portrait et les lieux où on les rencontre (aucune consigne). Les portraits sont dans `src/assets/portraits/` : des WebP de 192 pixels de côté, recadrés par `npm run portraits` à partir des originaux du dossier `illustrations/`, générés par intelligence artificielle avec ChatGPT d'après une planche de référence commune (voir `illustrations/README.md`).
 - `src/content/credits.ts` : l'auteur, le dépôt et les licences, tels que « À propos » les affiche.
+- `src/content/nouveautes.json` : le journal des nouveautés, version par version, tel que l'application Nouveautés l'affiche et que les notes de version le reprennent (voir « Versions et mise en ligne »).
 
 Un chapitre est un contenu, pas du code : ses gestes, ses horaires, son récit d'ouverture, son indicateur de danger (`ChapterContent`, dans `src/content/model.ts`), et le script de sa crise (`CrisisScript`) : le récit et les messages qui l'annoncent, les situations à trancher, le niveau du danger montré sur la carte à chaque moment (la hauteur de la crue, l'avancée du feu, l'étendue du nuage), les enjeux et les badges du bilan. Les règles et l'interface sont les mêmes pour tous.
 
@@ -116,8 +134,8 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
 | `src/assets` | Images du jeu : les portraits des personnages. |
-| `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde. |
-| `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`). |
+| `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, journal des nouveautés ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
+| `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`), vérification et notes d'une version à publier (`version.mjs`). |
 | `illustrations` | Originaux des images du jeu, non publiés tels quels : la planche des personnages et leurs portraits. |
 | `public` | Fichiers publiés tels quels : l'image d'aperçu. |
 
