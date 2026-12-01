@@ -86,7 +86,7 @@ export const ACTIONS: ActionDef[] = [
     title: "Demander comment l'école se met en sûreté",
     why: "Les établissements scolaires se préparent à un événement majeur avec un plan particulier de mise en sûreté (PPMS). En cas d'alerte, les enfants y sont pris en charge.",
     who: "La directrice et son équipe. Les parents, eux, ne viennent pas chercher leurs enfants : ils y sont en sécurité.",
-    done: "Vous sonnez au portail ; la directrice vient vous ouvrir et vous montre le plan : en cas d'inondation, les classes montent à l'étage et y restent jusqu'à la fin de l'alerte. « Surtout, dites bien aux parents de ne pas venir. »",
+    done: "Vous sonnez au portail de l'école de vos enfants ; la directrice vient vous ouvrir et vous montre le plan : en cas d'inondation, les classes montent à l'étage et y restent jusqu'à la fin de l'alerte. « Surtout, dites bien aux parents de ne pas venir. »",
     sources: ['georisques-acteurs', 'georisques-inondation'],
   },
   {
@@ -173,7 +173,7 @@ export const ACTIONS: ActionDef[] = [
     eased: { by: 'jeanne-refuge', minutes: 10 },
     title: 'Accueillir Jeanne chez vous',
     why: 'Jeanne ne peut pas se réfugier en hauteur chez elle. Se soucier des personnes vulnérables et isolées fait partie des bons réflexes.',
-    who: 'Vous, son voisin le plus proche.',
+    who: 'Vous, qui habitez à deux portes de chez elle.',
     done: "Jeanne est installée à l'étage chez vous, son sac et ses médicaments avec elle.",
     sources: ['ecologie-reflexes', 'georisques-inondation'],
   },
@@ -228,7 +228,7 @@ export const SITUATIONS: Situation[] = [
   {
     id: 'enfants',
     hazard: 1.0,
-    context: "10 h 15. Votre téléphone sonne d'une sonnerie que vous n'aviez jamais entendue : c'est une alerte FR-Alert. La Follette déborde, le maire déclenche le plan communal de sauvegarde. Vos deux enfants sont à l'école du Quai, à trois minutes d'ici.",
+    context: "10 h 15. L'eau gagne tout le Bas-Bourg ; à la radio, le maire annonce qu'il déclenche le plan communal de sauvegarde. Vos deux enfants sont à l'école du Quai, à trois minutes d'ici.",
     prompt: 'Que faites-vous ?',
     choices: [
       { id: 'a-pied', label: 'Je cours les chercher', correct: false, outcome: "Sur le quai, l'eau vous arrive aux genoux et le courant est fort. Deux pompiers doivent vous ramener chez vous. Vos enfants, eux, étaient déjà à l'étage de l'école avec leur maîtresse." },
@@ -241,11 +241,11 @@ export const SITUATIONS: Situation[] = [
   {
     id: 'voiture',
     hazard: 1.15,
-    context: "10 h 30. Votre voiture est garée sur le quai. L'eau commence à l'entourer.",
+    context: "10 h 30. Votre voiture est restée sur le quai. L'eau commence à l'entourer.",
     prompt: 'Que faites-vous ?',
     choices: [
       { id: 'laisser', label: 'Je la laisse où elle est', correct: true, outcome: "Vous la regardez de la fenêtre, le cœur serré. Une voiture se remplace." },
-      { id: 'deplacer', label: "Je vais la déplacer tant qu'il est temps", correct: false, outcome: "La voiture démarre, avance de quelques mètres, puis se met à flotter et dérive contre un mur. Vous en sortez par la fenêtre, trempé et choqué." },
+      { id: 'deplacer', label: "Je vais la déplacer tant qu'il est temps", correct: false, outcome: "La voiture démarre, avance de quelques mètres, puis se met à flotter et dérive contre un mur. Vous en sortez par la fenêtre, de l'eau jusqu'à la taille, sous le choc." },
     ],
     lesson: "Pendant toute la durée de l'inondation, on ne prend pas sa voiture : 30 cm d'eau suffisent à l'emporter.",
     sources: ['georisques-inondation', 'georisques-risque-inondation'],
@@ -298,8 +298,8 @@ export const STAKES: StakeDef[] = [
     title: 'Votre foyer',
     assess: (view) => count(view, ['maison-kit', 'maison-refuge']) as 0 | 1 | 2,
     outcomes: [
-      "Vous êtes monté à l'étage les mains vides, dans une pièce encombrée dont la fenêtre s'ouvrait mal. Sans eau, sans lampe ni radio, vous avez attendu sans savoir ce qui se passait dehors.",
-      "Vous étiez à l'abri, mais pas tout à fait prêt : il vous manquait soit le kit d'urgence, soit une vraie pièce refuge. Les heures d'attente ont été longues.",
+      "À l'étage, rien n'était prêt : une pièce encombrée, une fenêtre qui s'ouvrait mal, ni eau, ni lampe, ni radio. Vous avez attendu sans savoir ce qui se passait dehors.",
+      "Vous étiez à l'abri, mais il vous manquait quelque chose : le kit d'urgence, ou une vraie pièce refuge. Les heures d'attente ont été longues.",
       "Dans la pièce refuge, vous aviez de l'eau, une lampe et la radio à piles. Vous avez suivi les consignes de la mairie heure par heure, en sécurité.",
     ],
     lesson: "Avant : préparer son kit d'urgence 72 heures et aménager une zone refuge à l'étage. Quand l'eau monte : se réfugier en hauteur, avec le kit.",
@@ -337,7 +337,7 @@ export const STAKES: StakeDef[] = [
     title: 'Vos enfants',
     assess: (view) => (view.right('enfants') ? 2 : 0),
     outcomes: [
-      "En partant les chercher, c'est vous qui vous êtes mis en danger, et des pompiers ont dû vous secourir. Vos enfants, eux, n'ont jamais quitté l'étage de l'école.",
+      "En partant les chercher, c'est vous qui avez couru un danger : des pompiers ont dû vous secourir. Vos enfants, eux, n'ont jamais quitté l'étage de l'école.",
       '',
       "Vos enfants ont passé la matinée à l'étage de l'école avec leurs enseignants, comme le prévoit le plan de mise en sûreté. Vous les avez retrouvés le soir, une fois l'alerte levée.",
     ],
@@ -365,7 +365,7 @@ export const STAKES: StakeDef[] = [
     },
     outcomes: [
       "Pendant la crue, vous avez pris plusieurs risques inutiles. Cette fois tout finit bien, mais chacun de ces gestes aurait pu mal tourner.",
-      "Vous avez eu la plupart des bons réflexes. Revoyez ceux qui vous ont échappé : le jour venu, il n'y aura pas de seconde chance.",
+      "Vous avez eu la plupart des bons réflexes, pas tous. Ce sont ceux qui vous ont échappé qu'il faut retenir : le jour où la Follette montera pour de bon, ils devront venir d'eux-mêmes.",
       "Vous avez eu les bons réflexes du début à la fin : à l'abri, loin de l'eau, à l'écoute des consignes.",
     ],
     lesson: "S'éloigner des cours d'eau, ne pas prendre sa voiture, ne pas descendre au sous-sol, éviter de téléphoner, rester à l'abri et n'évacuer que sur ordre des autorités.",
@@ -380,9 +380,9 @@ export const STAKES: StakeDef[] = [
       return visits >= 2 ? 2 : visits === 1 ? 1 : 0;
     },
     outcomes: [
-      "Vous aviez lu le DICRIM, mais vous n'êtes pas allé voir sur place : ni le repère de crue du pont, ni le plan de l'école, ni le diagnostic de votre maison.",
-      "Vous vous êtes en partie informé sur place. Le repère de crue du pont, le plan de l'école, le diagnostic de la maison : chaque source complète le DICRIM.",
-      "Vous saviez où l'eau pouvait monter, comment vous seriez alerté et où vous réfugier. C'est le point de départ de tout le reste.",
+      "Vous aviez lu le DICRIM, sans rien en voir sur place : ni le repère de crue du pont, ni le plan de l'école, ni le diagnostic de votre maison.",
+      "Vous avez vu sur place une partie de ce que dit le DICRIM. Le repère de crue du pont, le plan de l'école, le diagnostic de la maison : chaque source le complète.",
+      "Vous saviez où l'eau pouvait monter, comment l'alerte serait donnée et où vous réfugier. C'est le point de départ de tout le reste.",
     ],
     lesson: "Se renseigner auprès de sa mairie sur le type d'inondation possible et sur les mesures de protection prévues, à commencer par le DICRIM.",
     sources: ['georisques-inondation', 'georisques-dicrim'],
@@ -392,7 +392,7 @@ export const STAKES: StakeDef[] = [
 export const BADGES: BadgeDef[] = [
   {
     id: 'informe',
-    title: 'Bien informé',
+    title: 'Renseignements pris',
     description: "Compléter la lecture du DICRIM par deux visites au moins : le repère de crue, l'école, le diagnostic de la maison.",
     earned: (v) => count(v, ['pont-repere', 'ecole-plan', 'maison-diagnostic']) >= 2,
   },
@@ -406,7 +406,7 @@ export const BADGES: BadgeDef[] = [
   { id: 'solidaire', title: 'Solidaire', description: 'Mettre une voisine vulnérable à l’abri.', earned: (v) => v.did('jeanne-accueil') },
   {
     id: 'reserviste',
-    title: 'Réserviste engagé',
+    title: 'Main-forte',
     description: "Préparer puis ouvrir le centre d'hébergement, et vérifier les consignes du camping.",
     earned: (v) => v.did('camping-consignes') && v.did('gymnase-preparation') && v.did('gymnase-ouverture'),
   },

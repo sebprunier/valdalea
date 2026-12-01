@@ -64,7 +64,7 @@ export const ACTIONS: ActionDef[] = [
     title: 'Aider Lucien à débroussailler',
     why: "Débroussailler, c'est réduire la quantité de végétaux et créer des discontinuités dans la végétation qui reste : moins il y a de matière combustible, moins le feu est intense. Ce n'est ni une coupe rase, ni un défrichement.",
     who: 'Lucien, dont la maison est dans une clairière, au milieu des arbres. À 82 ans, il a besoin de bras : vous lui prêtez les vôtres.',
-    done: "Le terrain de Lucien est méconnaissable, et pourtant il reste des arbres. Entre la forêt et la maison, le feu n'a plus de chemin tout tracé.",
+    done: "Le terrain de Lucien est méconnaissable, et pourtant il reste des arbres. Entre la forêt et la maison, le feu n'a plus de chemin tout tracé. Du rebord de la fenêtre, son chat a surveillé tout le chantier.",
     sources: ['georisques-old', 'georisques-feu'],
   },
   {
@@ -379,7 +379,7 @@ export const SITUATIONS: Situation[] = [
     at: 'brandes',
     hazard: 0.76,
     context:
-      'Au hameau, Nadia vous attend au volant, moteur en marche : c’est la dernière voiture. Sur le chemin des Brandes, la fumée tombe d’un coup ; on n’y voit plus à trois mètres. Nadia freine : « On sort, et on finit à pied ? »',
+      'Au hameau, Nadia, qui habite la première maison du chemin, vous attend au volant, moteur en marche : c’est la dernière voiture. Sur le chemin des Brandes, la fumée tombe d’un coup ; on n’y voit plus à trois mètres. Nadia freine : « On sort, et on finit à pied ? »',
     prompt: 'Que lui répondez-vous ?',
     choices: [
       {
@@ -408,7 +408,7 @@ export const SITUATIONS: Situation[] = [
     id: 'feu-telephone',
     at: 'gymnase',
     hazard: 0.88,
-    context: 'Au gymnase, les habitants des Brandes se retrouvent. Tout le monde a son téléphone à la main : appeler les cousins, les voisins, les pompiers, pour savoir où en est le feu.',
+    context: 'Au gymnase, les habitants des Brandes se retrouvent ; Jeanne, votre voisine du quai, est venue servir le café. Tout le monde a son téléphone à la main : appeler les cousins, les voisins, les pompiers, pour savoir où en est le feu.',
     prompt: 'Que faites-vous ?',
     choices: [
       {
@@ -421,7 +421,7 @@ export const SITUATIONS: Situation[] = [
         id: 'pompiers',
         label: "J'appelle le 18, pour demander des nouvelles du hameau",
         correct: false,
-        outcome: 'Vous attendez dix minutes avant qu’un opérateur décroche : « Monsieur, cette ligne est réservée aux urgences. » Pendant ce temps, quelqu’un cherchait peut-être à signaler un feu.',
+        outcome: 'Vous attendez dix minutes avant qu’un opérateur décroche : « Cette ligne est réservée aux urgences. » Pendant ce temps, quelqu’un cherchait peut-être à signaler un feu.',
       },
       {
         id: 'proches',
@@ -521,7 +521,7 @@ export const STAKES: StakeDef[] = [
     title: "Votre kit d'urgence",
     assess: (view) => count(view, ['maison-kit-verifier', 'maison-kit-emporter']) as 0 | 1 | 2,
     outcomes: [
-      "Votre kit d'urgence n'était pas prêt au printemps, et vous êtes parti sans lui. Au gymnase, il vous a manqué de tout : de l'eau, un chargeur, de quoi passer la nuit, et une radio pour suivre les nouvelles.",
+      "Votre kit d'urgence n'était pas prêt au printemps, et vous ne l'avez pas emporté. Au gymnase, il vous a manqué de tout : de l'eau, un chargeur, de quoi passer la nuit, et une radio pour suivre les nouvelles.",
       "Il vous a manqué la moitié du nécessaire : soit le kit, prêt, était resté chez vous ; soit vous aviez emporté un sac qui ne l'était pas, et la radio n'avait pas de piles en état de marche.",
       "Au gymnase, votre sac a servi à deux : de l'eau, une couverture, le chargeur que tout le monde vous a emprunté, et la radio à piles pour suivre les consignes de la préfecture.",
     ],
@@ -536,8 +536,8 @@ export const STAKES: StakeDef[] = [
       return right === SITUATIONS.length ? 2 : right >= 4 ? 1 : 0;
     },
     outcomes: [
-      "Pendant l'évacuation, vous avez pris plusieurs risques inutiles. Cette fois, tout finit bien ; mais chacun de ces choix aurait pu très mal tourner.",
-      "Vous avez eu la plupart des bons réflexes. Revoyez ceux qui vous ont échappé : le jour venu, il n'y aura pas de seconde chance.",
+      "Pendant l'évacuation, vous avez pris plusieurs risques inutiles, et Lucien avec vous. Cette fois, tout finit bien ; mais chacun de ces choix aurait pu très mal tourner.",
+      "Vous avez eu la plupart des bons réflexes, pas tous. Ce sont ceux qui vous ont échappé qu'il faut retenir : sur la route d'une évacuation, on n'a pas le temps d'hésiter.",
       'Vous avez eu les bons réflexes du début à la fin : partir sans attendre, donner l’alerte, suivre les consignes, ne pas revenir trop tôt.',
     ],
     lesson:
@@ -547,7 +547,7 @@ export const STAKES: StakeDef[] = [
 ];
 
 export const BADGES: BadgeDef[] = [
-  { id: 'debroussailleur', title: 'Débroussailleur', description: "Aider Lucien à débroussailler son terrain avant l'été.", earned: (v) => v.did('lucien-debroussailler') },
+  { id: 'debroussailleur', title: 'Terrain débroussaillé', description: "Aider Lucien à débroussailler son terrain avant l'été.", earned: (v) => v.did('lucien-debroussailler') },
   {
     id: 'hameau-pret',
     title: 'Hameau prêt',
@@ -623,7 +623,7 @@ const OPENING: StoryCard = {
   when: 'Un samedi de mai, 9 h',
   title: "Avant l'été",
   paragraphs: [
-    "« L'été dernier, le feu est passé à trois kilomètres des Brandes », vous a dit le maire. « Les maisons qui brûlent sont presque toujours celles dont le terrain n'était pas débroussaillé. C'est maintenant que ça se joue, pas en août. »",
+    "Le maire a déplié sur son bureau la carte du massif : « L'été dernier, le feu est passé à trois kilomètres des Brandes. Les maisons qui brûlent sont presque toujours celles dont le terrain n'était pas débroussaillé. C'est maintenant que ça se joue, pas en août. »",
     "Votre mission : aider le hameau à se préparer. Aux Brandes d'abord, et chez Lucien, dans sa clairière au milieu des arbres ; puis au camping. Vous avez jusqu'à 14 heures ; le carnet de mission vous dira ce qu'il reste à faire.",
   ],
   next: 'Commencer',
@@ -639,10 +639,10 @@ export const STORY = {
     when: "Un jeudi d'août, 13 h",
     title: 'Trois mois plus tard',
     paragraphs: [
-      "Le printemps a passé, puis juillet. Depuis dix jours, il fait plus de 35 degrés ; l'herbe est jaune, et le vent de nord-est s'est levé ce matin.",
+      "Le printemps a passé, puis juillet ; vos enfants sont en vacances chez leurs grands-parents. Depuis dix jours, il fait plus de 35 degrés ; l'herbe est jaune, et le vent de nord-est s'est levé ce matin.",
       "De votre fenêtre, vous apercevez une colonne de fumée, loin au-dessus de la forêt. Votre téléphone vibre : un message de la mairie.",
     ],
-    late: "La matinée s'est achevée sans que vous ayez tout fait, puis le printemps a passé, et juillet. Depuis dix jours, il fait plus de 35 degrés ; l'herbe est jaune, et le vent de nord-est s'est levé ce matin.",
+    late: "La matinée s'est achevée sans que vous ayez tout fait, puis le printemps a passé, et juillet ; vos enfants sont en vacances chez leurs grands-parents. Depuis dix jours, il fait plus de 35 degrés ; l'herbe est jaune, et le vent de nord-est s'est levé ce matin.",
     next: 'Lire le message',
     sound: 'message',
     sky: 'canicule',

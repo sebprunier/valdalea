@@ -15,7 +15,7 @@ export const PROLOGUE: ActionDef[] = [
     title: 'Vous présenter au maire',
     why: "Le maire est responsable de la sécurité sur sa commune : il veille à l'information sur les risques et à l'organisation des secours en cas de crise.",
     who: 'Vous. Le maire vous attend pour votre première mission de réserviste.',
-    done: "« Bienvenue dans la réserve ! Avant toute chose, lisez notre DICRIM : il vous dira où sont les risques de la commune, et ce que chacun peut faire pour s'y préparer. Ensuite, vous choisirez votre première mission. »",
+    done: "« Bienvenue dans la réserve ! Vous habitez sur le quai, je crois ? Alors la Follette, vous la connaîtrez vite : en 1958, tout le Bas-Bourg était sous l'eau. Et il n'y a pas qu'elle : la forêt des Brandes, la falaise, l'usine des Vannes… Avant toute chose, lisez notre DICRIM : il vous dira où sont les risques de la commune, et ce que chacun peut faire pour s'y préparer. Ensuite, vous choisirez votre première mission. »",
     sources: ['georisques-acteurs'],
   },
   {
