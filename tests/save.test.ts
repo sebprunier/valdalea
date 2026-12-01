@@ -203,6 +203,23 @@ describe('sauvegarde', () => {
     expect(loadGame(storage, context)?.settings.stick).toBe(true);
   });
 
+  it('reprend la découverte guidée où elle en était ; une partie d’avant elle ne la voit pas d’office', () => {
+    const storage = memoryStorage();
+    // Une nouvelle partie commence la découverte.
+    expect(newGame({ x: 10, y: 10 }).guide).toEqual([]);
+    saveGame(storage, { ...newGame({ x: 10, y: 10 }), guide: ['deplacer', 'ouvrir'] });
+    expect(loadGame(storage, context)?.guide).toEqual(['deplacer', 'ouvrir']);
+    // Passée ou terminée : elle le reste.
+    saveGame(storage, { ...newGame({ x: 10, y: 10 }), guide: null });
+    expect(loadGame(storage, context)?.guide).toBeNull();
+    // Une partie d'avant la découverte, ou une progression illisible.
+    const { guide: _guide, ...before } = newGame({ x: 10, y: 10 });
+    storage.setItem(SAVE_KEY, JSON.stringify(before));
+    expect(loadGame(storage, context)?.guide).toBeNull();
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...before, guide: ['deplacer', 'inconnue'] }));
+    expect(loadGame(storage, context)?.guide).toEqual(['deplacer']);
+  });
+
   it('reprend une partie enregistrée sous l’ancienne clé, et la range sous la nouvelle', () => {
     const storage = memoryStorage();
     const state = markVisited(newGame({ x: 10, y: 20 }), 'mairie');

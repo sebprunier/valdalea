@@ -16,6 +16,8 @@ Le jeu est en **bêta** : une version de test, avant sa sortie. L'écran d'accue
 
 La partie s'ouvre sur un **prologue** : rencontrer le maire, puis lire le DICRIM. Le joueur choisit ensuite ses **chapitres** dans le téléphone, application Chapitres : un par risque majeur, dans l'ordre qu'il veut ; un chapitre est conseillé pour commencer, aucun n'est imposé. Le chapitre en cours est rappelé en haut de l'écran.
 
+Une **découverte guidée** accompagne les premières minutes d'une nouvelle partie : quatre bulles, une à la fois, près de ce qu'elles montrent. Se déplacer ; ouvrir un lieu ; ouvrir le téléphone, que le joueur ouvre alors lui-même pour choisir son premier chapitre ; ouvrir le carnet de mission, au début de ce chapitre. Chaque étape passe quand le joueur a fait le geste, jamais par un bouton « Suivant » ; le jeu reste jouable pendant ce temps. On la passe d'un clic, et on la revoit depuis l'aide. Elle est retenue dans la sauvegarde ; une partie commencée avant elle ne la voit pas d'office (`src/core/guide.ts`, `src/ui/guide.ts`).
+
 Trois chapitres sont jouables de bout en bout : **La crue de la Follette** (inondation), conseillé pour commencer, **Le feu des Brandes** (feu de forêt) et **Le nuage des Vannes** (accident industriel).
 
 Le feu des Brandes se joue sur deux saisons. Au printemps : expliquer l'obligation de débroussailler, débroussailler le terrain d'un voisin sur le dessin, rappeler les gestes qui évitent les départs de feu, vérifier le chemin d'accès au hameau et l'aire de barbecue du camping. L'été : un feu arrive par le massif et avance sur la carte, poussé par le vent. Le maire fait évacuer le hameau : une après-midi pour aider les habitants à partir et préparer les maisons, puis l'on quitte le massif avec un voisin âgé, jusqu'au gymnase, centre d'accueil. Six décisions jalonnent l'évacuation : partir sans attendre, n'emporter que son sac, donner l'alerte pour un nouveau départ de feu, ne pas quitter la voiture dans la fumée, limiter ses appels, ne pas revenir avant l'autorisation. Ce qui a été débroussaillé au printemps ne brûle pas : le bilan en dépend.
@@ -194,7 +196,7 @@ Aucun audit de conformité n'a encore été réalisé : la déclaration d'access
 1. **Socle** : carte, déplacement, lieux, téléphone, sauvegarde. *Fait.*
 2. **Inondation, de bout en bout** : vues rapprochées, gestes de prévention, vigilance, crue, bilan, DICRIM complet, carnet de mission, récit et météo, premiers badges. *Fait.*
 3. **Autres risques naturels et technologiques** : rendre jouables le feu de forêt, l'accident industriel, les argiles, les cavités et les chutes de blocs, déjà cartographiés ; tempête. *En cours : le prologue commun, la liste des chapitres, le choix libre des chapitres, le chapitre du feu de forêt et celui de l'accident industriel sont faits.*
-4. **Finition** : tutoriel, son, page de ressources officielles, plan individuel de mise en sûreté. *En cours : le son est fait (ambiance, signaux) ; les ressources officielles sont réunies dans l'application Documents, au fil des chapitres.*
+4. **Finition** : tutoriel, son, page de ressources officielles, plan individuel de mise en sûreté. *En cours : la découverte guidée du prologue tient lieu de tutoriel ; le son est fait (ambiance, signaux) ; les ressources officielles sont réunies dans l'application Documents, au fil des chapitres.*
 5. **Extensions** : risques sanitaires et sociétaux, mode hors ligne.
 
 ## Licence
