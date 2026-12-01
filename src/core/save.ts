@@ -1,5 +1,6 @@
 import { newChapter, PHASES, type Chapter, type Phase } from './chapter';
 import type { Vec } from './geometry';
+import { readGuide } from './guide';
 import { OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
 
 /** Où la partie est enregistrée, dans le navigateur. */
@@ -201,6 +202,8 @@ export function loadGame(storage: KeyValueStore, context: LoadContext): GameStat
     news: [...new Set(knownIds(Array.isArray(data.news) ? data.news.map((id) => (typeof id === 'string' ? (FORMER_APPS[id] ?? id) : id)) : [], new Set<string>(NEWS_IDS)))] as NewsId[],
     // Une partie d'avant les nouveautés n'en a vu aucune.
     seenVersion: typeof data.seenVersion === 'string' ? data.seenVersion : null,
+    // Une partie d'avant la découverte guidée ne la voit pas d'office : elle se revoit depuis l'aide.
+    guide: readGuide(data.guide),
     settings: {
       reducedMotion: typeof settings.reducedMotion === 'boolean' ? settings.reducedMotion : null,
       // Les premières sauvegardes ne connaissaient que la zone inondable, par oui ou par non.

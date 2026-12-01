@@ -37,9 +37,10 @@ import type { Booklet } from './booklet';
 import { createBrochureViewer } from './brochure';
 import { createDicrimViewer } from './dicrim';
 import { feedbackBox } from './avis';
-import { createAnnouncer, h, icon, isTouchScreen, requireElement } from './dom';
+import { createAnnouncer, h, icon, requireElement } from './dom';
 import type { Stats } from './stats';
 import { createFlow, type Scene } from './flow';
+import { createGuide } from './guide';
 import { guardBack, guardUnload } from './leave';
 import { createMapLegend } from './legend';
 import { createMission } from './mission';
@@ -117,7 +118,13 @@ export function createUi(deps: UiDeps): Ui {
   const toast = createToaster(toasts);
 
   setFallbackFocus(map);
-  onModalChange((anyOpen) => game.setPaused(anyOpen));
+  /** Une fenêtre est ouverte : le jeu est en pause, et la découverte guidée s'efface. */
+  let modalOpen = false;
+  onModalChange((anyOpen) => {
+    modalOpen = anyOpen;
+    game.setPaused(anyOpen);
+    showGuide();
+  });
 
   const chapter = (): Chapter => store.get().chapter;
   /** Ce qui se joue en ce moment : le prologue, puis le chapitre choisi. */
@@ -393,9 +400,35 @@ export function createUi(deps: UiDeps): Ui {
     openPhone(map, 'chapitres');
   }
 
+  // ---------------------------------------------------- Découverte guidée
+  const guide = createGuide({
+    stage: map.parentElement as HTMLElement,
+    getProgress: () => store.get().guide,
+    setProgress: (progress) => store.update((state) => (state.guide === progress ? state : { ...state, guide: progress })),
+    getFacts: () => {
+      const { phase, done } = chapter();
+      return {
+        prologueDone: phase !== 'accueil',
+        underway: isTimed(phase),
+        mayorMet: done.includes('mairie-accueil'),
+        choosing: phase === 'libre' && store.get().chapterId === null,
+        near: near !== null,
+        stick: deps.isStickShown(),
+      };
+    },
+    targets: { place: promptButton, phone: requireElement<HTMLElement>('button-phone'), mission: requireElement<HTMLElement>('button-mission') },
+    announce,
+    toast,
+    reserveTop: (pixels) => game.setTopInset(pixels),
+  });
+  /** La découverte ne se montre qu'une fois la partie lancée, et jamais par-dessus une fenêtre. */
+  function showGuide(): void {
+    guide.setShown(playing && !modalOpen);
+  }
+
   // -------------------------------------------------------------- Fenêtres
   const confirm = createConfirm();
-  const helpDialog = createHelpDialog();
+  const helpDialog = createHelpDialog({ replayGuide: () => guide.restart() });
 
   const placeUi = createPlaceUi({
     commune,
@@ -424,7 +457,11 @@ export function createUi(deps: UiDeps): Ui {
       // Le prologue s'achève avec la lecture du DICRIM : il reste à choisir une mission.
       if (action.endsPhase && chapter().phase === 'libre') {
         placeUi.close();
-        openChapters();
+        // Pendant la découverte guidée, c'est le joueur qui ouvre le téléphone : la bulle le lui montre.
+        const progress = store.get().guide;
+        if (progress === null || progress.includes('telephone')) openChapters();
+        // Une pastille sur l'application Chapitres l'aide à la trouver.
+        else store.update((state) => withNews(state, 'chapitres'));
         return;
       }
       void flow.afterAction(action);
@@ -565,8 +602,7 @@ export function createUi(deps: UiDeps): Ui {
       if (deps.hasSave && !(await restart())) return;
       startDialog.close();
       deps.stats.event('nouvelle-partie', 'Nouvelle partie');
-      // Sans manette, rien à l'écran ne dit qu'on se déplace en touchant la carte : on le dit une fois, au début.
-      if (isTouchScreen() && !deps.isStickShown()) toast('Touchez la carte pour vous déplacer : le personnage s’y rend par les rues. Gardez le doigt appuyé et glissez pour le diriger.');
+      // Comment se déplacer, au doigt comme au clavier : c'est la première étape de la découverte guidée.
     },
   });
   /** La partie a commencé : l'écran d'accueil est refermé. */
@@ -574,6 +610,7 @@ export function createUi(deps: UiDeps): Ui {
   // Une fois l'accueil refermé, on reprend le récit là où il en était.
   startDialog.onClose(() => {
     playing = true;
+    showGuide();
     announce(mission.hint().text);
     flow.resume();
   });
@@ -583,6 +620,7 @@ export function createUi(deps: UiDeps): Ui {
     if (flow.isBusy()) return;
     store.update((state) => markVisited(state, place.id));
     placeUi.show(place, map);
+    guide.did('ouvrir');
   }
 
   function openPhone(trigger: HTMLElement | null, view: PhoneView = 'accueil'): void {
@@ -597,6 +635,9 @@ export function createUi(deps: UiDeps): Ui {
     else if (panel === 'mission') mission.open(trigger);
     else if (panel === 'legend') legend.open(trigger);
     else openPhone(trigger, 'lieux');
+    // Le joueur a ouvert de lui-même le téléphone ou le carnet : la découverte n'a plus à le lui montrer.
+    if (panel === 'phone' || panel === 'places') guide.did('telephone');
+    else if (panel === 'mission') guide.did('mission');
   }
 
   // Boutons de la barre : au clavier, le focus revient sur le bouton ; à la souris, sur la carte.
@@ -752,6 +793,7 @@ export function createUi(deps: UiDeps): Ui {
     game.setHazardLayer(layer);
     layerChip.hidden = layer === null;
     if (layer) layerName.textContent = RISK_NAMES[layer].toLowerCase();
+    guide.refresh();
     game.invalidate();
   }
   // Une partie terminée avant que les indices ne soient retenus : on rattrape le sien.
@@ -769,6 +811,7 @@ export function createUi(deps: UiDeps): Ui {
     setNearPlace(place) {
       near = place;
       prompt.hidden = place === null;
+      guide.refresh();
       if (place) {
         promptName.textContent = place.name;
         const pending = pendingAt(playbook().actions, chapter(), place.id);
@@ -784,6 +827,7 @@ export function createUi(deps: UiDeps): Ui {
     openPlace,
     openPanel,
     walked(units) {
+      guide.walked(units);
       if (!isTimed(chapter().phase)) {
         walkDebt = 0;
         return;

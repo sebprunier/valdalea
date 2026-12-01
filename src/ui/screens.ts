@@ -8,7 +8,7 @@ import { h, isTouchScreen, newTabLink } from './dom';
 
 /** Écrans simples : accueil et aide. La liste des lieux est une application du téléphone. */
 
-function keys(...labels: string[]): HTMLElement {
+export function keys(...labels: string[]): HTMLElement {
   const group = h('span', { class: 'keys' });
   labels.forEach((label, index) => {
     if (index > 0) group.append(' ');
@@ -18,7 +18,7 @@ function keys(...labels: string[]): HTMLElement {
 }
 
 /** Les quatre flèches : les glyphes sont décoratifs, un texte les remplace pour les lecteurs d'écran. */
-function arrowKeys(): HTMLElement {
+export function arrowKeys(): HTMLElement {
   const glyphs = keys('←', '↑', '↓', '→');
   glyphs.setAttribute('aria-hidden', 'true');
   return h('span', null, glyphs, h('span', { class: 'sr-only' }, 'les flèches du clavier'));
@@ -154,11 +154,18 @@ function betaNote(): HTMLElement[] {
 
 // --------------------------------------------------------------------- Aide
 
-export function createHelpDialog(): DialogHandle {
+export function createHelpDialog(deps: { replayGuide(): void }): DialogHandle {
   const dialog = createDialog({ id: 'aide', title: 'Aide' });
+  const replay = h('button', { type: 'button', class: 'button' }, 'Revoir la découverte du jeu');
+  replay.addEventListener('click', () => {
+    dialog.close();
+    deps.replayGuide();
+  });
   dialog.body.append(
     h('h3', null, 'Commandes'),
     controlsList(),
+    h('p', null, 'La découverte du jeu montre ces commandes une à une, sur la carte, au fil de la partie.'),
+    h('p', null, replay),
     h('p', null, 'Les raccourcis clavier fonctionnent lorsque la carte a le focus : cliquez dessus, ou atteignez-la avec la touche Tabulation.'),
     h('h3', null, 'Jouer sans la carte'),
     h('p', null, WITHOUT_MAP),

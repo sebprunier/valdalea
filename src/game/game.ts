@@ -105,6 +105,8 @@ export class Game {
   /** Agrandissement des repères et du personnage quand la carte est dézoomée. */
   private markerSize = 1;
   private playerSize = 1;
+  /** Hauteur réservée en haut de la carte, en pixels d'écran : les flèches de bord se dessinent en dessous (voir `setTopInset`). */
+  private topInset = 0;
   /** Le joueur court (Maj, la manette poussée à fond, ou un long trajet) : son dessin le montre. */
   private playerRunning = false;
   private paused = true;
@@ -291,6 +293,13 @@ export class Game {
   }
 
   /** Braque la caméra sur un point pendant une séquence ; `null` la rend au joueur. */
+  /** Réserve une bande en haut de la carte (une bulle s'y affiche) : les flèches de bord passent en dessous. */
+  setTopInset(pixels: number): void {
+    if (this.topInset === pixels) return;
+    this.topInset = pixels;
+    this.dirty = true;
+  }
+
   setFocus(point: Vec | null): void {
     this.focus = point ? { ...point } : null;
     this.dirty = true;
@@ -681,7 +690,9 @@ export class Game {
       // Point du bord de l'écran dans la direction du lieu.
       const dx = x - cx;
       const dy = y - cy;
-      const reach = Math.min((cx - margin) / Math.abs(dx || 1e-6), (cy - margin) / Math.abs(dy || 1e-6));
+      // En haut, la place prise par une bulle de la découverte guidée est laissée libre : la flèche reste visible.
+      const room = dy < 0 ? Math.max(margin, cy - margin - this.topInset * unit) : cy - margin;
+      const reach = Math.min((cx - margin) / Math.abs(dx || 1e-6), room / Math.abs(dy || 1e-6));
       const px = cx + dx * reach;
       const py = cy + dy * reach;
       const angle = Math.atan2(dy, dx);
