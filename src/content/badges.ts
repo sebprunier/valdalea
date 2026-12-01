@@ -31,13 +31,13 @@ export const GLOBAL_BADGES: GlobalBadgeDef[] = [
   },
   {
     id: 'explorateur',
-    title: 'Explorateur',
+    title: 'Tour de la commune',
     description: 'Visiter tous les lieux de la commune.',
     earned: (progress) => progress.places > 0 && progress.visited.length >= progress.places,
   },
   {
     id: 'reserviste-confirme',
-    title: 'Réserviste confirmé',
+    title: 'Toutes les missions',
     description: "Mener chaque chapitre jusqu'à son bilan.",
     earned: (progress) => progress.chapters.length > 0 && progress.chapters.every((id) => progress.finished.includes(id)),
   },

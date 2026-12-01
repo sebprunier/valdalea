@@ -13,7 +13,7 @@ export interface PlaceText {
 export const PLACE_TEXTS: Record<string, PlaceText> = {
   domicile: {
     description:
-      "Votre maison, à deux pas du quai et du pont. Vous y vivez depuis trois ans, et vous venez de vous engager dans la réserve communale de sécurité civile.",
+      "Votre maison, à deux pas du quai et du pont. Vous y vivez depuis trois ans avec vos deux enfants, et vous venez de vous engager dans la réserve communale de sécurité civile.",
   },
   jeanne: {
     description:
@@ -49,7 +49,7 @@ export const PLACE_TEXTS: Record<string, PlaceText> = {
   },
   lucien: {
     description:
-      "Une maison dans une clairière, au bout d'un sentier, à l'écart du hameau : la forêt l'entoure sur trois côtés. Lucien y vit depuis quarante ans.",
+      "Une maison dans une clairière, au bout d'un sentier, à l'écart du hameau : la forêt l'entoure sur trois côtés. Lucien y vit depuis quarante ans, avec son chat.",
   },
   brandes: {
     description:

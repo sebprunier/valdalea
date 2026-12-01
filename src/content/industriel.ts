@@ -129,7 +129,7 @@ export const ACTIONS: ActionDef[] = [
     minutes: 5,
     title: 'Faire rentrer ceux qui sont dehors',
     why: "Dès le signal d'alerte, on se met à l'abri dans un bâtiment en dur. Si l'on est dans un véhicule, on en sort et l'on gagne un bâtiment le plus rapidement possible.",
-    who: 'Chacun. Dans la rue, vous êtes celui qui le dit à voix haute.',
+    who: 'Chacun. Dans la rue, c’est vous qui le dites à voix haute.',
     done: "Un voisin lavait sa voiture, une livreuse cherchait une adresse, un automobiliste s'était arrêté au milieu de la rue, vitre baissée. « Rentrez ! Dans la première maison ! » Les portes s'ouvrent, puis se referment : la rue est vide.",
     sources: ['georisques-industriel'],
   },
@@ -182,7 +182,7 @@ export const ACTIONS: ActionDef[] = [
     endsPhase: true,
     narrative: true,
     title: "Rester à l'abri chez Inès",
-    why: "Le nuage approche de la cité. Une fois que vous serez installés, ce qui n'a pas été fermé ou calfeutré ne le sera plus.",
+    why: "Le nuage approche de la cité. Une fois tout le monde installé, ce qui n'a pas été fermé ou calfeutré ne le sera plus.",
     who: 'Vous.',
     done: 'Vous vous asseyez tous les trois dans le séjour. Colette allume la radio.',
     sources: [],
@@ -248,14 +248,14 @@ export const SITUATIONS: Situation[] = [
   {
     id: 'nuage-ecole',
     hazard: 0.95,
-    context: '11 h 25. Inès attrape son manteau : « Malo est à l’école. Je vais le chercher, j’en ai pour vingt minutes. »',
+    context: '11 h 25. Inès attrape son manteau : « Malo est à l’école. Je vais le chercher, j’en ai pour vingt minutes. » Vos enfants y sont aussi, dans la classe d’à côté.',
     prompt: 'Que lui dites-vous ?',
     choices: [
       {
         id: 'rester',
         label: '« Restez ici : à l’école, Malo est pris en charge. »',
         correct: true,
-        outcome: '« Les enseignants gardent les enfants à l’abri jusqu’à la fin de l’alerte. C’est en sortant que vous vous mettriez en danger. » Inès repose son manteau, sans quitter la porte des yeux.',
+        outcome: '« Les miens y sont aussi. Les enseignants gardent les enfants à l’abri jusqu’à la fin de l’alerte : c’est en sortant que nous nous mettrions en danger. » Inès repose son manteau, sans quitter la porte des yeux.',
       },
       {
         id: 'accompagner',
@@ -454,7 +454,7 @@ export const STAKES: StakeDef[] = [
     outcomes: [
       "Personne n'avait demandé à l'école ce qu'elle prévoyait, et Inès a voulu aller chercher Malo : elle s'est exposée au nuage pour rien. Lui n'a jamais quitté sa classe.",
       "Malo est resté à l'abri avec sa classe jusqu'à la fin de l'alerte. Mais il s'en est fallu de peu : soit sa mère a voulu partir le chercher, soit vous n'aviez rien pu lui dire de ce que l'école prévoyait.",
-      "Vous saviez ce que l'école prévoyait, et vous l'avez dit à Inès : elle est restée à l'abri. À la fin de l'alerte, Malo est sorti avec sa classe, fier d'avoir passé la matinée « fenêtres fermées ».",
+      "Vous saviez ce que l'école prévoyait, et vous l'avez dit à Inès : elle est restée à l'abri. À la fin de l'alerte, Malo est sorti avec sa classe, fier d'avoir passé la matinée « fenêtres fermées » ; vos enfants aussi.",
     ],
     lesson: 'On ne va pas chercher ses enfants : ils sont pris en charge par les équipes pédagogiques ou les secours.',
     sources: ['georisques-industriel', 'georisques-acteurs'],
@@ -465,7 +465,7 @@ export const STAKES: StakeDef[] = [
     assess: (view) => threeSteps(count(view, ['usine-signal', 'ines-ruban', 'maison-kit-hiver'])),
     outcomes: [
       "La sirène a surpris tout le monde, vous compris : il a fallu un moment pour comprendre ce qu'elle voulait dire, puis chercher dans toute la maison de quoi calfeutrer.",
-      "Vous n'étiez qu'à moitié prêt : il vous manquait de savoir reconnaître le signal, d'avoir le ruban adhésif sous la main chez Inès, ou un kit d'urgence prêt chez vous.",
+      "Votre préparation n'était faite qu'à moitié : il vous manquait de savoir reconnaître le signal, d'avoir le ruban adhésif sous la main chez Inès, ou un kit d'urgence prêt chez vous.",
       "Vous avez reconnu la sirène dès les premières secondes, le ruban adhésif attendait sur l'étagère d'Inès, et votre kit d'urgence est prêt chez vous, pour le jour où vous en aurez besoin.",
     ],
     lesson: "On identifie à l'avance le signal national d'alerte, pour le reconnaître en cas d'événement ; on prépare son kit d'urgence 72 heures, et l'on se munit de gros ruban adhésif.",
@@ -479,8 +479,8 @@ export const STAKES: StakeDef[] = [
       return right === SITUATIONS.length ? 2 : right >= 4 ? 1 : 0;
     },
     outcomes: [
-      "Une fois à l'abri, vous avez pris plusieurs risques inutiles. Cette fois, tout finit bien ; mais chacun de ces choix aurait pu très mal tourner.",
-      "Vous avez eu la plupart des bons réflexes. Revoyez ceux qui vous ont échappé : le jour venu, il n'y aura pas de seconde chance.",
+      "Une fois à l'abri, vous avez pris plusieurs risques inutiles, pour vous comme pour Inès et Colette. Cette fois, tout finit bien ; mais chacun de ces choix aurait pu très mal tourner.",
+      "Vous avez eu la plupart des bons réflexes, pas tous. Ce sont ceux qui vous ont échappé qu'il faut retenir : portes closes, chez soi ou chez d'autres, c'est à vous qu'on demandera quoi faire.",
       'Vous avez eu les bons réflexes du début à la fin : rester à l’abri, ne pas aller à l’école, laisser le téléphone, ne rien allumer, attendre la fin de l’alerte.',
     ],
     lesson:
@@ -557,7 +557,7 @@ export const STORY = {
     when: 'Un mardi de janvier, 9 h',
     title: "L'usine d'à côté",
     paragraphs: [
-      "« Engrais du Val, c'est un site Seveso seuil haut à cinq cents mètres de la cité des Vannes », vous a dit le maire. « Il n'y a jamais eu d'accident grave. Mais si la sirène retentit un jour, il faudra que chacun sache quoi faire sans réfléchir : se mettre à l'abri, pas courir à l'école ni sauter dans sa voiture. »",
+      "Le maire a pesé ses mots : « Engrais du Val, c'est un site Seveso seuil haut à cinq cents mètres de la cité des Vannes. Il n'y a jamais eu d'accident grave. Mais si la sirène retentit un jour, il faudra que chacun sache quoi faire sans réfléchir : se mettre à l'abri, pas courir à l'école ni sauter dans sa voiture. »",
       "Votre mission : faire connaître le signal d'alerte et la conduite à tenir. À l'usine, chez Inès, à l'école, dans l'ordre que vous voulez ; et dans toute la cité des Vannes, une fois que vous aurez pris les brochures à la mairie. Vous avez jusqu'à 14 heures ; le carnet de mission vous dira ce qu'il reste à faire.",
     ],
     next: 'Commencer',
