@@ -162,6 +162,8 @@ Le temps qu'il fait, l'état de la rivière et les moments de récit entre les p
 
 Pour modifier une consigne : relire la page officielle, corriger le texte, mettre à jour la date `consulte` de la source. Les tests refusent une consigne sans source.
 
+Les textes s'écrivent avec des espaces ordinaires. Les espaces insécables de la typographie française (dans les guillemets, devant `:`, `;`, `?` et `!`) sont posées à l'affichage par `src/ui/typo.ts` : dans le jeu, par les outils qui écrivent dans la page (`h` et `setText`, dans `src/ui/dom.ts`) ; dans les pages hors du jeu, à la construction du site (`vite.config.ts`). Un guillemet ou un signe ne reste donc jamais seul en bout de ligne.
+
 ## Organisation du code
 
 Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et l'API Web Audio. Vite et Vitest ne servent qu'au développement.

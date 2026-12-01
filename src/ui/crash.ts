@@ -2,7 +2,7 @@ import { CURRENT_VERSION } from '../content/nouveautes';
 import { describeError, errorReport, type ErrorDetails } from '../core/errorReport';
 import { contactLink } from './avis';
 import { createDialog } from './dialog';
-import { h, isTouchScreen } from './dom';
+import { h, isTouchScreen, setText } from './dom';
 import { allowLeave } from './leave';
 
 /**
@@ -85,9 +85,9 @@ export function watchErrors(deps: CrashDeps): CrashWatch {
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(text);
-        status.textContent = 'Rapport copié : collez-le dans votre courriel.';
+        setText(status, 'Rapport copié : collez-le dans votre courriel.');
       } catch {
-        status.textContent = 'La copie n’a pas fonctionné : sélectionnez le texte du rapport, puis copiez-le.';
+        setText(status, 'La copie n’a pas fonctionné : sélectionnez le texte du rapport, puis copiez-le.');
       }
     });
 
@@ -96,9 +96,9 @@ export function watchErrors(deps: CrashDeps): CrashWatch {
     const fileStatus = h('p', { class: 'fine-print', role: 'status' });
     saveFile.addEventListener('click', () => {
       try {
-        fileStatus.textContent = `Votre partie est dans le fichier «\u00a0${deps.saveFile()}\u00a0», avec vos téléchargements : joignez-le à votre courriel.`;
+        setText(fileStatus, `Votre partie est dans le fichier «\u00a0${deps.saveFile()}\u00a0», avec vos téléchargements : joignez-le à votre courriel.`);
       } catch {
-        fileStatus.textContent = 'Le fichier n’a pas pu être écrit. Le rapport suffit.';
+        setText(fileStatus, 'Le fichier n’a pas pu être écrit. Le rapport suffit.');
       }
     });
 

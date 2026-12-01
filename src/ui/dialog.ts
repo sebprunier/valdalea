@@ -1,4 +1,4 @@
-import { h, icon } from './dom';
+import { h, icon, setText } from './dom';
 
 /**
  * Fenêtres modales, bâties sur l'élément natif <dialog> : le navigateur gère
@@ -107,7 +107,7 @@ export function createDialog(options: DialogOptions): DialogHandle {
       if (element.open) element.close();
     },
     setTitle(title) {
-      heading.textContent = title;
+      setText(heading, title);
     },
     focusTitle() {
       heading.focus({ preventScroll: true });
@@ -150,9 +150,9 @@ export function createConfirm(): (question: ConfirmQuestion) => Promise<boolean>
 
   return (question) => {
     dialog.setTitle(question.title);
-    message.textContent = question.message;
-    confirm.textContent = question.confirmLabel;
-    cancel.textContent = question.cancelLabel ?? 'Annuler';
+    setText(message, question.message);
+    setText(confirm, question.confirmLabel);
+    setText(cancel, question.cancelLabel ?? 'Annuler');
     cancel.classList.toggle('button--primary', question.preferCancel === true);
     confirm.classList.toggle('button--primary', question.preferCancel !== true);
     confirmed = false;

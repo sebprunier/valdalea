@@ -39,7 +39,7 @@ import type { Booklet } from './booklet';
 import { createBrochureViewer } from './brochure';
 import { createDicrimViewer } from './dicrim';
 import { feedbackBox } from './avis';
-import { createAnnouncer, h, icon, requireElement } from './dom';
+import { createAnnouncer, h, icon, requireElement, setText } from './dom';
 import type { Stats } from './stats';
 import { createFlow, type Scene } from './flow';
 import { downloadGame, readFileText, type LoadOutcome } from './gameFile';
@@ -802,7 +802,7 @@ export function createUi(deps: UiDeps): Ui {
     const level = scene?.vigilance ?? situation.level;
     vigilanceChip.dataset.level = level;
     // Pendant un moment de récit, l'indicateur suit le récit ; sinon, il dit l'état de la phase.
-    vigilanceText.textContent = scene ? (playbook().content?.levels[scene.vigilance] ?? situation.indicator) : situation.indicator;
+    setText(vigilanceText, scene ? (playbook().content?.levels[scene.vigilance] ?? situation.indicator) : situation.indicator);
 
     // Pendant la vigilance, le danger grandit avec l'heure : le feu gagne du terrain pendant que le joueur s'active.
     if (current.phase === 'vigilance' && !scene && !flow.isBusy()) {
@@ -839,7 +839,7 @@ export function createUi(deps: UiDeps): Ui {
 
     // Le bandeau de mission : pendant un moment de récit, il dit où l'on en est ;
     // le reste du temps, quoi faire ensuite, avec l'heure et l'avancement.
-    objective.textContent = scene?.caption ?? mission.hint().text;
+    setText(objective, scene?.caption ?? mission.hint().text);
     const time = scene ? null : clockParts(current, playbook().timing);
     clock.hidden = time === null;
     if (time !== null && isTimed(current.phase)) {
