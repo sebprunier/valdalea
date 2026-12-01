@@ -89,13 +89,6 @@ export interface LoadContext {
 }
 
 /**
- * Relit une partie sauvegardée. Le contenu du stockage n'est jamais considéré
- * comme fiable : toute donnée absente ou corrompue donne `null`, et tout
- * identifiant inconnu est écarté. Une partie de la version 1 (avant les
- * chapitres) est reprise au prologue ; une partie de la version 2 (un seul
- * chapitre, sans prologue) est reprise où elle en était.
- */
-/**
  * La partie enregistrée, telle quelle. Sous une ancienne clé, elle est rangée sous la nouvelle, et l'ancienne
  * effacée : la reprise ne se fait qu'une fois.
  */
@@ -116,6 +109,7 @@ function readSaved(storage: KeyValueStore): string | null {
   return null;
 }
 
+/** Relit la partie enregistrée dans le navigateur. `null` : il n'y en a pas, ou elle est illisible. */
 export function loadGame(storage: KeyValueStore, context: LoadContext): GameState | null {
   let raw: string | null;
   try {
@@ -131,6 +125,16 @@ export function loadGame(storage: KeyValueStore, context: LoadContext): GameStat
   } catch {
     return null;
   }
+  return readGame(data, context);
+}
+
+/**
+ * Relit une partie, d'où qu'elle vienne : du navigateur, ou d'un fichier (voir `saveFile`). Ce qui est relu n'est
+ * jamais considéré comme fiable : toute donnée absente ou corrompue donne `null`, et tout identifiant inconnu est
+ * écarté. Une partie de la version 1 (avant les chapitres) est reprise au prologue ; une partie de la version 2
+ * (un seul chapitre, sans prologue) est reprise où elle en était.
+ */
+export function readGame(data: unknown, context: LoadContext): GameState | null {
   if (!isRecord(data) || ![1, 2, SAVE_VERSION].includes(data.version as number)) return null;
 
   const player = data.player;

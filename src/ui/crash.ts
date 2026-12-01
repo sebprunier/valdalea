@@ -21,6 +21,8 @@ export interface CrashDeps {
   save(): void;
   /** La première erreur depuis l'ouverture du jeu : la mesure d'audience la compte, sans rien de son contenu. */
   counted?(): void;
+  /** Enregistre la partie dans un fichier, à joindre au signalement ; renvoie le nom du fichier. */
+  saveFile(): string;
 }
 
 export interface CrashWatch {
@@ -89,6 +91,17 @@ export function watchErrors(deps: CrashDeps): CrashWatch {
       }
     });
 
+    // La partie elle-même aide à retrouver l'erreur : le joueur peut la joindre à son message.
+    const saveFile = h('button', { type: 'button', class: 'button' }, 'Enregistrer ma partie dans un fichier');
+    const fileStatus = h('p', { class: 'fine-print', role: 'status' });
+    saveFile.addEventListener('click', () => {
+      try {
+        fileStatus.textContent = `Votre partie est dans le fichier «\u00a0${deps.saveFile()}\u00a0», avec vos téléchargements : joignez-le à votre courriel.`;
+      } catch {
+        fileStatus.textContent = 'Le fichier n’a pas pu être écrit. Le rapport suffit.';
+      }
+    });
+
     dialog.body.append(
       h('p', { class: 'lead' }, 'Le jeu a rencontré une erreur. Votre partie est enregistrée : en rechargeant le jeu, vous la reprendrez là où vous en étiez.'),
       h('div', { class: 'dialog__actions dialog__actions--start' }, reload, keep),
@@ -97,6 +110,9 @@ export function watchErrors(deps: CrashDeps): CrashWatch {
       copy,
       status,
       h('details', null, h('summary', null, 'Voir le rapport'), h('pre', { class: 'error-report' }, text)),
+      h('p', null, 'Vous pouvez aussi joindre votre partie : le fichier ne contient que son état (les lieux visités, les gestes accomplis, vos badges, vos réglages).'),
+      saveFile,
+      fileStatus,
     );
     dialog.open(null);
   }

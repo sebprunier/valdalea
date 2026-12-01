@@ -5,6 +5,7 @@ import { contactLink } from './avis';
 import { UNITS_PER_METER } from '../game/constants';
 import { createDialog, type DialogHandle } from './dialog';
 import { h, isTouchScreen, newTabLink } from './dom';
+import { filePicker, type LoadOutcome } from './gameFile';
 
 /** Écrans simples : accueil et aide. La liste des lieux est une application du téléphone. */
 
@@ -68,6 +69,8 @@ export interface StartOptions {
   sound: { isOn(): boolean; set(on: boolean): void };
   onContinue(): void;
   onNewGame(): void;
+  /** Le joueur a choisi le fichier d'une partie à reprendre : sur un autre appareil, ou après que le navigateur a effacé la sienne. */
+  onLoadFile(file: File): Promise<LoadOutcome>;
 }
 
 export function createStartDialog(options: StartOptions): DialogHandle {
@@ -85,6 +88,14 @@ export function createStartDialog(options: StartOptions): DialogHandle {
     begin.addEventListener('click', options.onNewGame);
     actions.append(begin);
   }
+
+  // Reprendre une partie mise dans un fichier : une action discrète, sous les boutons. Un refus est dit ici même.
+  const fileStatus = h('p', { class: 'file-status', role: 'status' });
+  const [loadFile, loadInput] = filePicker('Reprendre une partie depuis un fichier', 'link-button', async (file) => {
+    fileStatus.textContent = '';
+    const outcome = await options.onLoadFile(file);
+    if (!outcome.done && outcome.problem) fileStatus.textContent = outcome.problem;
+  });
 
   const sound = h('input', { type: 'checkbox', id: 'accueil-son' });
   sound.checked = options.sound.isOn();
@@ -111,6 +122,8 @@ export function createStartDialog(options: StartOptions): DialogHandle {
     ),
     ...betaNote(),
     actions,
+    h('p', { class: 'start__file' }, loadFile, loadInput),
+    fileStatus,
     soundField,
     h('h3', null, 'Commandes'),
     controlsList(),
@@ -218,6 +231,12 @@ export function createHelpDialog(deps: { replayGuide(): void }): DialogHandle {
       'p',
       null,
       "La partie s'enregistre toute seule : vous pouvez fermer la page et revenir plus tard. Si vous faites « retour » dans le navigateur, le jeu vous demande confirmation avant de vous laisser partir.",
+    ),
+    h('h3', null, 'Garder votre partie dans un fichier'),
+    h(
+      'p',
+      null,
+      "La partie n'existe que dans ce navigateur : il peut l'effacer, et elle ne suit pas d'un appareil à l'autre. Pour la mettre à l'abri ou changer d'appareil : dans le téléphone, Paramètres puis Réglages, «\u00a0Enregistrer dans un fichier\u00a0». Le fichier ne contient que l'état de la partie (les lieux visités, les gestes accomplis, vos badges, vos réglages) : aucune donnée personnelle. Il se reprend au même endroit, avec «\u00a0Reprendre depuis un fichier\u00a0», ou sur l'écran d'accueil du jeu. La partie reprise remplace celle du navigateur ; les réglages (animations, son, zoom, manette) restent ceux de cet appareil.",
     ),
     h('h3', null, 'Les repères sur la carte'),
     h(
