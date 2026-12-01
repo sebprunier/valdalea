@@ -247,6 +247,7 @@ export const QUESTIONS: Question[] = [
 export const SITUATIONS: Situation[] = [
   {
     id: 'nuage-ecole',
+    speaker: 'ines',
     hazard: 0.95,
     context: '11 h 25. Inès attrape son manteau : « Malo est à l’école. Je vais le chercher, j’en ai pour vingt minutes. » Vos enfants y sont aussi, dans la classe d’à côté.',
     prompt: 'Que lui dites-vous ?',
@@ -275,6 +276,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     id: 'nuage-telephone',
+    speaker: 'ines',
     hazard: 0.98,
     context: 'Karim travaille à l’usine. Inès l’a appelé deux fois, sans réponse. Elle recompose son numéro ; elle veut ensuite appeler l’usine, la mairie, les pompiers.',
     prompt: 'Que faites-vous ?',
@@ -303,6 +305,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     id: 'nuage-odeur',
+    speaker: 'colette',
     hazard: 1,
     context: 'Une odeur piquante flotte dans le séjour. Colette tousse, les yeux rouges : « On étouffe, ici. Ouvrez-moi cette fenêtre. »',
     prompt: 'Que faites-vous ?',
@@ -359,6 +362,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     id: 'nuage-flamme',
+    speaker: 'colette',
     hazard: 1.15,
     context: 'L’attente s’étire. Inès sort un paquet de cigarettes ; Colette parle d’allumer la gazinière pour faire du thé.',
     prompt: 'Que dites-vous ?',
@@ -387,6 +391,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     id: 'nuage-fin',
+    speaker: 'ines',
     hazard: 1.3,
     context: '13 h. Plus d’odeur. Dehors, la rue est calme, et le voile s’est effiloché. « C’est fini, non ? » demande Inès, la main sur la poignée.',
     prompt: 'Que décidez-vous ?',
@@ -424,6 +429,7 @@ const threeSteps = (done: number): 0 | 1 | 2 => (done === 3 ? 2 : done >= 1 ? 1 
 export const STAKES: StakeDef[] = [
   {
     id: 'foyer-ines',
+    character: 'ines',
     title: 'Inès et les siens',
     assess: (view) => threeSteps(count(view, ['ines-fermer', 'ines-ventilation', 'ines-calfeutrer'])),
     outcomes: [

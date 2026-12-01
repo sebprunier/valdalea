@@ -16,7 +16,7 @@ import { createChaptersView } from './chapters';
 import { createDialog } from './dialog';
 import { legendContent } from './legend';
 import { badgeList, bilanContent, bulletinContent, lexiconEntry, sourceList } from './documents';
-import { h, icon, isTouchScreen, newTabLink, type IconName } from './dom';
+import { h, icon, isTouchScreen, newTabLink, setText, type IconName } from './dom';
 import { filePicker, type LoadOutcome } from './gameFile';
 import { formatDistance, type PlaceInfo } from './screens';
 
@@ -289,7 +289,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     const player = deps.getPlayer();
     mapZoneField.hidden = !deps.isDicrimRead();
     for (const [value, input] of layerInputs) input.checked = value === (state.settings.hazardLayer ?? 'aucune');
-    mapWhere.textContent = `Vous êtes ici : ${deps.getSectorName()}.`;
+    setText(mapWhere, `Vous êtes ici : ${deps.getSectorName()}.`);
     mapCanvas.setAttribute(
       'aria-label',
       `Plan de ${commune.name}. Vous êtes dans le secteur ${deps.getSectorName()}. Les lieux du plan sont repris dans la liste des lieux qui suit.`,
@@ -649,7 +649,7 @@ export function createPhone(deps: PhoneDeps): Phone {
   const fileStatus = h('p', { class: 'file-status', role: 'status' });
   /** Le message s'écrit sous les deux boutons : sur un petit écran, on l'amène sous les yeux. */
   function tellFile(message: string): void {
-    fileStatus.textContent = message;
+    setText(fileStatus, message);
     if (message) fileStatus.scrollIntoView({ block: 'nearest' });
   }
   const saveFile = h('button', { type: 'button', class: 'button' }, 'Enregistrer dans un fichier');

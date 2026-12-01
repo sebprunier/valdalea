@@ -226,6 +226,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'debroussailler',
+    speaker: 'lucien',
     context: 'La maison de Lucien est dans une clairière : la forêt commence au bout du jardin. Rien n’a été fait depuis trois ans.',
     prompt: 'Que faites-vous ? Cochez tout ce qui convient, ou désignez-le sur le dessin.',
     multiple: true,
@@ -259,6 +260,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'feu-approche',
+    speaker: 'nadia',
     context: 'Au hameau, on charge les voitures en regardant la fumée. Nadia a déroulé son tuyau d’arrosage au milieu du jardin ; son voisin ferme son portail à clé avant de partir.',
     prompt: 'Que demandez-vous aux habitants ? Cochez tout ce qui convient.',
     multiple: true,
@@ -286,6 +288,7 @@ export const QUESTIONS: Question[] = [
 export const SITUATIONS: Situation[] = [
   {
     id: 'feu-partir',
+    speaker: 'lucien',
     at: 'lucien',
     hazard: 0.5,
     context: 'Sur le pas de sa porte, Lucien s’arrête. « Je ne pars pas. La maison est en dur, le terrain est propre, et j’ai mon tuyau d’arrosage : je la défendrai. »',
@@ -316,6 +319,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     id: 'feu-emporter',
+    speaker: 'lucien',
     at: 'lucien',
     hazard: 0.58,
     context: 'Lucien rouvre sa porte : « Attendez, je ne laisse pas tout ça ! » Il montre la télévision, la caisse à outils, les cartons d’albums de photos.',
@@ -376,6 +380,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     id: 'feu-voiture',
+    speaker: 'nadia',
     at: 'brandes',
     hazard: 0.76,
     context:
@@ -436,6 +441,7 @@ export const SITUATIONS: Situation[] = [
   },
   {
     id: 'feu-retour',
+    speaker: 'lucien',
     at: 'gymnase',
     hazard: 1,
     context: 'Le soir tombe. On dit que le feu a contourné le hameau. Lucien se lève : « Mon chat est resté là-haut. J’y vais, j’en ai pour un quart d’heure. »',
@@ -472,6 +478,7 @@ const count = (view: ChapterView, ids: string[]): number => ids.filter((id) => v
 export const STAKES: StakeDef[] = [
   {
     id: 'maison-lucien',
+    character: 'lucien',
     title: 'La maison de Lucien',
     // Le débroussaillement du printemps compte double : c'est lui qui prive le feu de son chemin.
     assess: (view) => {

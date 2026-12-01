@@ -50,7 +50,7 @@ Autour des chapitres :
 - **Le lexique**, qui explique les mots de la prévention (batardeau, zone refuge, PCS…), schémas à l'appui.
 - **Les vues rapprochées** des lieux, en fausse 3D, qui reflètent les gestes accomplis et la hauteur de l'eau. Les personnages qui y apparaissent portent les couleurs de leur portrait (le gilet vert sauge de Jeanne, la casquette de Lucien…).
 - **Le personnage du joueur**, sur la carte : un réserviste en chasuble orange, sans genre marqué, vu de trois quarts face et tourné vers l'une des quatre directions. Un liseré blanc le fait ressortir sur tous les fonds, de l'eau de la crue à la fumée et à la nuit ; marche, course et arrêt se distinguent, et sa respiration à l'arrêt se fige si les animations sont réduites.
-- **Les portraits des personnages** : le maire, Jeanne, Lucien, la directrice de l'école, le gérant du camping, Nadia, Inès et sa famille. Chacun est présenté, avec son portrait, dans la fiche du lieu où il vit ou travaille (hors de l'alerte, quand chacun n'est plus forcément chez lui) ; son portrait accompagne aussi le résultat des gestes faits avec lui, préparation et alerte comprises, et le maire, la mission qui ouvre chaque chapitre. Jamais dans les décisions de crise, le dénouement ni le bilan.
+- **Les portraits des personnages** : le maire, Jeanne, Lucien, la directrice de l'école, le gérant du camping, Nadia, Inès et sa famille. Chacun est présenté, avec son portrait, dans la fiche du lieu où il vit ou travaille (hors de l'alerte, quand chacun n'est plus forcément chez lui) ; son portrait accompagne aussi le résultat des gestes faits avec lui, la question posée chez lui, la décision de crise où il parle et, dans le bilan, l'enjeu qui raconte son sort ; le maire, lui, accompagne la mission qui ouvre chaque chapitre. Jeanne, Lucien, Nadia, Inès et Colette, qu'on retrouve dans l'alerte et la crise, ont un second portrait, inquiet : il se montre dès que l'alerte est donnée, pendant la crise et, dans le bilan, tant que le personnage n'a pas été tout à fait protégé. Les récits de l'alerte et le dénouement n'ont pas de portrait.
 
 Les autres risques (argiles, cavités, chutes de blocs) sont cartographiés et décrits dans le DICRIM, mais pas encore jouables.
 
@@ -150,7 +150,7 @@ Toute consigne de sécurité affichée dans le jeu reprend une page officielle, 
 - `src/content/documents.ts` : le catalogue des documents du téléphone, et ce qui vaut chacun (un geste, un chapitre commencé, un acquis).
 - `src/content/lexique.ts` : les définitions du lexique.
 - `src/content/places.ts` : textes de présentation des lieux (aucune consigne).
-- `src/content/personnages.ts` : les personnages, leur portrait et les lieux où on les rencontre (aucune consigne). Les portraits sont dans `src/assets/portraits/` : des WebP de 192 pixels de côté, recadrés par `npm run portraits` à partir des originaux du dossier `illustrations/`, générés par intelligence artificielle avec ChatGPT d'après une planche de référence commune (voir `illustrations/README.md`).
+- `src/content/personnages.ts` : les personnages, leur portrait (et, pour ceux qu'on retrouve dans la crise, leur portrait inquiet) et les lieux où on les rencontre (aucune consigne). Qui parle dans une question, une décision de crise ou un enjeu du bilan se déclare dans le contenu du chapitre (`speaker`, `character`). Les portraits sont dans `src/assets/portraits/` : des WebP de 192 pixels de côté, recadrés par `npm run portraits` à partir des originaux du dossier `illustrations/`, générés par intelligence artificielle avec ChatGPT d'après une planche de référence commune (voir `illustrations/README.md`).
 - `src/content/credits.ts` : l'auteur, le dépôt et les licences, tels que « À propos » les affiche.
 - `src/content/nouveautes.json` : le journal des nouveautés, version par version, tel que la page Nouveautés l'affiche et que les notes de version le reprennent (voir « Versions et mise en ligne »).
 
@@ -161,6 +161,8 @@ Sources : ministère de l'Intérieur (« Conseils face au risque de feu de forê
 Le temps qu'il fait, l'état de la rivière et les moments de récit entre les phases sont de la fiction : ils ne portent aucune consigne. Les signaux d'alerte que le jeu fait entendre sont inventés : ils ne reproduisent ni le vrai signal de FR-Alert, ni la sirène du signal national d'alerte, pour ne pas pouvoir être pris pour eux hors du jeu. Le vrai signal est décrit en toutes lettres, d'après sa source. Le produit en cause dans l'accident industriel, la forme et la vitesse du nuage sont de la fiction.
 
 Pour modifier une consigne : relire la page officielle, corriger le texte, mettre à jour la date `consulte` de la source. Les tests refusent une consigne sans source.
+
+Les textes s'écrivent avec des espaces ordinaires. Les espaces insécables de la typographie française (dans les guillemets, devant `:`, `;`, `?` et `!`) sont posées à l'affichage par `src/ui/typo.ts` : dans le jeu, par les outils qui écrivent dans la page (`h` et `setText`, dans `src/ui/dom.ts`) ; dans les pages hors du jeu, à la construction du site (`vite.config.ts`). Un guillemet ou un signe ne reste donc jamais seul en bout de ligne.
 
 ## Organisation du code
 

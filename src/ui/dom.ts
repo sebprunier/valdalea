@@ -1,3 +1,5 @@
+import { typo } from './typo';
+
 /** Petits outils de construction du DOM, sans bibliothèque. */
 
 /** L'écran est d'abord tactile (téléphone, tablette) : les commandes se donnent au doigt, pas au clavier. */
@@ -11,7 +13,10 @@ export function newTabLink(label: string, url: string): HTMLAnchorElement {
   return h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label, h('span', { class: 'sr-only' }, ' (nouvelle fenêtre)'));
 }
 
-/** Crée un élément HTML. Une valeur `true` donne un attribut booléen ; `false` ou `undefined` l'omet. */
+/**
+ * Crée un élément HTML. Une valeur `true` donne un attribut booléen ; `false` ou `undefined` l'omet.
+ * Les textes reçoivent leurs espaces insécables (`typo`) : ils s'écrivent avec des espaces ordinaires.
+ */
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attributes: Attributes | null = null,
@@ -26,9 +31,14 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     }
   }
   for (const child of children) {
-    if (child !== null && child !== undefined && child !== false) element.append(child);
+    if (child !== null && child !== undefined && child !== false) element.append(typeof child === 'string' ? typo(child) : child);
   }
   return element;
+}
+
+/** Remplace le texte d'un élément, avec ses espaces insécables (`typo`). */
+export function setText(element: Element, text: string): void {
+  element.textContent = typo(text);
 }
 
 const ICONS = {

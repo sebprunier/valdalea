@@ -250,6 +250,7 @@ export function createFlow(deps: FlowDeps): Flow {
       await new Promise<void>((resolve) => {
         mountQuestion(crisisDialog.body, situation, {
           tone: 'crise',
+          mood: 'inquiet',
           onAnswer: (chosen) => deps.setChapter((chapter) => answer(chapter, situation.id, chosen[0])),
           onContinue: resolve,
         });

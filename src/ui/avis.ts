@@ -1,5 +1,5 @@
 import { CREDITS } from '../content/credits';
-import { h, icon } from './dom';
+import { h, icon, setText } from './dom';
 import { handOff } from './leave';
 
 /**
@@ -21,7 +21,7 @@ export function contactLink(): HTMLElement {
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(CREDITS.contact);
-      status.textContent = 'Adresse copiée.';
+      setText(status, 'Adresse copiée.');
       copy.replaceChildren(icon('coche'));
       copy.dataset.copied = 'true';
       window.clearTimeout(restore);
@@ -31,7 +31,7 @@ export function contactLink(): HTMLElement {
         status.textContent = '';
       }, 2000);
     } catch {
-      status.textContent = 'La copie n’a pas fonctionné : sélectionnez l’adresse pour la copier.';
+      setText(status, 'La copie n’a pas fonctionné : sélectionnez l’adresse pour la copier.');
     }
   });
   return h('span', { class: 'contact' }, link, copy, status);

@@ -4,7 +4,7 @@ import { CURRENT_VERSION, currentRelease } from '../content/nouveautes';
 import { contactLink } from './avis';
 import { UNITS_PER_METER } from '../game/constants';
 import { createDialog, type DialogHandle } from './dialog';
-import { h, isTouchScreen, newTabLink } from './dom';
+import { h, isTouchScreen, newTabLink, setText } from './dom';
 import { filePicker, type LoadOutcome } from './gameFile';
 
 /** Écrans simples : accueil et aide. La liste des lieux est une application du téléphone. */
@@ -94,7 +94,7 @@ export function createStartDialog(options: StartOptions): DialogHandle {
   const [loadFile, loadInput] = filePicker('Reprendre une partie depuis un fichier', 'link-button', async (file) => {
     fileStatus.textContent = '';
     const outcome = await options.onLoadFile(file);
-    if (!outcome.done && outcome.problem) fileStatus.textContent = outcome.problem;
+    if (!outcome.done && outcome.problem) setText(fileStatus, outcome.problem);
   });
 
   const sound = h('input', { type: 'checkbox', id: 'accueil-son' });
