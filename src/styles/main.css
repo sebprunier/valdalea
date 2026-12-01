@@ -1428,6 +1428,33 @@ kbd {
   color: var(--accent);
 }
 
+/* « nouveau » : ce que signalait la pastille du téléphone. Le mot le dit ; le point orange rappelle la pastille. */
+.tag--new {
+  color: var(--accent-dark);
+}
+
+.tag--new::before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #ff9214;
+}
+
+/* En tête d'une application : ce qui y est nouveau. */
+.news-note {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 0.4rem solid #ff9214;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+}
+
+.news-note[hidden] {
+  display: none;
+}
+
 .sources {
   color: var(--ink-soft);
   font-size: 0.875rem;

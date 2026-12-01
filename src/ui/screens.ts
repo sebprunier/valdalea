@@ -191,7 +191,7 @@ export function createHelpDialog(deps: { replayGuide(): void }): DialogHandle {
     h(
       'p',
       null,
-      "Le téléphone est la télécommande du jeu, en six applications : Chapitres (avec le bilan de chacun, et vos badges), Plan (la carte, les cartes de risque, et la liste des lieux, où l'on se rend d'un geste), Météo (le temps, les prévisions, la vigilance et ses bulletins), Messages (la mairie, et les alertes comme FR-Alert), Documents (le DICRIM, ceux que vous recevrez, et le lexique) et Paramètres (réglages, nouveautés, votre avis, à propos). En haut de l'écran, deux boutons donnent le temps qu'il fait et le niveau de danger ; ils ouvrent l'application qui en parle. Une pastille orange sur le téléphone signale qu'une nouveauté vous y attend : un message, une alerte, un bulletin de vigilance, un document, un bilan, un badge, une nouvelle version du jeu.",
+      "Le téléphone est la télécommande du jeu, en six applications : Chapitres (avec le bilan de chacun, et vos badges), Plan (la carte, les cartes de risque, et la liste des lieux, où l'on se rend d'un geste), Météo (le temps, les prévisions, la vigilance et ses bulletins), Messages (la mairie, et les alertes comme FR-Alert), Documents (le DICRIM, ceux que vous recevrez, et le lexique) et Paramètres (réglages, nouveautés, votre avis, à propos). En haut de l'écran, deux boutons donnent le temps qu'il fait et le niveau de danger ; ils ouvrent l'application qui en parle. Une pastille orange sur le téléphone signale qu'une nouveauté vous y attend : un message, une alerte, un bulletin de vigilance, un document, un bilan, un badge, une nouvelle version du jeu. Dans l'application, ce qui vient d'arriver est marqué « nouveau ».",
     ),
     h('h3', null, 'Recommencer'),
     h(

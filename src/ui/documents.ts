@@ -219,7 +219,7 @@ export function badgeList(badges: readonly BadgeInfo[], earned: readonly string[
           'span',
           { class: 'badge__text' },
           h('strong', null, badge.title),
-          has ? (fresh.includes(badge.id) ? h('span', { class: 'tag' }, 'nouveau') : null) : h('span', { class: 'badge__state' }, ' — pas encore obtenu'),
+          has ? (fresh.includes(badge.id) ? h('span', { class: 'tag tag--new' }, 'nouveau') : null) : h('span', { class: 'badge__state' }, ' — pas encore obtenu'),
           h('span', { class: 'badge__how' }, badge.description),
         ),
       );

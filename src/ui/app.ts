@@ -21,7 +21,7 @@ import {
   type Chapter,
   type Phase,
 } from '../core/chapter';
-import { DEFAULT_SETTINGS, markVisited, newGame, newsSeen, OFF_CHAPTER, openedIn, withAsset, withBadges, withChapter, withDocuments, withNews, withoutNews, withRecord, withResult, type GameState, type NewsId } from '../core/state';
+import { DEFAULT_SETTINGS, markVisited, newGame, newsSeen, OFF_CHAPTER, onlyNews, openedIn, withAsset, withBadges, withChapter, withDocuments, withFresh, withNews, withoutNews, withRecord, withResult, type GameState, type NewsId } from '../core/state';
 import { distToPolygon, type Vec } from '../core/geometry';
 import type { Store } from '../core/store';
 import { ZOOM_LEVELS } from '../game/constants';
@@ -166,6 +166,9 @@ export function createUi(deps: UiDeps): Ui {
     collectDocuments();
     if (after.phase !== before.phase) {
       for (const news of newsAt(after.phase)) store.update((state) => withNews(state, news));
+      // Le bilan du chapitre rejoint l'application Chapitres : il y sera marqué « nouveau ».
+      const finished = store.get().chapterId;
+      if (after.phase === 'bilan' && finished) store.update((state) => withFresh(state, 'bilan', [finished]));
       countPhase(before.phase, after.phase);
       if (after.phase === 'bilan') keepRecord();
       return;
@@ -216,7 +219,7 @@ export function createUi(deps: UiDeps): Ui {
     const state = store.get();
     const earned = globalBadges({ assets: state.assets, visited: state.visited, places: commune.places.length, finished: Object.keys(state.record) });
     const fresh = earned.filter((id) => !state.badges.includes(id));
-    if (fresh.length > 0) store.update((current) => withNews(withBadges(current, fresh), 'chapitres'));
+    if (fresh.length > 0) store.update((current) => withFresh(withBadges(current, fresh), 'badge', fresh));
   }
 
   let near: Place | null = null;
@@ -318,19 +321,24 @@ export function createUi(deps: UiDeps): Ui {
   function collectDocuments(): void {
     const state = store.get();
     const earned = earnedIn(state);
-    if (earned.some((id) => !state.documents.includes(id))) store.update((current) => withNews(withDocuments(current, earned), 'documents'));
+    const fresh = earned.filter((id) => !state.documents.includes(id));
+    if (fresh.length > 0) store.update((current) => withFresh(withDocuments(current, earned), 'document', fresh));
   }
 
   // ------------------------------------------------------------- Déroulé
   const flow = createFlow({
     getChapter: chapter,
     getContent: () => playbook().content,
-    leaveChapter: () => store.update((state) => ({ ...withChapter(state, leaveChapter(state.chapter, playbook().actions)), news: state.news.filter((id) => id === 'documents') })),
+    leaveChapter: () => store.update((state) => onlyNews(withChapter(state, leaveChapter(state.chapter, playbook().actions)), ['documents'])),
     setChapter,
     getBadges: () => store.get().badges,
     feedbackBox: () => feedbackBox(findChapter(store.get().chapterId)?.title ?? 'ce chapitre'),
     // Un badge de plus : l'application Chapitres, où sont les badges, le signale.
-    addBadges: (ids) => store.update((state) => (ids.some((id) => !state.badges.includes(id)) ? withNews(withBadges(state, ids), 'chapitres') : state)),
+    addBadges: (ids) =>
+      store.update((state) => {
+        const fresh = ids.filter((id) => !state.badges.includes(id));
+        return fresh.length > 0 ? withFresh(withBadges(state, ids), 'badge', fresh) : state;
+      }),
     replay,
     openChapters,
     closePlace: () => placeUi.close(),
@@ -364,7 +372,7 @@ export function createUi(deps: UiDeps): Ui {
   function begin(chapterId: string): void {
     deps.stats.event(chapterEvent(chapterId, 'commence'), `${findChapter(chapterId)?.title ?? chapterId} : commencé`);
     const next = playbookOf(chapterId, store.get().assets);
-    store.update((state) => ({ ...withChapter(state, startChapter(state.chapter, next.actions, next.timing)), chapterId, news: state.news.filter((id) => id === 'documents') }));
+    store.update((state) => ({ ...onlyNews(withChapter(state, startChapter(state.chapter, next.actions, next.timing)), ['documents']), chapterId }));
     // Avec sa mission, le maire remet la fiche officielle du risque : elle rejoint les documents du téléphone.
     collectDocuments();
     showHazard(0, true);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clearGame, LEGACY_SAVE_KEYS, loadGame, memoryStorage, SAVE_KEY, saveGame, type LoadContext } from '../src/core/save';
-import { DEFAULT_SETTINGS, markVisited, movePlayer, newGame, withAsset, withNews, withoutNews, withRecord, withResult } from '../src/core/state';
+import { DEFAULT_SETTINGS, freshOf, markVisited, movePlayer, newGame, onlyNews, withAsset, withFresh, withNews, withoutNews, withRecord, withResult } from '../src/core/state';
 import { Store } from '../src/core/store';
 
 const context: LoadContext = {
@@ -293,6 +293,45 @@ describe('état', () => {
     expect(withNews(state, 'chapitres').news).toEqual(['meteo', 'chapitres']);
     expect(withoutNews(state, 'meteo').news).toEqual([]);
     expect(withoutNews(state, 'documents')).toBe(state);
+  });
+
+  it('retient ce qui est nouveau dans une application, élément par élément, jusqu’à ce qu’elle soit ouverte', () => {
+    // Un badge et un bilan sont dans les Chapitres ; un document, dans les Documents.
+    let state = withFresh(newGame({ x: 1, y: 1 }), 'badge', ['kit']);
+    state = withFresh(state, 'bilan', ['automne']);
+    state = withFresh(state, 'document', ['dicrim', 'fiche']);
+    expect(state.news).toEqual(['chapitres', 'documents']);
+    expect(freshOf(state, 'badge')).toEqual(['kit']);
+    expect(freshOf(state, 'bilan')).toEqual(['automne']);
+    expect(freshOf(state, 'document')).toEqual(['dicrim', 'fiche']);
+    // Rien de nouveau : rien ne change. Un même élément n'est pas compté deux fois.
+    expect(withFresh(state, 'badge', [])).toBe(state);
+    expect(withFresh(state, 'badge', ['kit'])).toBe(state);
+    // Ouvrir les Chapitres : leur pastille s'efface, et leurs nouveautés avec ; celles des Documents restent.
+    const seen = withoutNews(state, 'chapitres');
+    expect(seen.news).toEqual(['documents']);
+    expect(seen.fresh).toEqual(['document:dicrim', 'document:fiche']);
+    // Au début d'un chapitre, seules les nouveautés des documents restent.
+    const begun = onlyNews(state, ['documents']);
+    expect(begun.news).toEqual(['documents']);
+    expect(begun.fresh).toEqual(['document:dicrim', 'document:fiche']);
+  });
+
+  it('reprend ce qui est nouveau, en écartant ce qui est inconnu ou n’a plus de pastille', () => {
+    const storage = memoryStorage();
+    saveGame(storage, withFresh(withFresh(newGame({ x: 1, y: 1 }), 'badge', ['kit']), 'document', ['fiche']));
+    expect(loadGame(storage, context)?.fresh).toEqual(['badge:kit', 'document:fiche']);
+    const write = (news: unknown, fresh: unknown) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, news, fresh }));
+    // Un badge, un chapitre ou un document qui n'existe pas ; une clé qui ne désigne rien ; un doublon.
+    write(['chapitres', 'documents'], ['badge:kit', 'badge:kit', 'badge:inconnu', 'bilan:automne', 'bilan:ailleurs', 'document:fiche', 'meteo:orange', 'kit', 7]);
+    expect(loadGame(storage, context)?.fresh).toEqual(['badge:kit', 'bilan:automne', 'document:fiche']);
+    // Sans la pastille de son application, un élément n'est plus nouveau.
+    write(['documents'], ['badge:kit', 'document:fiche']);
+    expect(loadGame(storage, context)?.fresh).toEqual(['document:fiche']);
+    // Une partie d'avant : la pastille seule, sans rien de marqué.
+    write(['chapitres'], undefined);
+    expect(loadGame(storage, context)?.fresh).toEqual([]);
+    expect(loadGame(storage, context)?.news).toEqual(['chapitres']);
   });
 
   it('reporte la pastille d’une application disparue sur celle qui la remplace, une seule fois', () => {

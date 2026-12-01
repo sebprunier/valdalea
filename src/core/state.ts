@@ -23,6 +23,20 @@ export interface Settings {
 export const NEWS_IDS = ['messages', 'meteo', 'documents', 'chapitres', 'nouveautes'] as const;
 export type NewsId = (typeof NEWS_IDS)[number];
 
+/**
+ * Ce qui est nouveau dans une application, élément par élément : la pastille dit dans quelle application regarder,
+ * ceci dit quoi y regarder. Un badge et un bilan sont dans les Chapitres ; un document, dans les Documents.
+ */
+export const FRESH_KINDS = { badge: 'chapitres', bilan: 'chapitres', document: 'documents' } as const satisfies Record<string, NewsId>;
+export type FreshKind = keyof typeof FRESH_KINDS;
+
+const freshKey = (kind: FreshKind, id: string): string => `${kind}:${id}`;
+/** L'application où se trouve un élément nouveau, d'après sa clé ; `null` si la clé n'en désigne aucun. */
+export function freshApp(key: string): NewsId | null {
+  const kind = key.slice(0, key.indexOf(':'));
+  return kind in FRESH_KINDS ? FRESH_KINDS[kind as FreshKind] : null;
+}
+
 /** Ce qu'il faut garder d'un chapitre mené au bout pour en redonner le bilan : les gestes accomplis et les décisions prises. */
 export interface ChapterRun {
   done: string[];
@@ -51,6 +65,8 @@ export interface GameState {
   documents: string[];
   /** Applications du téléphone où quelque chose de nouveau attend d'être regardé. */
   news: NewsId[];
+  /** Ce qui y est nouveau, élément par élément (« badge:memoire », « document:dicrim ») : marqué « nouveau » à l'ouverture de l'application. */
+  fresh: string[];
   /** La dernière version du jeu dont le joueur a vu les nouveautés ; `null` pour une partie d'avant elles. */
   seenVersion: string | null;
   /** La découverte guidée du jeu : les étapes faites ; `null` une fois terminée ou passée (voir core/guide). */
@@ -61,7 +77,7 @@ export interface GameState {
 export const DEFAULT_SETTINGS: Settings = { reducedMotion: null, hazardLayer: null, zoom: null, sound: true, stick: false, stats: true };
 
 export function newGame(spawn: Vec, settings: Settings = DEFAULT_SETTINGS, badges: string[] = []): GameState {
-  return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], seenVersion: null, guide: newGuide(), settings };
+  return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], fresh: [], seenVersion: null, guide: newGuide(), settings };
 }
 
 /** Origine d'un acquis obtenu hors chapitre : il vaut alors pour tous les chapitres. */
@@ -94,9 +110,30 @@ export function withNews(state: GameState, id: NewsId): GameState {
   return state.news.includes(id) ? state : { ...state, news: [...state.news, id] };
 }
 
-/** La nouveauté a été regardée. */
+/** La nouveauté a été regardée : la pastille de l'application s'efface, et ce qui y était nouveau ne l'est plus. */
 export function withoutNews(state: GameState, id: NewsId): GameState {
-  return state.news.includes(id) ? { ...state, news: state.news.filter((other) => other !== id) } : state;
+  const fresh = state.fresh.filter((key) => freshApp(key) !== id);
+  if (!state.news.includes(id) && fresh.length === state.fresh.length) return state;
+  return { ...state, news: state.news.filter((other) => other !== id), fresh };
+}
+
+/** Ne garde que les nouveautés de ces applications (au début d'un chapitre, celles du précédent n'ont plus cours). */
+export function onlyNews(state: GameState, kept: readonly NewsId[]): GameState {
+  return { ...state, news: state.news.filter((id) => kept.includes(id)), fresh: state.fresh.filter((key) => kept.includes(freshApp(key) as NewsId)) };
+}
+
+/** Des éléments nouveaux arrivent dans le téléphone : leur application reçoit sa pastille, et eux seront marqués « nouveau ». */
+export function withFresh(state: GameState, kind: FreshKind, ids: readonly string[]): GameState {
+  if (ids.length === 0) return state;
+  const added = ids.map((id) => freshKey(kind, id)).filter((key) => !state.fresh.includes(key));
+  const next = withNews(state, FRESH_KINDS[kind]);
+  return added.length === 0 ? next : { ...next, fresh: [...next.fresh, ...added] };
+}
+
+/** Les éléments nouveaux d'une sorte : les badges, les bilans ou les documents. */
+export function freshOf(state: Pick<GameState, 'fresh'>, kind: FreshKind): string[] {
+  const prefix = `${kind}:`;
+  return state.fresh.filter((key) => key.startsWith(prefix)).map((key) => key.slice(prefix.length));
 }
 
 /**
