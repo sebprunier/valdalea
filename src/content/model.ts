@@ -71,7 +71,7 @@ export interface ActionDef {
   who: string;
   /** Ce qui se passe une fois le geste accompli. */
   done: string;
-  /** Le personnage avec qui le geste se fait : son portrait accompagne le résultat. Jamais dans les décisions de crise. */
+  /** Le personnage avec qui le geste se fait : son portrait accompagne le résultat ; son portrait inquiet, quand le geste est de ceux de l'alerte. */
   speaker?: CharacterId;
   /** Message affiché quand l'action préalable manque. */
   locked?: string;
@@ -91,6 +91,12 @@ export interface Question {
   id: string;
   /** Mise en situation, lue avant la question. */
   context?: string;
+  /**
+   * Le personnage que la mise en situation fait parler ou agir : son portrait l'accompagne. Dans une question de
+   * préparation, son portrait de tous les jours ; dès que l'alerte est donnée et dans une décision de crise, son
+   * portrait inquiet.
+   */
+  speaker?: CharacterId;
   prompt: string;
   /** Plusieurs réponses à cocher. */
   multiple?: boolean;
@@ -123,6 +129,8 @@ export interface StakeDef {
   id: string;
   title: string;
   assess(view: ChapterView): StakeLevel;
+  /** Le personnage dont cet enjeu raconte le sort : son portrait accompagne le récit, inquiet tant qu'il n'est pas tout à fait protégé. */
+  character?: CharacterId;
   /** Récit du dénouement pour chacun des trois niveaux. */
   outcomes: [string, string, string];
   /** Ce qu'il fallait savoir. */
@@ -152,7 +160,7 @@ export interface StoryCard {
   /** Jour et heure du récit. */
   when: string;
   title: string;
-  /** Le personnage dont on rapporte les paroles : son portrait accompagne le récit. Seulement dans les moments calmes. */
+  /** Le personnage dont on rapporte les paroles : son portrait accompagne le récit. Seulement dans les moments calmes : les récits de l'alerte et le dénouement n'en ont pas. */
   speaker?: CharacterId;
   paragraphs: string[];
   /** Premier paragraphe quand la phase précédente s'est achevée faute de temps. */

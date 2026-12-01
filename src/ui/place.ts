@@ -1,6 +1,6 @@
 import { KIT_CARE, KIT_CONTENTS, KIT_SOURCES } from '../content/kit';
 import type { ActionDef, Question } from '../content/model';
-import { charactersAt } from '../content/personnages';
+import { charactersAt, type Mood } from '../content/personnages';
 import { PLACE_TEXTS } from '../content/places';
 import { actionsAt, actionStatus, formatDuration, isTimed, remaining, type ActionStatus, type Chapter } from '../core/chapter';
 import { findPlace, findSector, type Commune, type Place } from '../world/model';
@@ -45,6 +45,9 @@ export interface PlaceUi {
   show(place: Place, returnFocus: HTMLElement | null): void;
   close(): void;
 }
+
+/** L'expression du personnage avec qui un geste se fait, ou que sa question fait parler : dès que l'alerte est donnée, il est inquiet. */
+const moodOf = (action: ActionDef): Mood => (action.phase === 'vigilance' ? 'inquiet' : 'calme');
 
 function statusLabel(status: ActionStatus): string {
   switch (status.state) {
@@ -222,7 +225,7 @@ export function createPlaceUi(deps: PlaceUiDeps): PlaceUi {
       host.replaceChildren(
         ...[
           h('p', { class: 'verdict verdict--ok' }, icon('coche'), "C'est fait"),
-          saidBy(action.speaker, h('p', { class: 'lead' }, action.done)),
+          saidBy(action.speaker, h('p', { class: 'lead' }, action.done), moodOf(action)),
           actionFigure(action),
           isTimed(after.phase) && !action.endsPhase ? h('p', { class: 'fine-print' }, `Il vous reste ${formatDuration(after.minutesLeft)} de jeu.`) : null,
           h('div', { class: 'dialog__actions' }, next),
@@ -238,6 +241,7 @@ export function createPlaceUi(deps: PlaceUiDeps): PlaceUi {
       dialog.setTitle(`${action.title} (${index + 1} sur ${questions.length})`);
       mountQuestion(host, question, {
         tone: 'quiz',
+        mood: moodOf(action),
         // Le débroussaillement se fait sur le dessin du terrain, qui change à chaque choix.
         figure: action.figure === 'debroussaillement' ? buildBrushScene : undefined,
         onAnswer: () => undefined,
@@ -287,7 +291,7 @@ export function createPlaceUi(deps: PlaceUiDeps): PlaceUi {
       host.append(h('div', { class: 'dialog__actions' }, go));
     } else if (state.state === 'faite') {
       const figure = actionFigure(action);
-      host.append(h('p', { class: 'verdict verdict--ok' }, icon('coche'), "C'est fait"), saidBy(action.speaker, h('p', null, action.done)));
+      host.append(h('p', { class: 'verdict verdict--ok' }, icon('coche'), "C'est fait"), saidBy(action.speaker, h('p', null, action.done), moodOf(action)));
       if (figure) host.append(figure);
     } else if (state.state === 'verrouillee') {
       host.append(h('p', { class: 'verdict verdict--ko' }, icon('fermer'), 'Impossible maintenant'), h('p', null, action.locked ?? ''));

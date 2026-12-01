@@ -1,10 +1,12 @@
 import { findEntry, type LexiconEntry } from '../content/lexique';
 import type { BadgeInfo } from '../content/chapitres';
 import { SOURCES, type Bulletin, type Question } from '../content/model';
+import type { Mood } from '../content/personnages';
 import type { Assessment } from '../core/chapter';
 import { shuffled } from '../core/rng';
 import { h, icon } from './dom';
 import { lexiconFigure } from './figures';
+import { fateOf, saidBy } from './portrait';
 
 /**
  * Éléments de contenu réutilisés par plusieurs écrans : liens vers les sources,
@@ -36,6 +38,8 @@ export function sourceList(ids: readonly string[]): HTMLElement {
 export interface QuestionOptions {
   /** Vocabulaire du verdict : une décision en pleine crue, ou une question de préparation. */
   tone: 'crise' | 'quiz';
+  /** L'expression du personnage que la mise en situation fait parler ou agir : inquiet dès que l'alerte est donnée. */
+  mood: Mood;
   /** Le joueur vient de répondre. */
   onAnswer(chosen: string[], correct: boolean): void;
   /** Le joueur a lu le retour et passe à la suite. */
@@ -58,7 +62,8 @@ export function mountQuestion(host: HTMLElement, question: Question, options: Qu
   // Les réponses sont proposées dans un ordre tiré au sort : la bonne n'est pas toujours la première,
   // ni les mauvaises toujours les dernières. L'ordre ne change plus tant que la question est affichée.
   const choices = shuffled(question.choices);
-  if (question.context) host.append(h('p', { class: 'lead' }, question.context));
+  // Le personnage que la mise en situation fait parler ou agir est à côté d'elle.
+  if (question.context) host.append(saidBy(question.speaker, h('p', { class: 'lead' }, question.context), options.mood));
   const feedback = h('div', { class: 'feedback', tabindex: '-1' });
 
   const reveal = (chosen: string[]): void => {
@@ -243,7 +248,8 @@ export function bilanContent(assessment: Assessment, allBadges: readonly BadgeIn
           'li',
           { class: `stake stake--${level}` },
           h('h4', null, stake.title, h('span', { class: `level level--${level}` }, icon(level === 2 ? 'coche' : level === 1 ? 'reglages' : 'fermer'), LEVEL_LABELS[level])),
-          h('p', null, stake.outcomes[level] || stake.outcomes[0]),
+          // Le personnage dont l'enjeu raconte le sort : serein s'il a été protégé, inquiet sinon.
+          fateOf(stake.character, h('p', null, stake.outcomes[level] || stake.outcomes[0]), level === 2 ? 'calme' : 'inquiet'),
           h('details', null, h('summary', null, "Ce qu'il faut retenir"), h('p', null, stake.lesson), sourceList(stake.sources)),
         ),
       ),

@@ -322,6 +322,7 @@ export const STAKES: StakeDef[] = [
   },
   {
     id: 'jeanne',
+    character: 'jeanne',
     title: 'Jeanne, votre voisine',
     assess: (view) => (view.did('jeanne-accueil') ? 2 : view.did('jeanne-refuge') ? 1 : 0),
     outcomes: [

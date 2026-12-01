@@ -1,17 +1,18 @@
-import { CHARACTERS, type Character, type CharacterId } from '../content/personnages';
+import { CHARACTERS, portraitOf, type Character, type CharacterId, type Mood } from '../content/personnages';
 import { h } from './dom';
 
 /**
  * Portraits des personnages. Le nom est toujours écrit à côté : le portrait est
- * un décor, que les lecteurs d'écran ignorent (`alt` vide).
+ * un décor, que les lecteurs d'écran ignorent (`alt` vide). Son expression aussi :
+ * l'inquiétude d'un personnage est dans le texte qu'il accompagne.
  */
 
 /** Diamètre d'affichage, en pixels CSS. Les images font 192 px de côté : nettes jusqu'à 96 px sur un écran haute densité. */
 const SIZES = { petit: 40, moyen: 64 } as const;
 
-export function portrait(character: Character, size: keyof typeof SIZES = 'moyen'): HTMLImageElement {
+export function portrait(character: Character, size: keyof typeof SIZES = 'moyen', mood: Mood = 'calme'): HTMLImageElement {
   const side = String(SIZES[size]);
-  return h('img', { class: `portrait portrait--${size}`, src: character.portrait, alt: '', width: side, height: side, decoding: 'async' });
+  return h('img', { class: `portrait portrait--${size}`, src: portraitOf(character, mood), alt: '', width: side, height: side, decoding: 'async' });
 }
 
 /** Les personnes qu'on rencontre dans un lieu : portrait, nom, et qui elles sont. */
@@ -26,11 +27,20 @@ export function peopleList(characters: readonly Character[]): HTMLElement | null
   );
 }
 
-/** Ce qui se passe avec un personnage (le résultat d'un geste) : son portrait et son nom, à côté du texte. */
-export function saidBy(id: CharacterId | undefined, text: HTMLElement): HTMLElement {
+/**
+ * Ce qui se passe avec un personnage (le résultat d'un geste, la mise en situation d'une question ou d'une décision
+ * de crise) : son portrait et son nom, à côté du texte.
+ */
+export function saidBy(id: CharacterId | undefined, text: HTMLElement, mood: Mood = 'calme'): HTMLElement {
   if (!id) return text;
   const character = CHARACTERS[id];
-  return h('div', { class: 'said' }, portrait(character), h('div', { class: 'said__text' }, h('p', { class: 'said__name' }, character.name), text));
+  return h('div', { class: 'said' }, portrait(character, 'moyen', mood), h('div', { class: 'said__text' }, h('p', { class: 'said__name' }, character.name), text));
+}
+
+/** Le sort d'un personnage, dans le bilan : son portrait à côté du récit. Son nom est dans le titre de l'enjeu, juste au-dessus. */
+export function fateOf(id: CharacterId | undefined, text: HTMLElement, mood: Mood): HTMLElement {
+  if (!id) return text;
+  return h('div', { class: 'said' }, portrait(CHARACTERS[id], 'moyen', mood), h('div', { class: 'said__text' }, text));
 }
 
 /**
