@@ -1,4 +1,4 @@
-import { findChapter, type BadgeInfo, type ChapterInfo } from '../content/chapitres';
+import { CHAPTERS, findChapter, type BadgeInfo, type ChapterInfo } from '../content/chapitres';
 import { CREDITS } from '../content/credits';
 import { CURRENT_VERSION, currentRelease, formatReleaseDate, RELEASES } from '../content/nouveautes';
 import { VIGILANCE_SCALE } from '../content/inondation';
@@ -8,7 +8,7 @@ import { SOURCES, type Bulletin, type VigilanceLevel } from '../content/model';
 import { PLACE_TEXTS } from '../content/places';
 import type { Assessment } from '../core/chapter';
 import { distance, type Vec } from '../core/geometry';
-import { NEWS_IDS, type GameState, type NewsId } from '../core/state';
+import { FRESH_KINDS, freshOf, NEWS_IDS, type FreshKind, type GameState, type NewsId } from '../core/state';
 import { RISK_NAMES } from '../render/riskmap';
 import { RISK_IDS, type Commune, type Place, type RiskId } from '../world/model';
 import { contactLink, feedbackBox } from './avis';
@@ -160,6 +160,31 @@ export function createPhone(deps: PhoneDeps): Phone {
   const back = h('button', { type: 'button', class: 'button button--small phone__back' }, icon('retour'), backLabel);
   back.addEventListener('click', () => show(parentOf(shown)));
 
+  // ------------------------------------------------------------- Nouveautés
+  /**
+   * Ce qui était nouveau à l'ouverture de chaque application. La pastille s'efface dès que l'application est
+   * ouverte ; la mention « nouveau », elle, reste tant que le téléphone n'est pas refermé : on a le temps de la lire.
+   */
+  const seenFresh: Record<FreshKind, Set<string>> = { badge: new Set(), bilan: new Set(), document: new Set() };
+  /** La version en cours du jeu n'avait pas encore été vue quand la page Nouveautés s'est ouverte. */
+  let freshRelease = false;
+  dialog.onClose(() => {
+    for (const ids of Object.values(seenFresh)) ids.clear();
+    freshRelease = false;
+  });
+  const newTag = (): HTMLElement => h('span', { class: 'tag tag--new' }, 'nouveau');
+  /** Un titre entre guillemets, qui ne se détachent pas de lui en fin de ligne. */
+  const quoted = (title: string): string => `«\u00a0${title}\u00a0»`;
+
+  /** Retient ce qui est nouveau dans une application, juste avant que son ouverture n'efface sa pastille. */
+  function noteFresh(app: NewsId): void {
+    const state = deps.getState();
+    for (const kind of Object.keys(FRESH_KINDS) as FreshKind[]) {
+      if (FRESH_KINDS[kind] === app) for (const id of freshOf(state, kind)) seenFresh[kind].add(id);
+    }
+    if (app === 'nouveautes' && state.news.includes('nouveautes')) freshRelease = true;
+  }
+
   // ----------------------------------------------------------- Applications
   // La pastille est doublée d'un texte : « nouveau », lu par les lecteurs d'écran.
   const newsDot = (): HTMLElement => h('span', { class: 'app__news', hidden: true }, h('span', { class: 'sr-only' }, ' — nouveau'));
@@ -188,6 +213,10 @@ export function createPhone(deps: PhoneDeps): Phone {
       return { phase: state.chapter.phase, chapterId: state.chapterId, record: state.record };
     },
     getBadgeCount: badgeCount,
+    getFresh: (chapterId) => ({
+      bilan: seenFresh.bilan.has(chapterId),
+      badges: deps.getBadgesOf(chapterId).filter((badge) => seenFresh.badge.has(badge.id)).length,
+    }),
     hasBilan: (chapterId) => deps.getAssessmentOf(chapterId) !== null,
     openBilan: (chapter) => showBilan(chapter.id),
     start: (chapter) => deps.startChapter(chapter),
@@ -469,7 +498,7 @@ export function createPhone(deps: PhoneDeps): Phone {
       return h(
         'li',
         { class: `document-card document-card--${info.kind}` },
-        h('h4', null, info.title),
+        h('h4', null, info.title, seenFresh.document.has(info.id) ? newTag() : null),
         h('p', { class: 'dialog__kicker' }, info.from),
         h('p', null, info.summary),
         // Un livret s'ouvre dans le jeu ; une fiche officielle, sur sa page d'origine.
@@ -479,7 +508,10 @@ export function createPhone(deps: PhoneDeps): Phone {
     const booklets = owned.filter((info) => info.kind === 'livret');
     const sheets = owned.filter((info) => info.kind === 'fiche');
     const missing = total - owned.length;
+    // Ce qui vient d'arriver, dit en tête : un document nouveau peut être plus bas que l'écran.
+    const arrived = owned.filter((info) => seenFresh.document.has(info.id)).map((info) => quoted(info.title));
     documentsList.replaceChildren(
+      ...(arrived.length > 0 ? [h('div', { class: 'news-note' }, h('p', null, h('strong', null, 'Nouveau : '), `${arrived.join(' ; ')}.`))] : []),
       h('p', { class: 'lead' }, 'Les documents que vous avez reçus. Ils restent ici.'),
       h('h3', null, "Livrets de Val-d'Aléa"),
       h('p', { class: 'fine-print' }, 'Des documents du jeu, fictifs : ils se lisent, s’impriment et s’enregistrent en PDF.'),
@@ -531,17 +563,39 @@ export function createPhone(deps: PhoneDeps): Phone {
 
   // Les badges, à la suite des chapitres : ceux de toute la partie, puis chapitre par chapitre.
   const badgesView = h('section', { class: 'stack' });
-  const chaptersView = h('div', { class: 'stack' }, chapters.element, badgesView);
+  /** Ce qui est nouveau dans l'application, dit en tête : les badges sont loin sous la liste des chapitres. */
+  const chaptersNews = h('div', { class: 'news-note', hidden: true });
+  const chaptersView = h('div', { class: 'stack' }, chaptersNews, chapters.element, badgesView);
+  let badgesHeading: HTMLElement | null = null;
+
+  function renderChaptersNews(): void {
+    const bilans = CHAPTERS.filter((chapter) => seenFresh.bilan.has(chapter.id)).map((chapter) => `le bilan de ${quoted(chapter.title)}`);
+    const badges = deps
+      .getBadgeGroups()
+      .flatMap((group) => group.badges)
+      .filter((badge) => seenFresh.badge.has(badge.id))
+      .map((badge) => quoted(badge.title));
+    const parts = [...bilans, ...(badges.length === 1 ? [`le badge ${badges[0]}`] : badges.length > 1 ? [`${badges.length} badges : ${badges.join(', ')}`] : [])];
+    chaptersNews.hidden = parts.length === 0;
+    if (parts.length === 0) return;
+    const toBadges = h('button', { type: 'button', class: 'button button--small' }, 'Voir les badges');
+    toBadges.addEventListener('click', () => {
+      badgesHeading?.focus();
+      badgesHeading?.scrollIntoView({ block: 'start' });
+    });
+    chaptersNews.replaceChildren(h('p', null, h('strong', null, 'Nouveau : '), `${parts.join(' ; ')}.`), ...(badges.length > 0 ? [h('p', null, toBadges)] : []));
+  }
 
   function renderBadges(): void {
     const earned = deps.getState().badges;
     const groups = deps.getBadgeGroups();
     const total = groups.reduce((sum, group) => sum + group.badges.length, 0);
     const got = groups.reduce((sum, group) => sum + group.badges.filter((badge) => earned.includes(badge.id)).length, 0);
+    badgesHeading = h('h3', { tabindex: '-1' }, 'Badges');
     badgesView.replaceChildren(
-      h('h3', null, 'Badges'),
+      badgesHeading,
       h('p', null, `${got} badge${got > 1 ? 's' : ''} sur ${total}.`),
-      ...groups.flatMap((group) => [h('h4', null, group.title), badgeList(group.badges, earned)]),
+      ...groups.flatMap((group) => [h('h4', null, group.title), badgeList(group.badges, earned, [...seenFresh.badge])]),
     );
   }
 
@@ -625,7 +679,7 @@ export function createPhone(deps: PhoneDeps): Phone {
         h(
           'section',
           { class: 'release' },
-          h('h3', null, release.nom),
+          h('h3', null, release.nom, freshRelease && release.version === CURRENT_VERSION ? newTag() : null),
           h('p', { class: 'fine-print' }, release.date ? `Version ${release.version}, publiée le ${formatReleaseDate(release.date)}.` : `Version ${release.version}, en préparation.`),
           h('ul', { class: 'bullets' }, ...release.changements.map((change) => h('li', null, change))),
         ),
@@ -717,6 +771,7 @@ export function createPhone(deps: PhoneDeps): Phone {
   const renderers: Partial<Record<View, () => void>> = {
     accueil: renderHome,
     chapitres: () => {
+      renderChaptersNews();
       chapters.render();
       renderBadges();
     },
@@ -744,8 +799,12 @@ export function createPhone(deps: PhoneDeps): Phone {
     back.hidden = view === 'accueil' || reading !== null;
     backLabel.textContent = TITLES[parentOf(view)] === TITLES.accueil ? 'Applications' : TITLES[parentOf(view)];
     dialog.setTitle(TITLES[view]);
-    // Ouvrir une application, c'est en avoir vu la nouveauté.
-    if (isNews(view)) deps.clearNews(view);
+    // Ouvrir une application, c'est en avoir vu la nouveauté : sa pastille s'efface. Ce qui y était nouveau reste
+    // marqué « nouveau » le temps de cette visite.
+    if (isNews(view)) {
+      noteFresh(view);
+      deps.clearNews(view);
+    }
     renderers[view]?.();
     if (moveFocus) dialog.focusTitle();
   }

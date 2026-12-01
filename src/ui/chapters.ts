@@ -14,6 +14,8 @@ export interface ChaptersDeps {
   getProgress(): { phase: Phase; chapterId: string | null; record: Readonly<Record<string, number>> };
   /** Badges du chapitre : combien le joueur en a, sur combien. */
   getBadgeCount(chapterId: string): { earned: number; total: number };
+  /** Ce qui est nouveau pour ce chapitre depuis la dernière ouverture de l'application : son bilan, et combien de badges. */
+  getFresh(chapterId: string): { bilan: boolean; badges: number };
   /** Le chapitre a été mené au bout : son bilan peut être montré. */
   hasBilan(chapterId: string): boolean;
   openBilan(chapter: ChapterInfo): void;
@@ -42,6 +44,8 @@ export function createChaptersView(deps: ChaptersDeps): ChaptersView {
     const locked = phase === 'accueil';
     const current = chapter.id === chapterId && isUnderway(phase);
     const best = record[chapter.id];
+    const fresh = deps.getFresh(chapter.id);
+    const newTag = (label = 'nouveau'): HTMLElement => h('span', { class: 'tag tag--new' }, label);
 
     // L'état du chapitre, en toutes lettres : la mise en forme ne fait que le souligner.
     const state = !chapter.playable
@@ -61,11 +65,11 @@ export function createChaptersView(deps: ChaptersDeps): ChaptersView {
       h('p', { class: 'chapter__state' }, current || best !== undefined ? icon(current ? 'horloge' : 'coche') : null, state),
     ];
     const badges = deps.getBadgeCount(chapter.id);
-    if (badges.total > 0) parts.push(h('p', { class: 'chapter__badges' }, icon('medaille'), `Badges : ${badges.earned} sur ${badges.total}`));
+    if (badges.total > 0) parts.push(h('p', { class: 'chapter__badges' }, icon('medaille'), `Badges : ${badges.earned} sur ${badges.total}`, fresh.badges > 0 ? newTag(fresh.badges > 1 ? `${fresh.badges} nouveaux` : '1 nouveau') : null));
 
     const buttons: HTMLElement[] = [];
     if (deps.hasBilan(chapter.id)) {
-      const bilan = h('button', { type: 'button', class: 'button button--small' }, 'Voir le bilan');
+      const bilan = h('button', { type: 'button', class: 'button button--small' }, 'Voir le bilan', fresh.bilan ? newTag() : null);
       bilan.addEventListener('click', () => deps.openBilan(chapter));
       buttons.push(bilan);
     }

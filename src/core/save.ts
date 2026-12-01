@@ -1,7 +1,7 @@
 import { newChapter, PHASES, type Chapter, type Phase } from './chapter';
 import type { Vec } from './geometry';
 import { readGuide } from './guide';
-import { OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
+import { freshApp, OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
 
 /** Où la partie est enregistrée, dans le navigateur. */
 export const SAVE_KEY = 'valdalea:partie';
@@ -186,6 +186,17 @@ export function loadGame(storage: KeyValueStore, context: LoadContext): GameStat
   // et ses acquis lui avaient valus ; et rien de ce qui a été mérité ne peut manquer.
   const documents = [...new Set([...knownIds(data.documents, context.documents.ids), ...context.documents.earnedIn({ chapter, chapterId, results, record, assets })])];
 
+  // L'application DICRIM est devenue l'application Documents.
+  // Les applications d'avant, réunies depuis dans d'autres : leur pastille passe sur celle qui les remplace.
+  const news = [...new Set(knownIds(Array.isArray(data.news) ? data.news.map((id) => (typeof id === 'string' ? (FORMER_APPS[id] ?? id) : id)) : [], new Set<string>(NEWS_IDS)))] as NewsId[];
+  // Ce qui est nouveau, élément par élément : seulement ce qui existe, dans une application qui a sa pastille.
+  const freshIds: Record<string, ReadonlySet<string>> = { badge: context.badgeIds, bilan: context.chapterIds, document: context.documents.ids };
+  const fresh = (Array.isArray(data.fresh) ? [...new Set(data.fresh.filter((key): key is string => typeof key === 'string'))] : []).filter((key) => {
+    const app = freshApp(key);
+    const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
+    return app !== null && news.includes(app) && freshIds[kind]?.has(id) === true;
+  });
+
   return {
     version: SAVE_VERSION,
     player: context.isFree(pos) ? pos : { ...context.spawn },
@@ -197,9 +208,8 @@ export function loadGame(storage: KeyValueStore, context: LoadContext): GameStat
     badges: knownIds(data.badges, context.badgeIds),
     assets,
     documents,
-    // L'application DICRIM est devenue l'application Documents.
-    // Les applications d'avant, réunies depuis dans d'autres : leur pastille passe sur celle qui les remplace.
-    news: [...new Set(knownIds(Array.isArray(data.news) ? data.news.map((id) => (typeof id === 'string' ? (FORMER_APPS[id] ?? id) : id)) : [], new Set<string>(NEWS_IDS)))] as NewsId[],
+    news,
+    fresh,
     // Une partie d'avant les nouveautés n'en a vu aucune.
     seenVersion: typeof data.seenVersion === 'string' ? data.seenVersion : null,
     // Une partie d'avant la découverte guidée ne la voit pas d'office : elle se revoit depuis l'aide.
