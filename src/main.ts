@@ -10,6 +10,7 @@ import { WeatherLayer } from './render/weather';
 import { saveContext } from './saveContext';
 import { createUi, type Ui } from './ui/app';
 import { watchErrors } from './ui/crash';
+import { downloadGame } from './ui/gameFile';
 import { createStats } from './ui/stats';
 import { requireElement } from './ui/dom';
 import { buildElevation } from './world/elevation';
@@ -28,7 +29,8 @@ const elevation = buildElevation(commune);
 
 // --------------------------------------------------------------- Sauvegarde
 const { storage, persistent } = browserStorage();
-const saved = loadGame(storage, saveContext(commune, grid));
+const loadContext = saveContext(commune, grid);
+const saved = loadGame(storage, loadContext);
 // Une partie qui revient après une mise à jour voit la pastille des Nouveautés (dans Paramètres).
 const store = new Store<GameState>(openedIn(saved ?? newGame(commune.spawn), CURRENT_VERSION, saved === null));
 
@@ -59,6 +61,7 @@ const crash = watchErrors({
   where: () => ({ chapterId: store.get().chapterId, phase: store.get().chapter.phase }),
   save: flush,
   counted: () => stats.event('erreur', 'Erreur technique'),
+  saveFile: () => downloadGame(store.get()),
 });
 
 // --------------------------------------------------------------------- Jeu
@@ -122,6 +125,7 @@ ui = createUi({
   hasSave: saved !== null,
   stats,
   persistent,
+  loadContext,
   isReducedMotion,
   setReducedMotion: (reduced) => {
     store.update((state) => ({ ...state, settings: { ...state.settings, reducedMotion: reduced } }));

@@ -3,7 +3,7 @@ import { DOCUMENTS, earnedIn, shelf } from '../content/documents';
 import { mixOf } from '../audio/mix';
 import type { Sound } from '../audio/sound';
 import type { SkyId } from '../content/model';
-import { CURRENT_VERSION } from '../content/nouveautes';
+import { CURRENT_VERSION, formatReleaseDate } from '../content/nouveautes';
 import { chapterEvent, scoreEvent } from '../core/stats';
 import {
   clockParts,
@@ -23,6 +23,8 @@ import {
 } from '../core/chapter';
 import { DEFAULT_SETTINGS, markVisited, newGame, newsSeen, OFF_CHAPTER, onlyNews, openedIn, withAsset, withBadges, withChapter, withDocuments, withFresh, withNews, withoutNews, withRecord, withResult, type GameState, type NewsId } from '../core/state';
 import { distToPolygon, type Vec } from '../core/geometry';
+import type { LoadContext } from '../core/save';
+import { adoptGame, readGameFile } from '../core/saveFile';
 import type { Store } from '../core/store';
 import { ZOOM_LEVELS } from '../game/constants';
 import type { Game } from '../game/game';
@@ -40,6 +42,7 @@ import { feedbackBox } from './avis';
 import { createAnnouncer, h, icon, requireElement } from './dom';
 import type { Stats } from './stats';
 import { createFlow, type Scene } from './flow';
+import { downloadGame, readFileText, type LoadOutcome } from './gameFile';
 import { createGuide } from './guide';
 import { guardBack, guardUnload } from './leave';
 import { createMapLegend } from './legend';
@@ -61,6 +64,8 @@ export interface UiDeps {
   sound: Sound;
   hasSave: boolean;
   persistent: boolean;
+  /** Ce que le jeu sait de lui-même pour relire une partie : celle d'un fichier passe par là, comme celle du navigateur. */
+  loadContext: LoadContext;
   isReducedMotion(): boolean;
   setReducedMotion(reduced: boolean): void;
   /** La manette de déplacement est-elle affichée (écran tactile) ? */
@@ -536,6 +541,68 @@ export function createUi(deps: UiDeps): Ui {
     return confirmed;
   }
 
+  // ------------------------------------------------- Partie dans un fichier
+  /** Une partie en quelques mots, pour qui s'apprête à la reprendre : où elle en est, et ce qu'elle a déjà valu. */
+  function describeGame(state: GameState): string {
+    const { phase } = state.chapter;
+    const title = findChapter(state.chapterId)?.title;
+    const parts = [phase === 'accueil' ? 'le prologue en cours' : title && isUnderway(phase) ? `«\u00a0${title}\u00a0» en cours` : 'aucun chapitre en cours'];
+    const finished = Object.keys(state.record).length;
+    if (finished > 0) parts.push(finished > 1 ? `${finished} chapitres terminés` : '1 chapitre terminé');
+    const badges = state.badges.length;
+    if (badges > 0) parts.push(badges > 1 ? `${badges} badges` : '1 badge');
+    return parts.join(', ');
+  }
+
+  /**
+   * Remplace la partie en cours par une autre, reprise d'un fichier : le joueur est replacé où elle l'avait laissé.
+   * Le récit, lui, reprend ensuite là où elle en était (`flow.resume`), comme à l'ouverture du jeu.
+   */
+  function replaceGame(next: GameState): void {
+    // Comme une partie qui revient : si elle n'a pas vu les nouveautés de cette version, la pastille le dit.
+    store.update((state) => openedIn(adoptGame(next, state.settings), CURRENT_VERSION, false));
+    walkDebt = 0;
+    game.setFocus(null);
+    game.moveTo(store.get().player);
+    catchUpRecord();
+  }
+
+  /** Pourquoi un fichier n'a pas été repris. Dans tous les cas, la partie en cours n'a pas bougé. */
+  const FILE_PROBLEMS = {
+    invalide: 'Ce fichier n’est pas une partie de Val-d’Aléa, ou il est abîmé. Rien n’a été remplacé.',
+    recent: 'Cette partie vient d’une version plus récente du jeu. Rechargez la page pour mettre le jeu à jour, puis réessayez. Rien n’a été remplacé.',
+  } as const;
+
+  /** Le joueur a choisi un fichier : s'il contient une partie, et s'il le confirme, elle remplace la partie en cours. */
+  async function loadGameFile(file: File): Promise<LoadOutcome> {
+    const text = await readFileText(file);
+    const result = text === null ? ({ ok: false, reason: 'invalide' } as const) : readGameFile(text, deps.loadContext);
+    if (!result.ok) return { done: false, problem: FILE_PROBLEMS[result.reason] };
+
+    // Une partie existe déjà ici : elle va être remplacée, on le dit avant. Sur l'accueil d'un jeu jamais joué, rien à perdre.
+    if (playing || deps.hasSave) {
+      const confirmed = await confirm({
+        title: 'Reprendre cette partie ?',
+        message: `Ce fichier contient une partie${result.date ? ` enregistrée le ${formatReleaseDate(result.date)}` : ''} : ${describeGame(result.state)}. Elle remplacera la partie de ce navigateur. Pour garder celle-ci, enregistrez-la d’abord dans un fichier : téléphone, Paramètres puis Réglages.`,
+        confirmLabel: 'Reprendre cette partie',
+      });
+      if (!confirmed) return { done: false, problem: null };
+    }
+
+    if (playing) {
+      // Depuis le téléphone : il se referme, et le récit reprend là où la partie reprise en était.
+      phone.close();
+      replaceGame(result.state);
+      flow.resume();
+    } else {
+      // Depuis l'accueil : c'est sa fermeture qui lance la partie, et le récit avec elle.
+      replaceGame(result.state);
+      startDialog.close();
+    }
+    toast('Partie reprise depuis le fichier.');
+    return { done: true };
+  }
+
   const phone = createPhone({
     commune,
     overview: game.overview,
@@ -599,6 +666,8 @@ export function createUi(deps: UiDeps): Ui {
     setSound,
     replayChapter,
     restart,
+    saveToFile: () => downloadGame(store.get()),
+    loadFromFile: loadGameFile,
   });
 
   const startDialog = createStartDialog({
@@ -606,6 +675,7 @@ export function createUi(deps: UiDeps): Ui {
     persistent: deps.persistent,
     sound: { isOn: () => store.get().settings.sound, set: setSound },
     onContinue: () => startDialog.close(),
+    onLoadFile: loadGameFile,
     onNewGame: async () => {
       if (deps.hasSave && !(await restart())) return;
       startDialog.close();
@@ -804,8 +874,11 @@ export function createUi(deps: UiDeps): Ui {
     guide.refresh();
     game.invalidate();
   }
-  // Une partie terminée avant que les indices ne soient retenus : on rattrape le sien.
-  if (chapter().phase === 'bilan' && !(store.get().chapterId! in store.get().record)) keepRecord();
+  /** Une partie terminée avant que les indices ne soient retenus : on rattrape le sien. */
+  function catchUpRecord(): void {
+    if (chapter().phase === 'bilan' && !(store.get().chapterId! in store.get().record)) keepRecord();
+  }
+  catchUpRecord();
   // Les badges de toute la partie se gagnent à tout moment : un lieu visité, un kit préparé, un chapitre achevé.
   store.subscribe(awardGlobalBadges);
   awardGlobalBadges();

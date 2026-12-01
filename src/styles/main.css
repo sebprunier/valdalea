@@ -1441,6 +1441,24 @@ kbd {
   background: #ff9214;
 }
 
+/* Ce qu'a donné l'enregistrement d'une partie dans un fichier, ou sa reprise : écrit près du bouton. */
+.file-status {
+  padding: 0.6rem 0.8rem;
+  border-left: 0.4rem solid var(--ink-soft);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  overflow-wrap: anywhere;
+}
+
+.file-status:empty {
+  display: none;
+}
+
+/* Sur l'accueil, sous les boutons : reprendre une partie mise dans un fichier. */
+.start__file {
+  margin-top: 0.75rem;
+}
+
 /* En tête d'une application : ce qui y est nouveau. */
 .news-note {
   display: grid;

@@ -17,6 +17,7 @@ import { createDialog } from './dialog';
 import { legendContent } from './legend';
 import { badgeList, bilanContent, bulletinContent, lexiconEntry, sourceList } from './documents';
 import { h, icon, isTouchScreen, newTabLink, type IconName } from './dom';
+import { filePicker, type LoadOutcome } from './gameFile';
 import { formatDistance, type PlaceInfo } from './screens';
 
 /**
@@ -90,6 +91,10 @@ export interface PhoneDeps {
   replayChapter(): Promise<boolean>;
   /** Le joueur demande à tout recommencer ; renvoie vrai si la partie a bien été remise à zéro. */
   restart(): Promise<boolean>;
+  /** Enregistre la partie dans un fichier, que le navigateur télécharge ; renvoie le nom du fichier. */
+  saveToFile(): string;
+  /** Le joueur a choisi le fichier d'une partie à reprendre à la place de la sienne. */
+  loadFromFile(file: File): Promise<LoadOutcome>;
 }
 
 /**
@@ -109,6 +114,8 @@ export interface Phone {
   read(bulletin: Bulletin, returnFocus: HTMLElement | null): Promise<void>;
   /** Ouvre le téléphone sur le bilan d'un chapitre mené au bout. */
   openBilan(returnFocus: HTMLElement | null, chapterId: string): void;
+  /** Referme le téléphone, s'il est ouvert. */
+  close(): void;
 }
 
 /** Les pages du téléphone (`lieux` et `vigilance` n'en sont pas : ce sont le Plan et la Météo, ouverts plus bas). */
@@ -637,6 +644,22 @@ export function createPhone(deps: PhoneDeps): Phone {
   restart.addEventListener('click', async () => {
     if (await deps.restart()) dialog.close();
   });
+  // La partie dans un fichier : pour la mettre à l'abri, changer d'appareil, ou la joindre à un signalement.
+  // Ce que chaque geste a donné est écrit sous les deux boutons, et lu par les lecteurs d'écran.
+  const fileStatus = h('p', { class: 'file-status', role: 'status' });
+  /** Le message s'écrit sous les deux boutons : sur un petit écran, on l'amène sous les yeux. */
+  function tellFile(message: string): void {
+    fileStatus.textContent = message;
+    if (message) fileStatus.scrollIntoView({ block: 'nearest' });
+  }
+  const saveFile = h('button', { type: 'button', class: 'button' }, 'Enregistrer dans un fichier');
+  saveFile.addEventListener('click', () => tellFile(`Votre partie est dans le fichier ${quoted(deps.saveToFile())}, avec vos téléchargements.`));
+  const [loadFile, loadInput] = filePicker('Reprendre depuis un fichier', 'button', async (file) => {
+    tellFile('');
+    // Reprise : c'est le jeu qui referme le téléphone. Refusée : on dit pourquoi, ici même.
+    const outcome = await deps.loadFromFile(file);
+    if (!outcome.done && outcome.problem) tellFile(outcome.problem);
+  });
   const settingsView = h(
     'div',
     { class: 'stack' },
@@ -658,6 +681,15 @@ export function createPhone(deps: PhoneDeps): Phone {
     statsField,
     h('h3', null, 'Partie'),
     h('p', null, 'La partie est enregistrée automatiquement dans ce navigateur. Aucune limite de temps réel : le temps du jeu n’avance que lorsque vous agissez ou vous déplacez.'),
+    h(
+      'dl',
+      { class: 'restart' },
+      h('dt', null, saveFile),
+      h('dd', null, 'Pour mettre votre partie à l’abri, la reprendre sur un autre appareil, ou la joindre à un signalement. Le fichier ne contient que l’état de la partie : aucune donnée personnelle.'),
+      h('dt', null, loadFile, loadInput),
+      h('dd', null, 'Remplace la partie en cours par celle d’un fichier. Une confirmation vous est demandée.'),
+    ),
+    fileStatus,
     h(
       'dl',
       { class: 'restart' },
@@ -693,6 +725,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     { class: 'stack' },
     h('p', { class: 'lead' }, 'Une remarque, un problème, une idée ?'),
     h('p', null, 'Écrivez à l’auteur du jeu : ', contactLink(), '. Ce qui vous a plu, ce qui vous a gêné ou bloqué, ce qui vous a semblé faux : tout aide à améliorer le jeu.'),
+    h('p', null, 'Pour un problème, vous pouvez joindre votre partie à votre message : dans Paramètres puis Réglages, «\u00a0Enregistrer dans un fichier\u00a0». Le fichier ne contient que l’état de la partie.'),
     h('p', null, 'Le ', newTabLink(CREDITS.pages.guide.label.toLowerCase(), CREDITS.pages.guide.url), ' dit quoi essayer pendant la bêta, ce qu’il est utile de signaler, et les problèmes déjà connus.'),
   );
 
@@ -725,7 +758,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     h('p', null, CREDITS.portraits),
     h('p', null, "Projet indépendant, sans lien avec les services de l'État. En cas de doute, la source officielle fait foi."),
     h('h3', null, 'Vos données'),
-    h('p', null, "Pas de compte, pas de cookie, pas de publicité. La partie est enregistrée dans votre navigateur, et nulle part ailleurs."),
+    h('p', null, "Pas de compte, pas de cookie, pas de publicité. La partie est enregistrée dans votre navigateur, et nulle part ailleurs ; si vous l'enregistrez dans un fichier, ce fichier reste sur votre appareil."),
     h('p', null, `Le jeu compte, sans savoir qui vous êtes, les visites et les étapes des chapitres (avec ${CREDITS.stats.service}) : on voit ainsi où les joueurs s’arrêtent. Cette mesure se coupe dans Paramètres, puis Réglages.`),
     h('p', null, 'Comme tout hébergeur, GitHub, qui héberge le site, enregistre l’adresse IP des visiteurs, pour des raisons de sécurité.'),
     h('p', null, `Si vous écrivez à ${CREDITS.contact}, votre message part de votre messagerie : le jeu, lui, n’envoie rien.`),
@@ -788,6 +821,8 @@ export function createPhone(deps: PhoneDeps): Phone {
       stickBox.checked = deps.isStickShown();
       statsBox.checked = deps.isStatsOn();
       stickField.hidden = !isTouchScreen();
+      // Ce qu'un fichier a donné la dernière fois n'a plus cours.
+      fileStatus.textContent = '';
     },
   };
   dialog.body.append(back, ...Object.values(views));
@@ -827,6 +862,8 @@ export function createPhone(deps: PhoneDeps): Phone {
       show('bilan', false);
       dialog.open(returnFocus);
     },
+
+    close: () => dialog.close(),
 
     read(bulletin, returnFocus) {
       reading = bulletin;
