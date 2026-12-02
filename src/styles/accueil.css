@@ -1,0 +1,312 @@
+/*
+ * La page d'accueil du site : ce qu'est le jeu, et le bouton pour y jouer. Elle part de `pages.css`, dont elle
+ * reprend les couleurs, le focus et le pied de page ; sa mise en page est celle d'une présentation, en bandes.
+ * Aucune animation : rien à couper pour qui les réduit.
+ */
+
+/* Importée ici, plutôt que liée à côté dans la page : l'ordre des deux feuilles est ainsi le même partout. */
+@import './pages.css';
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ Bouton */
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.6rem 2.25rem;
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: var(--accent-dark);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------- Présentation */
+
+.hero {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Sur le fond sombre, le focus bleu des pages ne se verrait pas. */
+.hero :focus-visible {
+  outline-color: #fff;
+  outline-offset: 3px;
+}
+
+.hero__inner {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+.hero__emblem {
+  display: block;
+  width: 4.25rem;
+  height: auto;
+  margin-bottom: 1rem;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.75rem, 1.6rem + 5vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.hero__tagline {
+  margin: 0.6rem 0 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hero__lead {
+  max-width: 36rem;
+  margin: 1rem 0 0;
+  color: #e9e3d6;
+}
+
+.hero__actions {
+  margin: 1.75rem 0 1rem;
+}
+
+.hero__fine {
+  margin: 0.35rem 0 0;
+  color: #d8d2c4;
+  font-size: 0.9375rem;
+}
+
+.hero a:not(.cta) {
+  color: #ffd9a8;
+}
+
+.hero a:not(.cta):hover {
+  color: #fff;
+}
+
+.hero__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #46535f;
+  border-radius: 0.75rem;
+  box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 35%);
+}
+
+/* Un écran bas (téléphone couché, zoom à 200 %) : le blason s'efface, pour que le bouton reste en vue sans défiler. */
+@media (max-height: 30rem) {
+  .hero__inner {
+    padding-top: 1.5rem;
+  }
+
+  .hero__emblem {
+    display: none;
+  }
+}
+
+@media (min-width: 62rem) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 3rem;
+    padding-block: 4rem 4.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------- Bandes */
+
+.band {
+  padding: 3rem 0;
+}
+
+.band--alt {
+  border-block: 1px solid var(--line);
+  background: var(--paper-2);
+}
+
+.band__inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.band__inner--narrow {
+  max-width: 44rem;
+}
+
+.band h2 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.625rem, 1.4rem + 1vw, 2rem);
+  line-height: 1.2;
+}
+
+.band h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.band p {
+  margin: 0 0 0.9rem;
+}
+
+.band .band__intro {
+  color: var(--ink-soft);
+}
+
+.band .band__note {
+  max-width: 44rem;
+  margin: 3rem 0 0;
+  color: var(--ink-soft);
+}
+
+.band .band__actions {
+  margin: 1.75rem 0 0;
+}
+
+/* En bref : trois repères, lus d'un coup d'œil. */
+.facts {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 0.4rem solid var(--accent);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.facts strong {
+  display: block;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+/* Ce que vous y faites : quatre temps, numérotés. */
+.steps {
+  display: grid;
+  gap: 1.75rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.steps p {
+  margin: 0;
+}
+
+/* Les chapitres : une image du jeu, et ce qui s'y joue. */
+.chapter {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+  margin-top: 2.5rem;
+}
+
+/* Le titre se lit avant son image ; à l'écran, l'image vient d'abord. */
+.chapter img {
+  order: -1;
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.75rem 1.75rem rgb(27 39 51 / 16%);
+}
+
+.chapter__risk {
+  margin: 0 0 0.25rem;
+  color: var(--accent-dark);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chapter h3 {
+  font-size: 1.5rem;
+}
+
+@media (min-width: 52rem) {
+  .chapter {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  /* Une image à gauche, la suivante à droite : l'ordre de lecture, lui, ne change pas. */
+  .chapter--flip {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .chapter--flip img {
+    order: 0;
+  }
+}
+
+/* À savoir : trois colonnes de texte. */
+.columns {
+  display: grid;
+  gap: 2rem 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+/* Le pied de page prend la largeur de la page d'accueil. */
+.home .page-footer ul {
+  max-width: 72rem;
+  padding: 0 1.25rem;
+}
+
+.home .page-footer {
+  padding-inline: 0;
+}

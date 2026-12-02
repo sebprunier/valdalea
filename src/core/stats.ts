@@ -7,9 +7,9 @@
  * à ne pas être suivi n'est pas compté. Sans DOM.
  */
 
-/** Un comptage : la visite (l'ouverture du jeu), ou un événement de la partie. */
+/** Un comptage : une visite (la page d'accueil, ou l'ouverture du jeu), ou un événement de la partie. */
 export interface Hit {
-  /** `/` pour la visite ; pour un événement, son nom (qui ne commence pas par `/`). */
+  /** L'adresse de la page pour une visite ; pour un événement, son nom (qui ne commence pas par `/`). */
   path: string;
   title: string;
   event: boolean;
@@ -30,11 +30,23 @@ export function countUrl(endpoint: string, hit: Hit, rnd: string): string {
   return `${endpoint}?${params.toString()}`;
 }
 
-/** Une adresse de provenance, sans ce qui pourrait dire quelque chose du visiteur : ni paramètres, ni ancre. */
-export function cleanReferrer(referrer: string): string | undefined {
+/** Les deux pages dont on compte les visites, chacune à part : on voit ainsi combien de visiteurs de l'accueil ouvrent le jeu. */
+export const PAGES = {
+  home: { path: '/', title: "Val-d'Aléa : page d'accueil" },
+  game: { path: '/jouer', title: "Val-d'Aléa : le jeu" },
+} as const;
+export type CountedPage = (typeof PAGES)[keyof typeof PAGES];
+
+/**
+ * Une adresse de provenance, sans ce qui pourrait dire quelque chose du visiteur : ni paramètres, ni ancre.
+ * Venir d'une autre page du site (`own`, son origine) n'est pas une provenance : qui passe de l'accueil au jeu
+ * ne « vient » pas de Val-d'Aléa.
+ */
+export function cleanReferrer(referrer: string, own?: string): string | undefined {
   if (!referrer) return undefined;
   try {
     const url = new URL(referrer);
+    if (own !== undefined && url.origin === own) return undefined;
     return `${url.origin}${url.pathname}`;
   } catch {
     return undefined;

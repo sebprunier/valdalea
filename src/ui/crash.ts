@@ -6,7 +6,7 @@ import { h, isTouchScreen, setText } from './dom';
 import { allowLeave } from './leave';
 
 /**
- * Les erreurs que rien n'a rattrapées, une fois le jeu démarré (avant, c'est le script de `index.html` qui
+ * Les erreurs que rien n'a rattrapées, une fois le jeu démarré (avant, c'est le script de `jouer/index.html` qui
  * prévient le joueur). Le joueur est prévenu dans une fenêtre du jeu, sa partie est enregistrée sur-le-champ, et
  * un rapport dit ce qui s'est passé : il peut le copier et l'envoyer. Rien ne part tout seul.
  *
@@ -122,7 +122,7 @@ export function watchErrors(deps: CrashDeps): CrashWatch {
     report(event.error ?? event.message, event.filename ? `${event.filename}:${event.lineno}:${event.colno}` : undefined);
   });
   window.addEventListener('unhandledrejection', (event) => report(event.reason));
-  // Le jeu prend la relève du script de démarrage de `index.html` : c'est désormais lui qui prévient.
+  // Le jeu prend la relève du script de démarrage de `jouer/index.html` : c'est désormais lui qui prévient.
   document.documentElement.dataset.erreurs = 'jeu';
 
   return { report };

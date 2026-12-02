@@ -1,15 +1,11 @@
 import { newChapter, PHASES, type Chapter, type Phase } from './chapter';
 import type { Vec } from './geometry';
 import { readGuide } from './guide';
+import { LEGACY_SAVE_KEYS, SAVE_KEY } from './saveGlance';
 import { clampVolume, DEFAULT_SETTINGS, freshApp, OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
 
-/** Où la partie est enregistrée, dans le navigateur. */
-export const SAVE_KEY = 'valdalea:partie';
-/**
- * Les clés d'avant : « jcrm » est le nom de code du projet à ses débuts (jusqu'à la version 0.2.0). Une partie
- * enregistrée sous l'une d'elles est reprise, puis rangée sous la nouvelle clé.
- */
-export const LEGACY_SAVE_KEYS = ['jcrm:partie'] as const;
+// Les clés sous lesquelles la partie est enregistrée : la page d'accueil du site les lit aussi (voir `saveGlance`).
+export { LEGACY_SAVE_KEYS, SAVE_KEY };
 const KEY = SAVE_KEY;
 
 /**

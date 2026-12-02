@@ -1,5 +1,5 @@
 import { CREDITS } from '../content/credits';
-import { cleanReferrer, countUrl, mayCount, type Hit } from '../core/stats';
+import { cleanReferrer, countUrl, mayCount, type CountedPage, type Hit } from '../core/stats';
 
 /**
  * Envoie les comptages de la mesure d'audience (voir core/stats) : une image d'un pixel, demandée à GoatCounter.
@@ -7,8 +7,8 @@ import { cleanReferrer, countUrl, mayCount, type Hit } from '../core/stats';
  */
 
 export interface Stats {
-  /** L'ouverture du jeu. */
-  visit(): void;
+  /** La visite d'une page : l'accueil du site, ou l'ouverture du jeu. */
+  visit(page: CountedPage): void;
   /** Un événement de la partie : son nom, et un titre lisible dans le tableau de bord. */
   event(path: string, title: string): void;
   /** Le navigateur demande à ne pas être suivi : rien n'est compté, quel que soit le réglage. */
@@ -37,8 +37,8 @@ export function createStats(deps: { enabled(): boolean }): Stats {
 
   return {
     refusedByBrowser,
-    visit() {
-      send({ path: '/', title: CREDITS.name, event: false, screen: `${window.screen.width},${window.screen.height},${window.devicePixelRatio || 1}`, referrer: cleanReferrer(document.referrer) });
+    visit(page) {
+      send({ ...page, event: false, screen: `${window.screen.width},${window.screen.height},${window.devicePixelRatio || 1}`, referrer: cleanReferrer(document.referrer, window.location.origin) });
     },
     event(path, title) {
       send({ path, title, event: true });

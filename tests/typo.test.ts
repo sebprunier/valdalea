@@ -28,7 +28,7 @@ describe('espaces insécables', () => {
 });
 
 describe('espaces insécables des pages', () => {
-  const pages = import.meta.glob<string>('../*.html', { query: '?raw', import: 'default', eager: true });
+  const pages = import.meta.glob<string>(['../*.html', '../jouer/index.html'], { query: '?raw', import: 'default', eager: true });
 
   it('seul le texte est touché : ni les balises, ni les attributs, ni les scripts, ni les styles, ni le code cité', () => {
     const html = [
@@ -57,7 +57,7 @@ describe('espaces insécables des pages', () => {
     for (const script of out.match(/<script\b[\s\S]*?<\/script>/g) ?? []) expect(script).not.toContain(NBSP);
   });
 
-  it('les quatre pages du site passent par là à la construction', () => {
+  it('toutes les pages du site passent par là à la construction', () => {
     expect(Object.keys(pages).map((path) => path.replace('../', '')).sort()).toEqual(Object.values(config.build?.rollupOptions?.input as Record<string, string>).sort());
     expect(config.plugins?.flat().some((plugin) => plugin && 'name' in plugin && plugin.name === 'espaces-insecables')).toBe(true);
   });

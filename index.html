@@ -6,18 +6,18 @@
     <title>Val-d'Aléa — un jeu pour se préparer aux risques majeurs</title>
     <meta
       name="description"
-      content="Un jeu libre, gratuit et sans inscription pour apprendre à préparer sa commune et son foyer face aux risques majeurs."
+      content="Un jeu libre, gratuit et sans inscription pour apprendre à se préparer aux risques majeurs : inondation, feu de forêt, accident industriel. Il se joue dans le navigateur, un chapitre en une vingtaine de minutes."
     />
     <meta name="theme-color" content="#1b2733" />
     <link rel="canonical" href="https://www.valdalea.fr/" />
-    <!-- Aperçu affiché quand le lien du jeu est partagé (réseaux sociaux, messageries). -->
+    <!-- Aperçu affiché quand le lien du site est partagé (réseaux sociaux, messageries). -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="Val-d'Aléa" />
     <meta property="og:title" content="Val-d'Aléa — un jeu pour se préparer aux risques majeurs" />
     <meta
       property="og:description"
-      content="Inondation, feu de forêt… Un jeu libre, gratuit et sans inscription pour apprendre à préparer sa commune et son foyer face aux risques majeurs."
+      content="Inondation, feu de forêt, accident industriel : un jeu libre, gratuit et sans inscription pour apprendre à préparer sa commune et son foyer face aux risques majeurs."
     />
     <meta property="og:url" content="https://www.valdalea.fr/" />
     <meta property="og:image" content="https://www.valdalea.fr/apercu.png" />
@@ -28,191 +28,156 @@
       content="Le plan de Val-d'Aléa : la rivière, le pont et les maisons du Bas-Bourg, avec le titre du jeu."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2733'/%3E%3Cpath d='M4 21c5-5 9 3 14-2s6-1 10-4' fill='none' stroke='%23a3cfe8' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='5' fill='%23ea6a22'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2733'/%3E%3Cpath d='M4 21c5-5 9 3 14-2s6-1 10-4' fill='none' stroke='%23a3cfe8' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='5' fill='%23ea6a22'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles/accueil.css" />
   </head>
-  <body>
-    <a class="skip-link" href="#map">Aller à la carte</a>
+  <body class="home">
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
 
-    <header class="hud">
-      <div class="hud__where">
-        <p class="hud__commune">Val-d'Aléa</p>
-        <p class="hud__sector"><span class="sr-only">Secteur : </span><span id="hud-sector">Bas-Bourg</span></p>
-        <!-- Le chapitre en cours : un rappel. Il se choisit dans le téléphone, application Chapitres. -->
-        <p class="hud__chapter"><span class="sr-only">Chapitre : </span><span id="hud-chapter-text">Prologue</span></p>
-      </div>
-      <!-- L'état du moment, sous le nom de la commune : le temps qu'il fait et la vigilance. Chacun ouvre son application, dans le téléphone. -->
-      <div class="hud__status">
-        <button type="button" class="chip chip--button" id="hud-weather" aria-haspopup="dialog">
-          <span class="chip__icon" id="hud-weather-icon" aria-hidden="true"></span>
-          <span class="sr-only">Météo : </span><span id="hud-weather-text">Temps sec</span>
-        </button>
-        <button type="button" class="chip chip--button chip--vigilance" id="hud-vigilance" data-level="verte" aria-haspopup="dialog">
-          <span class="swatch" aria-hidden="true"></span>
-          <span id="hud-vigilance-text">Aucune alerte</span>
-        </button>
-      </div>
-      <!-- La mission : ce qu'il faut faire maintenant, le temps qu'il reste, l'avancement. Ce bouton, voisin des autres, ouvre le carnet. -->
-      <button type="button" class="mission-bar" id="button-mission" aria-keyshortcuts="M" aria-haspopup="dialog">
-        <span class="mission-bar__label">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M9 4h6v3H9V4Zm0 1.5H6v15h12v-15h-3M9 12l2 2 4-4.5M9 17h6" />
-          </svg>
-          <span class="mission-bar__name">Mission</span>
-        </span>
-        <span class="mission-bar__text" id="hud-objective"></span>
-        <span class="mission-bar__meta">
-          <span class="mission-bar__clock" id="hud-clock" hidden>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-14v5l3 2" />
+    <main id="contenu">
+      <!-- Ce qu'est le jeu, et le bouton pour y jouer : la première chose que l'on voit. -->
+      <section class="hero" aria-labelledby="titre">
+        <div class="hero__inner">
+          <div class="hero__text">
+            <!-- Le blason imaginaire de la commune, celui de la couverture du DICRIM : la falaise, la forêt et la rivière. -->
+            <svg class="hero__emblem" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+              <path d="M8 8h104v70c0 30-22 46-52 56C30 124 8 108 8 78z" fill="#fbf8f1" stroke="#1b2733" stroke-width="5" />
+              <path d="M14 78V44l22-22 14 20 8-10 14 18v28z" fill="#aaa094" stroke="#1b2733" stroke-width="3" stroke-linejoin="round" />
+              <path d="M78 76V40l12-18 12 18v36z" fill="#6f9f5c" stroke="#1b2733" stroke-width="3" stroke-linejoin="round" />
+              <path d="M12 84q12-9 24 0t24 0 24 0 24 0v8q-12 9-24 0t-24 0-24 0-24 0z" fill="#a3cfe8" stroke="#1b2733" stroke-width="3" />
+              <path d="M22 106q10-7 19 0t19 0 19 0 19 0" fill="none" stroke="#2c6a92" stroke-width="3" stroke-linecap="round" />
             </svg>
-            <!-- Le jour s'efface quand la place manque ; l'heure et le temps restant restent toujours lisibles. -->
-            <span class="mission-bar__day" id="hud-clock-day"></span><span class="mission-bar__time" id="hud-clock-text"></span>
-            <span class="chip__bar" aria-hidden="true"><span id="hud-clock-bar"></span></span>
-          </span>
-          <span class="mission-bar__progress" id="hud-progress" hidden></span>
-          <kbd aria-hidden="true">M</kbd>
-        </span>
-      </button>
-      <nav class="hud__actions" aria-label="Menu du jeu">
-        <button type="button" class="hud-button" id="button-phone" aria-keyshortcuts="T">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 17h2" />
-          </svg>
-          <span class="hud-button__label">Téléphone</span> <kbd aria-hidden="true">T</kbd>
-          <span class="news" id="phone-news" hidden></span>
-        </button>
-        <button type="button" class="hud-button" id="button-help" aria-keyshortcuts="H">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-              d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-2.6-12.6a2.7 2.7 0 1 1 3.8 2.5c-.7.3-1.2.9-1.2 1.6v.5m0 3h.01"
-            />
-          </svg>
-          <span class="hud-button__label">Aide</span> <kbd aria-hidden="true">H</kbd>
-        </button>
-        <!-- Le son se coupe d'ici à tout moment ; l'état est porté par aria-pressed et par le pictogramme. -->
-        <button type="button" class="hud-button hud-button--icon" id="button-sound" aria-pressed="true">
-          <span id="sound-icon" aria-hidden="true"></span>
-          <span class="sr-only">Son</span>
-        </button>
-      </nav>
-    </header>
-
-    <main class="stage">
-      <h1 class="sr-only">Val-d'Aléa, un jeu pour se préparer aux risques majeurs</h1>
-      <div
-        id="map"
-        class="map"
-        role="application"
-        tabindex="0"
-        aria-label="Carte de Val-d'Aléa"
-        aria-describedby="map-help"
-      >
-        <canvas id="canvas"></canvas>
-        <canvas id="weather" class="weather" aria-hidden="true"></canvas>
-      </div>
-      <p id="map-help" class="sr-only">
-        Déplacez-vous avec les flèches du clavier ; sur un écran tactile, en touchant la carte, ou avec la manette de déplacement, à afficher dans les réglages du téléphone. Entrée ouvre la fiche du lieu devant lequel vous vous trouvez. T ouvre le
-        téléphone, la télécommande du jeu ; L y ouvre directement la liste des lieux, qui permet de jouer sans la carte. M ouvre le carnet de mission, qui indique quoi faire ensuite. H ouvre l'aide, G la légende de la carte. Plus et moins changent le zoom.
-      </p>
-      <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-      <div class="map-tools">
-        <div class="layer-chip" id="layer-chip" hidden>
-          <span>Carte de risque : <strong id="layer-name"></strong></span>
-          <button type="button" class="layer-chip__hide" id="layer-hide">Masquer</button>
+            <h1 id="titre">Val-d'Aléa</h1>
+            <p class="hero__tagline">Un jeu pour se préparer aux risques majeurs</p>
+            <p class="hero__lead">Val-d'Aléa est une commune fictive, exposée comme tant d'autres à des risques majeurs. Vous y rejoignez la réserve communale de sécurité civile : vous préparez votre foyer, vos voisins et la commune, puis vous décidez quoi faire quand l'inondation, le feu de forêt ou l'accident industriel arrive.</p>
+            <p class="hero__actions"><a class="cta" href="./jouer/" data-jouer>Jouer</a></p>
+            <p class="hero__fine">Gratuit, sans compte ni inscription. Dans votre navigateur, sur ordinateur, tablette ou téléphone.</p>
+            <p class="hero__fine"><a href="#beta">Version de test (bêta)</a> : votre avis compte.</p>
+          </div>
+          <img class="hero__image" src="/src/assets/accueil/jeu.webp" width="1600" height="1024" fetchpriority="high" alt="Le jeu pendant une journée de préparation. En haut, la mission en cours, l'heure et le temps qui reste. Dessous, le plan de la commune : la rivière, le pont et les maisons du Bas-Bourg, avec des repères sur les lieux où il reste quelque chose à faire." />
         </div>
-        <button type="button" class="map-button" id="button-legend" aria-keyshortcuts="G" aria-haspopup="dialog">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 6h4v4H4V6Zm0 8h4v4H4v-4Zm8-7h8m-8 8h8" />
-          </svg>
-          <span class="map-button__label">Légende</span> <kbd aria-hidden="true">G</kbd>
-        </button>
-      </div>
-      <div class="zoom" role="group" aria-label="Zoom de la carte">
-        <button type="button" class="zoom__button" id="zoom-in" aria-label="Zoomer" aria-keyshortcuts="+">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14" /></svg>
-        </button>
-        <button type="button" class="zoom__button" id="zoom-out" aria-label="Dézoomer" aria-keyshortcuts="-">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /></svg>
-        </button>
-      </div>
-      <!-- Manette de déplacement, montrée sur les écrans tactiles si le joueur l'a demandée dans les réglages. C'est un raccourci au doigt : toucher la carte, le clavier et la liste des lieux mènent aux mêmes endroits. -->
-      <div class="stick" id="stick" aria-hidden="true">
-        <svg class="stick__arrows" viewBox="0 0 100 100" focusable="false"><path d="M50 7l8 10H42zM50 93l-8-10h16zM7 50l10-8v16zM93 50l-10 8V42z" /></svg>
-        <span class="stick__knob"></span>
-      </div>
-      <div class="prompt" id="prompt" hidden>
-        <button type="button" class="prompt__button" id="prompt-button">
-          <span class="prompt__name" id="prompt-name"></span>
-          <span class="prompt__hint">Ouvrir <kbd aria-hidden="true">Entrée</kbd></span>
-        </button>
-      </div>
+      </section>
+
+      <section class="band" aria-labelledby="en-bref">
+        <div class="band__inner">
+          <h2 id="en-bref" class="sr-only">En bref</h2>
+          <ul class="facts">
+            <li><strong>Trois chapitres</strong> Inondation, feu de forêt, accident industriel.</li>
+            <li><strong>Vingt minutes</strong> C'est à peu près ce que dure un chapitre. La partie s'enregistre, et se reprend quand vous voulez.</li>
+            <li><strong>Des consignes officielles</strong> Chaque geste et chaque décision renvoie à sa source.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band band--alt" aria-labelledby="ce-que-vous-y-faites">
+        <div class="band__inner">
+          <h2 id="ce-que-vous-y-faites">Ce que vous y faites</h2>
+          <ol class="steps">
+            <li>
+              <h3>Découvrir la commune</h3>
+              <p>Le maire vous accueille et vous remet le DICRIM, le document qui recense les risques de la commune. Vous parcourez Val-d'Aléa et rencontrez ses habitants.</p>
+            </li>
+            <li>
+              <h3>Vous préparer</h3>
+              <p>Avant chaque événement, vous avez quelques heures : le kit d'urgence 72 heures, les protections de la maison, un abri convenu avec une voisine isolée, le débroussaillement, le signal d'alerte… Rien n'est chronométré : le temps n'avance que lorsque vous agissez.</p>
+            </li>
+            <li>
+              <h3>Décider pendant la crise</h3>
+              <p>L'eau monte, le feu approche, la sirène retentit. Six décisions à prendre, comme il faudrait les prendre en vrai : partir ou rester ? Qui prévenir ? Que laisser derrière soi ?</p>
+            </li>
+            <li>
+              <h3>Comprendre le bilan</h3>
+              <p>Ce qui a tenu, ce qui a été touché, et pourquoi, avec la source officielle de chaque consigne. Un indice de préparation dit où vous en êtes ; un chapitre se rejoue.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="chapitres">
+        <div class="band__inner">
+          <h2 id="chapitres">Trois chapitres, trois risques</h2>
+          <p class="band__intro">Ils se jouent dans l'ordre que vous voulez, après un court prologue.</p>
+
+          <article class="chapter">
+            <div class="chapter__text">
+              <p class="chapter__risk">Inondation</p>
+              <h3>La crue de la Follette</h3>
+              <p>L'automne arrive, et avec lui les grosses pluies. Une journée pour préparer votre maison, vos voisins et la commune ; puis la rivière déborde.</p>
+              <p>On y apprend à se préparer à la montée des eaux : le kit d'urgence, la zone refuge, le repère de crue, la vigilance.</p>
+            </div>
+            <img src="/src/assets/accueil/crise-automne.webp" width="1200" height="950" loading="lazy" decoding="async" alt="Pendant la crue : il pleut, l'eau a recouvert le quai, et le jeu demande une décision. « De l'eau suinte sous la porte de la cave. Vos albums photo sont en bas, sur une étagère. Que faites-vous ? »" />
+          </article>
+
+          <article class="chapter chapter--flip">
+            <div class="chapter__text">
+              <p class="chapter__risk">Feu de forêt</p>
+              <h3>Le feu des Brandes</h3>
+              <p>Au printemps, une matinée pour aider le hameau à débroussailler, à la lisière de la forêt. L'été venu, le feu arrive par le massif, et le hameau doit partir.</p>
+              <p>Ce qui a été débroussaillé au printemps ne brûle pas : le bilan en dépend.</p>
+            </div>
+            <img src="/src/assets/accueil/crise-ete.webp" width="1200" height="950" loading="lazy" decoding="async" alt="Pendant le feu : un foyer s'étend dans la forêt, au-dessus du hameau, et le jeu demande une décision. Lucien, un habitant, ne veut pas partir sans ses affaires. « Qu'emportez-vous ? »" />
+          </article>
+
+          <article class="chapter">
+            <div class="chapter__text">
+              <p class="chapter__risk">Accident industriel</p>
+              <h3>Le nuage des Vannes</h3>
+              <p>En hiver, une matinée pour faire connaître le signal d'alerte autour de l'usine d'engrais. Puis, un jeudi, la sirène retentit.</p>
+              <p>Cette fois, on ne part pas : on se met à l'abri.</p>
+            </div>
+            <img src="/src/assets/accueil/crise-hiver.webp" width="1200" height="950" loading="lazy" decoding="async" alt="Pendant l'accident industriel : un nuage s'étire de l'usine vers les maisons, et le jeu demande une décision. Inès, une habitante, veut aller chercher son fils à l'école. « Que lui dites-vous ? »" />
+          </article>
+
+          <p class="band__note">Trois autres risques de la commune sont déjà décrits dans son DICRIM ; leurs chapitres viendront plus tard : le retrait-gonflement des argiles, les cavités souterraines et les chutes de blocs.</p>
+        </div>
+      </section>
+
+      <section class="band band--alt" aria-labelledby="a-savoir">
+        <div class="band__inner">
+          <h2 id="a-savoir" class="sr-only">À savoir</h2>
+          <div class="columns">
+            <div>
+              <h3>Une commune inventée, des consignes réelles</h3>
+              <p>Val-d'Aléa n'existe pas : ses habitants, son histoire et son DICRIM sont inventés. Les consignes de sécurité, elles, reprennent les pages officielles : Géorisques, le ministère chargé de la Transition écologique, le ministère de l'Intérieur, Vigicrues, Météo-France. En cas de doute, la source officielle fait foi.</p>
+              <p>Pour connaître les risques près de chez vous : <a href="https://www.georisques.gouv.fr/">Géorisques</a>.</p>
+              <p>Val-d'Aléa est un projet indépendant, sans lien avec les services de l'État.</p>
+            </div>
+            <div>
+              <h3>Pour qui ?</h3>
+              <p>Pour tout le monde : le jeu ne demande aucune connaissance, et s'adresse d'abord aux habitants. Il peut aussi servir de support à celles et ceux qui informent sur les risques : élus et agents des communes, réserves communales de sécurité civile, enseignants, associations.</p>
+              <p>Il se joue au clavier, à la souris ou au doigt ; une liste des lieux permet de jouer sans la carte. Son accessibilité n'a pas encore été vérifiée par un audit : voir la <a href="./accessibilite.html">déclaration d'accessibilité</a>.</p>
+            </div>
+            <div>
+              <h3>Libre, gratuit, sans compte</h3>
+              <p>Ni compte, ni publicité, ni cookie. Le jeu tourne entièrement dans votre navigateur : votre partie y est enregistrée, et n'est envoyée nulle part. Seule une mesure d'audience anonyme compte les visites et les chapitres joués ; elle se coupe dans les réglages du jeu. Le détail est dans les <a href="./mentions-legales.html#donnees">données personnelles</a>.</p>
+              <p>Le code est sous licence MIT, les textes et les illustrations sous licence Creative Commons BY-SA 4.0 : chacun peut les lire, les réutiliser, les adapter. <a href="https://github.com/sebprunier/valdalea">Le code source, sur GitHub</a>.</p>
+              <p>Un jeu de Sébastien Prunier.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pendant la bêta seulement : à retirer à la sortie du jeu (un test le rappelle). -->
+      <section class="band" id="beta" aria-labelledby="titre-beta">
+        <div class="band__inner band__inner--narrow">
+          <h2 id="titre-beta">Une version de test</h2>
+          <p>Val-d'Aléa est en bêta : une version de test, avant sa sortie. Le jeu se joue de bout en bout, mais il reste sûrement des défauts et des passages confus. Le <a href="./guide-du-testeur.html">guide du testeur</a> dit quoi essayer, ce qu'il est utile de signaler, et les problèmes déjà connus.</p>
+          <p>Une remarque, un problème, une idée ? Écrivez à <a href="mailto:contact@valdalea.fr">contact@valdalea.fr</a>.</p>
+          <p class="band__actions"><a class="cta" href="./jouer/" data-jouer>Jouer</a></p>
+        </div>
+      </section>
     </main>
 
-    <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+    <footer class="page-footer">
+      <ul>
+        <li><a href="./" aria-current="page">Accueil</a></li>
+        <li><a href="./jouer/">Jouer à Val-d'Aléa</a></li>
+        <li><a href="./guide-du-testeur.html">Guide du testeur</a></li>
+        <li><a href="./mentions-legales.html">Mentions légales et données personnelles</a></li>
+        <li><a href="./accessibilite.html">Accessibilité : non conforme</a></li>
+      </ul>
+    </footer>
 
-    <noscript>
-      <p class="noscript">Ce jeu a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur, puis rechargez la page.</p>
-    </noscript>
-
-    <!--
-      Si le jeu ne peut pas démarrer, un message plutôt qu'une page vide : le navigateur est trop ancien, ou une
-      erreur est survenue au démarrage. Le script juste en dessous les montre ; une fois le jeu démarré, c'est le jeu
-      qui prévient lui-même (ui/crash). Leurs styles sont écrits ici : la feuille du jeu peut manquer.
-    -->
-    <div id="navigateur-ancien" class="demarrage" role="alert" hidden style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; padding: 2rem 1.5rem; background: #1b2733; color: #fbf8f1; font: 1.0625rem/1.55 system-ui, sans-serif; overflow: auto">
-      <div style="max-width: 34rem; margin: 10vh auto 0">
-        <h2 style="margin: 0 0 1rem; font-size: 1.5rem">Votre navigateur est trop ancien pour ce jeu</h2>
-        <p>Val-d'Aléa demande une version récente de Firefox, Chrome, Edge ou Safari : de 2022 ou plus récente. Mettez votre navigateur à jour, ou ouvrez le jeu dans un autre.</p>
-        <p>Une question ? Écrivez à <a href="mailto:contact@valdalea.fr" style="color: #ffd9a8">contact@valdalea.fr</a>.</p>
-      </div>
-    </div>
-    <div id="demarrage-rate" class="demarrage" role="alert" hidden style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1000; padding: 2rem 1.5rem; background: #1b2733; color: #fbf8f1; font: 1.0625rem/1.55 system-ui, sans-serif; overflow: auto">
-      <div style="max-width: 34rem; margin: 10vh auto 0">
-        <h2 style="margin: 0 0 1rem; font-size: 1.5rem">Le jeu n'a pas pu démarrer</h2>
-        <p>Rechargez la page : votre partie, enregistrée dans ce navigateur, n'est pas perdue.</p>
-        <p><button type="button" onclick="window.location.reload()" style="min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 2px solid #fbf8f1; border-radius: 0.625rem; background: #b93d0a; color: #fff; font: inherit; font-weight: 600">Recharger la page</button></p>
-        <p>Si le problème continue, écrivez à <a href="mailto:contact@valdalea.fr" style="color: #ffd9a8">contact@valdalea.fr</a>, en précisant votre appareil et votre navigateur.</p>
-      </div>
-    </div>
-    <script>
-      // Écrit pour les vieux navigateurs aussi (pas de flèches, pas de const) : il doit pouvoir les prévenir.
-      (function () {
-        var root = document.documentElement;
-        function montrer(id) {
-          var message = document.getElementById(id);
-          if (!message || root.getAttribute('data-demarrage')) return;
-          root.setAttribute('data-demarrage', id);
-          message.hidden = false;
-          message.style.display = 'block';
-        }
-        // `?essai=navigateur-ancien` montre le message, pour le vérifier sur n'importe quel appareil.
-        var essai = /[?&]essai=navigateur-ancien(&|$)/.test(window.location.search);
-        var moderne =
-          !essai &&
-          typeof HTMLDialogElement === 'function' &&
-          typeof Object.hasOwn === 'function' &&
-          typeof Array.prototype.at === 'function' &&
-          typeof window.structuredClone === 'function' &&
-          !!document.createElement('canvas').getContext;
-        if (!moderne) {
-          montrer('navigateur-ancien');
-          return;
-        }
-        // Tant que le jeu n'a pas pris la relève (data-erreurs), une erreur de script veut dire : il n'a pas démarré.
-        // Capturée à la fenêtre, elle comprend un script du jeu qui n'a pas pu être chargé.
-        function auDemarrage(event) {
-          if (root.getAttribute('data-erreurs') === 'jeu') return;
-          var target = event.target;
-          if (event.type === 'error' && target && target !== window && target.tagName !== 'SCRIPT') return;
-          montrer('demarrage-rate');
-        }
-        window.addEventListener('error', auDemarrage, true);
-        window.addEventListener('unhandledrejection', auDemarrage);
-      })();
-    </script>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/accueil.ts"></script>
   </body>
 </html>
