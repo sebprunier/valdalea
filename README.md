@@ -8,11 +8,11 @@ Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, p
 
 > Projet indépendant, sans lien avec les services de l'État. Il n'en reprend ni la charte ni les logos.
 
-**Jouer : <https://www.valdalea.fr>** (la dernière version publiée ; ce qui change à chaque version est dans le téléphone du jeu, Paramètres puis Nouveautés).
+**Jouer : <https://www.valdalea.fr>** (la dernière version publiée : la page d'accueil présente le jeu et y mène, le jeu lui-même est à l'adresse `/jouer/` ; ce qui change à chaque version est dans le téléphone du jeu, Paramètres puis Nouveautés).
 
 ## État d'avancement
 
-Le jeu est en **bêta** : une version de test, avant sa sortie. L'écran d'accueil le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur.html) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans « -beta »).
+Le jeu est en **bêta** : une version de test, avant sa sortie. L'écran de départ du jeu le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur/) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans « -beta »).
 
 La partie s'ouvre sur un **prologue** : rencontrer le maire, puis lire le DICRIM. Le joueur choisit ensuite ses **chapitres** dans le téléphone, application Chapitres : un par risque majeur, dans l'ordre qu'il veut ; un chapitre est conseillé pour commencer, aucun n'est imposé. Le chapitre en cours est rappelé en haut de l'écran.
 
@@ -60,16 +60,17 @@ Il faut Node.js 22.12 ou plus récent (version paire ; développé avec la versi
 
 ```sh
 npm install
-npm run dev        # serveur de développement, sur http://localhost:5173
+npm run dev        # serveur de développement : le site sur http://localhost:5173, le jeu sur http://localhost:5173/jouer/
 npm test           # tests unitaires
 npm run typecheck  # vérification des types seule
 npm run build      # vérification des types, puis site statique dans dist/
 npm run preview    # sert le contenu de dist/ pour le vérifier
 npm run portraits  # refait les portraits du jeu à partir des originaux du dossier illustrations/ (demande cwebp)
+npm run captures   # refait les images du jeu que montre la page d'accueil (demande Chrome, cwebp, et le serveur de développement lancé)
 npm run liens      # vérifie que les pages officielles citées répondent toujours (celles qui refusent les lectures automatiques sont signalées : à relire à la main)
 ```
 
-Le dossier `public/` contient l'image d'aperçu (`apercu.png`) que les réseaux sociaux affichent quand le lien du jeu est partagé ; elle sert aussi d'aperçu du dépôt.
+Le dossier `public/` contient l'image d'aperçu (`apercu.png`) que les réseaux sociaux affichent quand le lien du site ou du jeu est partagé ; elle sert aussi d'aperçu du dépôt.
 
 Le dossier `dist/` se dépose tel quel sur n'importe quel hébergement statique. Les chemins sont relatifs : il fonctionne aussi dans un sous-dossier.
 
@@ -98,26 +99,47 @@ En développement, `window.valdalea` donne accès au jeu depuis la console du na
 
 ### Mesure d'audience
 
-Pour savoir combien de personnes jouent et où elles s'arrêtent, le jeu compte, de façon anonyme (`src/core/stats.ts`, `src/ui/stats.ts`) : l'ouverture du jeu, `nouvelle-partie`, `prologue-termine`, `chapitre-<id>-commence`, `-vigilance`, `-crise`, `-bilan`, `chapitre-<id>-indice-<tranche>` (l'indice de préparation, par tranche de 25), et `erreur` (la première erreur technique, sans son contenu).
+Pour savoir combien de personnes viennent, combien jouent et où elles s'arrêtent, le site compte, de façon anonyme (`src/core/stats.ts`, `src/ui/stats.ts`) : la visite de la page d'accueil (`/`) et l'ouverture du jeu (`/jouer`), chacune à part, puis `nouvelle-partie`, `prologue-termine`, `chapitre-<id>-commence`, `-vigilance`, `-crise`, `-bilan`, `chapitre-<id>-indice-<tranche>` (l'indice de préparation, par tranche de 25), et `erreur` (la première erreur technique, sans son contenu).
 
-Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcounter.com`, réglée dans `src/content/credits.ts`), sans charger de script tiers : ni cookie, ni identifiant, et GoatCounter n'enregistre ni l'adresse IP ni le navigateur complet. Rien n'est envoyé en développement ni depuis une adresse locale, ni si le joueur a coupé la mesure (téléphone, Paramètres, Réglages), ni si son navigateur demande à ne pas être suivi (Do Not Track, Global Privacy Control). Pour voir ce qui serait envoyé : `?essai=stats` en développement, dans la console. Côté GoatCounter, l'option « Individual pageviews » reste désactivée : il ne garde que des compteurs.
+Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcounter.com`, réglée dans `src/content/credits.ts`), sans charger de script tiers : ni cookie, ni identifiant, et GoatCounter n'enregistre ni l'adresse IP ni le navigateur complet. Rien n'est envoyé en développement ni depuis une adresse locale, ni si le joueur a coupé la mesure (téléphone, Paramètres, Réglages : la page d'accueil lit ce réglage dans la partie enregistrée), ni si son navigateur demande à ne pas être suivi (Do Not Track, Global Privacy Control). Passer d'une page du site à l'autre ne compte pas comme une provenance. Pour voir ce qui serait envoyé : `?essai=stats` en développement, dans la console. Côté GoatCounter, l'option « Individual pageviews » reste désactivée : il ne garde que des compteurs.
+
+### Page d'accueil, et adresse du jeu
+
+L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et, pendant la bêta, le guide du testeur. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html`).
+
+- La page se lit sans JavaScript. Son seul script (`src/accueil.ts`) change le libellé du bouton en « Reprendre ma partie » quand le navigateur garde une partie, et compte la visite. Il ne relit pas la partie : un coup d'œil lui suffit (`src/core/saveGlance.ts`), et il n'y écrit rien.
+- La partie tient au site, pas à l'adresse de la page : une partie commencée quand le jeu était à la racine se retrouve à `/jouer/`.
+- Ses images sont de vraies vues du jeu (`src/assets/accueil/`), refaites par `npm run captures` : le script ouvre le jeu en développement dans un Chrome sans fenêtre, au profil vide, sur des parties préparées. À relancer quand l'apparence du jeu change.
+- Sa partie « Une version de test » est tenue à la main, comme le guide du testeur : un test rappelle de la retirer à la sortie (une version sans « -beta »). Les titres des chapitres, eux, sont vérifiés contre ceux du jeu.
+- Son style est dans `src/styles/accueil.css`, qui part de celui des autres pages (`pages.css`).
+
+### Adresses, en-tête et pied de page du site
+
+Chaque page a son dossier, et son adresse ne porte pas d'extension : `/` (l'accueil), `/jouer/`, `/guide-du-testeur/`, `/mentions-legales/`, `/accessibilite/`. Sans la barre finale, l'adresse mène à la page, chez l'hébergeur comme en développement ; une adresse inconnue est une erreur. La liste des pages est dans `src/content/credits.ts` : la construction (`vite.config.ts`), les liens du jeu et ceux du site en partent.
+
+L'accueil et les pages hors du jeu portent le même **en-tête** et le même **pied de page**, écrits une seule fois (`src/site/layout.ts`) et posés à la construction à la place de deux repères (`<!--site:entete-->`, `<!--site:pied-->`) :
+
+- l'en-tête : le lien d'évitement, le nom du jeu (qui mène à l'accueil), la mention de la version de test, le menu (accueil, guide du testeur) et le bouton « Jouer » ;
+- le pied de page : toutes les pages du site, dont la mention d'accessibilité, puis l'auteur (son nom mène à son site, là comme dans le jeu), le code source, le contact, et la version en ligne.
+
+La page où l'on est y est marquée (`aria-current`). La mention de la bêta et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le jeu, lui, garde sa propre barre.
 
 ### Pages hors du jeu
 
-Trois pages se lisent sans lancer de partie, construites avec le jeu (`vite.config.ts`) et liées depuis le jeu, dans un nouvel onglet :
+Trois pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et depuis le jeu (dans un nouvel onglet) :
 
-- `guide-du-testeur.html` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis l'encadré de la bêta, à l'accueil, et depuis « Donner mon avis ».
-- `mentions-legales.html` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
-- `accessibilite.html` : la déclaration d'accessibilité.
+- `guide-du-testeur/` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis le menu du site, depuis l'encadré de la bêta, sur l'écran de départ du jeu, et depuis « Donner mon avis ».
+- `mentions-legales/` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
+- `accessibilite/` : la déclaration d'accessibilité.
 
-Leur style est dans `src/styles/pages.css`. Ce qu'elles disent doit rester vrai : un nouveau service tiers, un nouvel événement compté, l'audit d'accessibilité (#3) ou un problème connu corrigé demandent de les mettre à jour, tout comme les phrases du jeu sur les données (accueil, « À propos »).
+Leur style est dans `src/styles/pages.css`. Ce qu'elles disent doit rester vrai : un nouveau service tiers, un nouvel événement compté, l'audit d'accessibilité (#3) ou un problème connu corrigé demandent de les mettre à jour, tout comme la page d'accueil et les phrases du jeu sur les données (écran de départ, « À propos »).
 
 ### Erreurs
 
 Une erreur que rien n'a rattrapée ne laisse pas le joueur devant un jeu figé ou une page vide :
 
 - **Pendant la partie**, une fenêtre du jeu le prévient : sa partie est enregistrée sur-le-champ, il peut recharger le jeu (sans que le navigateur demande « Quitter le site ? ») ou continuer. Un rapport (version, où en était la partie, écran, navigateur, erreur et pile) se lit et se copie, pour l'envoyer à `contact@valdalea.fr` ; rien ne part tout seul. La fenêtre ne s'ouvre qu'une fois par ouverture du jeu ; les erreurs suivantes sont comptées dans le rapport (`src/ui/crash.ts`, `src/core/errorReport.ts`).
-- **Avant que le jeu ait démarré**, un petit script de `index.html`, écrit pour les vieux navigateurs aussi, montre un message plutôt qu'une page vide : « Votre navigateur est trop ancien pour ce jeu » (s'il manque `<dialog>`, Canvas ou les fonctions de 2022 dont le jeu a besoin), ou « Le jeu n'a pas pu démarrer », avec un bouton pour recharger.
+- **Avant que le jeu ait démarré**, un petit script de la page du jeu (`jouer/index.html`), écrit pour les vieux navigateurs aussi, montre un message plutôt qu'une page vide : « Votre navigateur est trop ancien pour ce jeu » (s'il manque `<dialog>`, Canvas ou les fonctions de 2022 dont le jeu a besoin), ou « Le jeu n'a pas pu démarrer », avec un bouton pour recharger.
 - **La partie ne peut pas être enregistrée à moitié** : chaque changement d'état est entier ou n'est pas, et la sauvegarde l'écrit d'un bloc.
 
 Pour les voir : `?essai=navigateur-ancien` dans l'adresse (aussi en ligne, sur n'importe quel appareil) ; en développement, `?essai=panne-demarrage`, et `valdalea.panne()` ou `valdalea.panne('promesse')` dans la console, en cours de partie.
@@ -127,7 +149,7 @@ Pour les voir : `?essai=navigateur-ancien` dans l'adresse (aussi en ligne, sur n
 La partie n'existe que dans le navigateur du joueur : il peut l'effacer (Safari le fait pour un site resté fermé plusieurs jours), et elle ne suit pas d'un appareil à l'autre. Le joueur peut donc la mettre dans un fichier, `valdalea-partie-AAAA-MM-JJ.json`, et la reprendre :
 
 - **Enregistrer** : dans le téléphone, Paramètres puis Réglages ; et dans la fenêtre d'erreur, pour joindre la partie à un signalement.
-- **Reprendre** : au même endroit, et sur l'écran d'accueil, pour qui arrive sur un autre appareil ou dans un navigateur vidé. La partie reprise remplace celle du navigateur, après confirmation s'il y en a une.
+- **Reprendre** : au même endroit, et sur l'écran de départ du jeu, pour qui arrive sur un autre appareil ou dans un navigateur vidé. La partie reprise remplace celle du navigateur, après confirmation s'il y en a une.
 
 Le fichier contient l'état de la partie, tel que le navigateur l'enregistre, avec la version du jeu et le jour : aucune donnée personnelle (`src/core/saveFile.ts`). À la reprise, il passe par le même chemin que la sauvegarde du navigateur : les parties des versions précédentes sont reprises, les identifiants inconnus écartés, et un fichier qui n'est pas une partie est refusé sans toucher à la partie en cours. Une partie telle que le navigateur l'enregistre, sans son enveloppe, est acceptée aussi : les sauvegardes de `tests/sauvegardes` se chargent ainsi dans le jeu.
 
@@ -151,7 +173,7 @@ Toute consigne de sécurité affichée dans le jeu reprend une page officielle, 
 - `src/content/lexique.ts` : les définitions du lexique.
 - `src/content/places.ts` : textes de présentation des lieux (aucune consigne).
 - `src/content/personnages.ts` : les personnages, leur portrait (et, pour ceux qu'on retrouve dans la crise, leur portrait inquiet) et les lieux où on les rencontre (aucune consigne). Qui parle dans une question, une décision de crise ou un enjeu du bilan se déclare dans le contenu du chapitre (`speaker`, `character`). Les portraits sont dans `src/assets/portraits/` : des WebP de 192 pixels de côté, recadrés par `npm run portraits` à partir des originaux du dossier `illustrations/`, générés par intelligence artificielle avec ChatGPT d'après une planche de référence commune (voir `illustrations/README.md`).
-- `src/content/credits.ts` : l'auteur, le dépôt et les licences, tels que « À propos » les affiche.
+- `src/content/credits.ts` : l'auteur et son site, le dépôt et les licences, tels que « À propos » les affiche, et les pages du site avec leurs adresses.
 - `src/content/nouveautes.json` : le journal des nouveautés, version par version, tel que la page Nouveautés l'affiche et que les notes de version le reprennent (voir « Versions et mise en ligne »).
 
 Un chapitre est un contenu, pas du code : ses gestes, ses horaires, son récit d'ouverture, son indicateur de danger (`ChapterContent`, dans `src/content/model.ts`), et le script de sa crise (`CrisisScript`) : le récit et les messages qui l'annoncent, les situations à trancher, le niveau du danger montré sur la carte à chaque moment (la hauteur de la crue, l'avancée du feu, l'étendue du nuage), les enjeux et les badges du bilan. Les règles et l'interface sont les mêmes pour tous.
@@ -178,7 +200,8 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/game` | Boucle de jeu, entrées (clavier, pointeur, manette tactile), caméra. |
 | `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, fenêtre d'erreur, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
-| `src/assets` | Images du jeu : les portraits des personnages. |
+| `src/site` | L'en-tête et le pied de page communs aux pages du site (`layout.ts`), posés à la construction. Sans DOM. |
+| `src/assets` | Images : les portraits des personnages, et les vues du jeu que montre la page d'accueil (`accueil/`). |
 | `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, partie dans un fichier, journal des nouveautés ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
 | `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`), vérification et notes d'une version à publier (`version.mjs`). |
 | `illustrations` | Originaux des images du jeu, non publiés tels quels : la planche des personnages et leurs portraits. |
@@ -200,9 +223,9 @@ Le jeu vise les critères du RGAA :
 - la pluie et la lumière du soir sont un décor : le temps qu'il fait est aussi écrit dans la barre d'état ;
 - aucune information ne repose sur la couleur seule (niveaux de vigilance, zones des cartes, états des gestes, résultats du bilan) ;
 - les animations se désactivent, et suivent par défaut le réglage du système : la pluie reste alors visible, mais immobile ;
-- le son est un décor : tout ce qu'il dit est aussi écrit à l'écran. Il ne démarre qu'après le premier geste du joueur, se choisit dès l'écran d'accueil, se coupe d'un bouton toujours visible, et son volume se règle au clavier comme au doigt.
+- le son est un décor : tout ce qu'il dit est aussi écrit à l'écran. Il ne démarre qu'après le premier geste du joueur, se choisit dès l'écran de départ du jeu, se coupe d'un bouton toujours visible, et son volume se règle au clavier comme au doigt.
 
-Aucun audit de conformité n'a encore été réalisé : la déclaration d'accessibilité (`accessibilite.html`) dit donc « non conforme », comme le demande le RGAA, et sera mise à jour avec les résultats de l'audit (#3).
+Aucun audit de conformité n'a encore été réalisé : la déclaration d'accessibilité (`accessibilite/`) dit donc « non conforme », comme le demande le RGAA, et sera mise à jour avec les résultats de l'audit (#3).
 
 ## Feuille de route
 

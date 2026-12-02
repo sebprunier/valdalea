@@ -1,6 +1,7 @@
 /*
- * Les pages hors du jeu (mentions légales et données personnelles, déclaration d'accessibilité) : du texte, à lire
- * sans lancer de partie. Les couleurs et le focus sont ceux du jeu ; la mise en page, celle d'un document.
+ * Les pages du site, à côté du jeu (accueil, guide du testeur, mentions légales et données personnelles, déclaration
+ * d'accessibilité) : du texte, à lire sans lancer de partie. Les couleurs et le focus sont ceux du jeu ; la mise en
+ * page, celle d'un document. Toutes portent le même en-tête et le même pied de page (`src/site/layout.ts`).
  */
 
 :root {
@@ -59,27 +60,128 @@ a:hover {
   top: 0.5rem;
 }
 
-.page-header {
-  padding: 0.9rem 1.25rem;
+/* ----------------------------------------------------------------- En-tête */
+
+.site-header {
+  border-bottom: 1px solid #33414e;
   background: var(--ink);
   color: var(--paper);
 }
 
-.page-header a {
+/* Sur le fond sombre, le focus bleu des pages ne se verrait pas. */
+.site-header :focus-visible {
+  outline-color: #fff;
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.6rem 1.25rem;
+}
+
+.site-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.site-header__brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
   color: var(--paper);
   font-size: 1.25rem;
   font-weight: 700;
   text-decoration: none;
 }
 
-.page-header a:hover {
+.site-header__brand a:hover {
   text-decoration: underline;
 }
 
-.page-header p {
-  margin: 0.1rem 0 0;
-  color: #d8d2c4;
-  font-size: 0.9375rem;
+.site-header__emblem {
+  width: 1.75rem;
+  height: auto;
+}
+
+/* La mention de la version de test : un texte, pas un lien. */
+.site-header__beta {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid #ffd9a8;
+  border-radius: 999px;
+  color: #ffd9a8;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.site-header__nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-header__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header__nav a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* La page où l'on est : soulignée, en plus de `aria-current`. */
+.site-header__nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 0.15em;
+  text-underline-offset: 0.35em;
+}
+
+.site-header__nav a.site-header__play {
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.site-header__nav a.site-header__play:hover {
+  background: var(--accent-dark);
+  text-decoration: none;
+}
+
+/* Un écran très étroit : le menu se resserre, pour tenir sur une ligne sous le nom du jeu. */
+@media (max-width: 24rem) {
+  .site-header__nav ul {
+    column-gap: 0.75rem;
+  }
+
+  .site-header__nav a {
+    font-size: 0.9375rem;
+  }
+
+  .site-header__nav a.site-header__play {
+    padding: 0 0.8rem;
+  }
 }
 
 .page {
@@ -141,19 +243,38 @@ a:hover {
   background: #fff;
 }
 
-.page-footer {
-  padding: 1.25rem;
+/* ------------------------------------------------------------- Pied de page */
+
+.site-footer {
   border-top: 1px solid var(--line);
   background: var(--paper-2);
   font-size: 0.9375rem;
 }
 
-.page-footer ul {
+.site-footer__inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+}
+
+.site-footer__links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
-  max-width: 44rem;
-  margin: 0 auto;
+  margin: 0 0 1rem;
   padding: 0;
   list-style: none;
+}
+
+.site-footer a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.site-footer p {
+  margin: 0.35rem 0 0;
+}
+
+.site-footer__fine {
+  color: var(--ink-soft);
 }

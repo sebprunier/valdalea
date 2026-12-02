@@ -11,6 +11,7 @@ import { saveContext } from './saveContext';
 import { createUi, type Ui } from './ui/app';
 import { watchErrors } from './ui/crash';
 import { downloadGame } from './ui/gameFile';
+import { PAGES } from './core/stats';
 import { createStats } from './ui/stats';
 import { requireElement } from './ui/dom';
 import { buildElevation } from './world/elevation';
@@ -18,7 +19,7 @@ import { buildRoadMask, buildWalkGrid } from './world/grid';
 import { Pathfinder } from './world/pathfinding';
 import { buildValDAlea } from './world/valdalea';
 
-// Un navigateur trop ancien : le script de index.html l'a dit au joueur ; le jeu ne démarre pas par-dessus.
+// Un navigateur trop ancien : le script de la page du jeu (jouer/index.html) l'a dit au joueur ; le jeu ne démarre pas par-dessus.
 if (document.documentElement.getAttribute('data-demarrage') === 'navigateur-ancien') {
   throw new Error('Navigateur trop ancien : le jeu ne démarre pas.');
 }
@@ -49,7 +50,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ------------------------------------------------------------------ Erreurs
-// En développement, `?essai=panne-demarrage` fait échouer le démarrage : c'est alors le script de index.html qui
+// En développement, `?essai=panne-demarrage` fait échouer le démarrage : c'est alors le script de la page du jeu qui
 // prévient le joueur, puisque le jeu n'a pas pris la relève.
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('essai') === 'panne-demarrage') {
   throw new Error('Panne de démarrage provoquée pour essai');
@@ -140,7 +141,7 @@ ui = createUi({
 
 game.start();
 ui.showStart();
-stats.visit();
+stats.visit(PAGES.game);
 
 // En développement uniquement : accès au jeu depuis la console du navigateur.
 if (import.meta.env.DEV) {

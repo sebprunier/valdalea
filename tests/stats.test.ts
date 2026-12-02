@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS } from '../src/content/chapitres';
 import { CREDITS } from '../src/content/credits';
-import { chapterEvent, cleanReferrer, countUrl, mayCount, scoreEvent, type CountContext } from '../src/core/stats';
+import { chapterEvent, cleanReferrer, countUrl, mayCount, PAGES, scoreEvent, type CountContext } from '../src/core/stats';
 
 const published: CountContext = { production: true, hostname: 'www.valdalea.fr', enabled: true, doNotTrack: false, endpoint: 'https://valdalea.goatcounter.com/count' };
 
@@ -15,10 +15,19 @@ describe('mesure d’audience', () => {
     expect(mayCount({ ...published, endpoint: null })).toBe(false);
   });
 
+  it('compte à part la page d’accueil et le jeu', () => {
+    expect(PAGES.home.path).toBe('/');
+    expect(PAGES.game.path).toBe('/jouer');
+    expect(PAGES.home.title).not.toBe(PAGES.game.title);
+    const visit = new URL(countUrl(published.endpoint!, { ...PAGES.game, event: false }, '7'));
+    expect(visit.searchParams.get('p')).toBe('/jouer');
+    expect(visit.searchParams.has('e')).toBe(false);
+  });
+
   it('appelle le compteur de GoatCounter avec ses paramètres documentés', () => {
-    const visit = new URL(countUrl(published.endpoint!, { path: '/', title: "Val-d'Aléa", event: false, screen: '390,844,3', referrer: 'https://exemple.fr/page' }, '42'));
+    const visit = new URL(countUrl(published.endpoint!, { ...PAGES.home, event: false, screen: '390,844,3', referrer: 'https://exemple.fr/page' }, '42'));
     expect(visit.origin + visit.pathname).toBe('https://valdalea.goatcounter.com/count');
-    expect(Object.fromEntries(visit.searchParams)).toEqual({ p: '/', t: "Val-d'Aléa", s: '390,844,3', r: 'https://exemple.fr/page', rnd: '42' });
+    expect(Object.fromEntries(visit.searchParams)).toEqual({ p: '/', t: "Val-d'Aléa : page d'accueil", s: '390,844,3', r: 'https://exemple.fr/page', rnd: '42' });
     const event = new URL(countUrl(published.endpoint!, { path: 'chapitre-ete-bilan', title: 'Le feu des Brandes : terminé', event: true }, '1'));
     expect(event.searchParams.get('e')).toBe('true');
     expect(event.searchParams.get('p')).toBe('chapitre-ete-bilan');
@@ -28,6 +37,16 @@ describe('mesure d’audience', () => {
     expect(cleanReferrer('https://www.commune.fr/risques?utm_source=lettre&id=42#jeu')).toBe('https://www.commune.fr/risques');
     expect(cleanReferrer('')).toBeUndefined();
     expect(cleanReferrer('pas une adresse')).toBeUndefined();
+  });
+
+  it('ne prend pas une autre page du site pour une provenance', () => {
+    const own = 'https://www.valdalea.fr';
+    // De l'accueil au jeu, ou d'une page annexe à l'accueil : on ne « vient » pas de Val-d'Aléa.
+    expect(cleanReferrer('https://www.valdalea.fr/', own)).toBeUndefined();
+    expect(cleanReferrer('https://www.valdalea.fr/guide-du-testeur/', own)).toBeUndefined();
+    expect(cleanReferrer('https://www.commune.fr/risques?id=42', own)).toBe('https://www.commune.fr/risques');
+    // Un autre site du même nom de domaine reste une provenance.
+    expect(cleanReferrer('https://blog.valdalea.fr/billet', own)).toBe('https://blog.valdalea.fr/billet');
   });
 
   it('nomme les événements des chapitres sans « / » en tête, comme GoatCounter le demande', () => {

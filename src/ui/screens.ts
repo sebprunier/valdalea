@@ -131,14 +131,24 @@ export function createStartDialog(options: StartOptions): DialogHandle {
     h(
       'p',
       { class: 'fine-print' },
-      `Un jeu libre de ${CREDITS.author} : crédits et code source dans le téléphone, Paramètres puis « À propos ». `,
+      'Un jeu libre de ',
+      newTabLink(CREDITS.author, CREDITS.authorUrl),
+      ' : crédits et code source dans le téléphone, Paramètres puis « À propos ». ',
       "Jeu indépendant, sans lien avec les services de l'État. Aucune donnée personnelle n'est collectée : le jeu compte seulement, de façon anonyme, les visites et les chapitres joués (désactivable dans les réglages). ",
       options.persistent
         ? 'La partie est enregistrée uniquement dans votre navigateur.'
         : "Votre navigateur bloque l'enregistrement local : la partie ne sera pas conservée après la fermeture de la page.",
     ),
     // Les pages hors du jeu, dès l'accueil : la mention d'accessibilité y est attendue.
-    h('p', { class: 'fine-print start__links' }, newTabLink(CREDITS.pages.legal.label, CREDITS.pages.legal.url), ' · ', newTabLink(CREDITS.pages.accessibility.label, CREDITS.pages.accessibility.url)),
+    h(
+      'p',
+      { class: 'fine-print start__links' },
+      newTabLink(CREDITS.pages.home.label, CREDITS.pages.home.url),
+      ' · ',
+      newTabLink(CREDITS.pages.legal.label, CREDITS.pages.legal.url),
+      ' · ',
+      newTabLink(CREDITS.pages.accessibility.label, CREDITS.pages.accessibility.url),
+    ),
   );
   return dialog;
 }

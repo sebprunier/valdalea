@@ -15,7 +15,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "liens": "node scripts/verifier-liens.mjs",
-    "portraits": "node scripts/portraits.mjs"
+    "portraits": "node scripts/portraits.mjs",
+    "captures": "node scripts/captures.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",
