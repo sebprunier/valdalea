@@ -1,5 +1,5 @@
-import pkg from '../../package.json';
-import data from './nouveautes.json';
+import pkg from '../../package.json' with { type: 'json' };
+import data from './nouveautes.json' with { type: 'json' };
 
 /**
  * Les versions du jeu et ce qui change dans chacune, écrit pour les joueurs.

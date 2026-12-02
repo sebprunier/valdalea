@@ -32,21 +32,13 @@
     <link rel="stylesheet" href="/src/styles/accueil.css" />
   </head>
   <body class="home">
-    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <!--site:entete-->
 
     <main id="contenu">
       <!-- Ce qu'est le jeu, et le bouton pour y jouer : la première chose que l'on voit. -->
       <section class="hero" aria-labelledby="titre">
         <div class="hero__inner">
           <div class="hero__text">
-            <!-- Le blason imaginaire de la commune, celui de la couverture du DICRIM : la falaise, la forêt et la rivière. -->
-            <svg class="hero__emblem" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
-              <path d="M8 8h104v70c0 30-22 46-52 56C30 124 8 108 8 78z" fill="#fbf8f1" stroke="#1b2733" stroke-width="5" />
-              <path d="M14 78V44l22-22 14 20 8-10 14 18v28z" fill="#aaa094" stroke="#1b2733" stroke-width="3" stroke-linejoin="round" />
-              <path d="M78 76V40l12-18 12 18v36z" fill="#6f9f5c" stroke="#1b2733" stroke-width="3" stroke-linejoin="round" />
-              <path d="M12 84q12-9 24 0t24 0 24 0 24 0v8q-12 9-24 0t-24 0-24 0-24 0z" fill="#a3cfe8" stroke="#1b2733" stroke-width="3" />
-              <path d="M22 106q10-7 19 0t19 0 19 0 19 0" fill="none" stroke="#2c6a92" stroke-width="3" stroke-linecap="round" />
-            </svg>
             <h1 id="titre">Val-d'Aléa</h1>
             <p class="hero__tagline">Un jeu pour se préparer aux risques majeurs</p>
             <p class="hero__lead">Val-d'Aléa est une commune fictive, exposée comme tant d'autres à des risques majeurs. Vous y rejoignez la réserve communale de sécurité civile : vous préparez votre foyer, vos voisins et la commune, puis vous décidez quoi faire quand l'inondation, le feu de forêt ou l'accident industriel arrive.</p>
@@ -145,13 +137,13 @@
             <div>
               <h3>Pour qui ?</h3>
               <p>Pour tout le monde : le jeu ne demande aucune connaissance, et s'adresse d'abord aux habitants. Il peut aussi servir de support à celles et ceux qui informent sur les risques : élus et agents des communes, réserves communales de sécurité civile, enseignants, associations.</p>
-              <p>Il se joue au clavier, à la souris ou au doigt ; une liste des lieux permet de jouer sans la carte. Son accessibilité n'a pas encore été vérifiée par un audit : voir la <a href="./accessibilite.html">déclaration d'accessibilité</a>.</p>
+              <p>Il se joue au clavier, à la souris ou au doigt ; une liste des lieux permet de jouer sans la carte. Son accessibilité n'a pas encore été vérifiée par un audit : voir la <a href="./accessibilite/">déclaration d'accessibilité</a>.</p>
             </div>
             <div>
               <h3>Libre, gratuit, sans compte</h3>
-              <p>Ni compte, ni publicité, ni cookie. Le jeu tourne entièrement dans votre navigateur : votre partie y est enregistrée, et n'est envoyée nulle part. Seule une mesure d'audience anonyme compte les visites et les chapitres joués ; elle se coupe dans les réglages du jeu. Le détail est dans les <a href="./mentions-legales.html#donnees">données personnelles</a>.</p>
+              <p>Ni compte, ni publicité, ni cookie. Le jeu tourne entièrement dans votre navigateur : votre partie y est enregistrée, et n'est envoyée nulle part. Seule une mesure d'audience anonyme compte les visites et les chapitres joués ; elle se coupe dans les réglages du jeu. Le détail est dans les <a href="./mentions-legales/#donnees">données personnelles</a>.</p>
               <p>Le code est sous licence MIT, les textes et les illustrations sous licence Creative Commons BY-SA 4.0 : chacun peut les lire, les réutiliser, les adapter. <a href="https://github.com/sebprunier/valdalea">Le code source, sur GitHub</a>.</p>
-              <p>Un jeu de Sébastien Prunier.</p>
+              <p>Un jeu de <a href="https://sebprunier.com">Sébastien Prunier</a>.</p>
             </div>
           </div>
         </div>
@@ -161,22 +153,14 @@
       <section class="band" id="beta" aria-labelledby="titre-beta">
         <div class="band__inner band__inner--narrow">
           <h2 id="titre-beta">Une version de test</h2>
-          <p>Val-d'Aléa est en bêta : une version de test, avant sa sortie. Le jeu se joue de bout en bout, mais il reste sûrement des défauts et des passages confus. Le <a href="./guide-du-testeur.html">guide du testeur</a> dit quoi essayer, ce qu'il est utile de signaler, et les problèmes déjà connus.</p>
+          <p>Val-d'Aléa est en bêta : une version de test, avant sa sortie. Le jeu se joue de bout en bout, mais il reste sûrement des défauts et des passages confus. Le <a href="./guide-du-testeur/">guide du testeur</a> dit quoi essayer, ce qu'il est utile de signaler, et les problèmes déjà connus.</p>
           <p>Une remarque, un problème, une idée ? Écrivez à <a href="mailto:contact@valdalea.fr">contact@valdalea.fr</a>.</p>
           <p class="band__actions"><a class="cta" href="./jouer/" data-jouer>Jouer</a></p>
         </div>
       </section>
     </main>
 
-    <footer class="page-footer">
-      <ul>
-        <li><a href="./" aria-current="page">Accueil</a></li>
-        <li><a href="./jouer/">Jouer à Val-d'Aléa</a></li>
-        <li><a href="./guide-du-testeur.html">Guide du testeur</a></li>
-        <li><a href="./mentions-legales.html">Mentions légales et données personnelles</a></li>
-        <li><a href="./accessibilite.html">Accessibilité : non conforme</a></li>
-      </ul>
-    </footer>
+    <!--site:pied-->
 
     <script type="module" src="/src/accueil.ts"></script>
   </body>

@@ -54,20 +54,18 @@
   outline-offset: 3px;
 }
 
+/* La barre du site et la présentation ne font qu'un : même fond, sans trait entre elles. */
+.home .site-header {
+  border-bottom-color: transparent;
+}
+
 .hero__inner {
   display: grid;
   gap: 2rem;
   align-items: center;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 3rem;
-}
-
-.hero__emblem {
-  display: block;
-  width: 4.25rem;
-  height: auto;
-  margin-bottom: 1rem;
+  padding: 2rem 1.25rem 3rem;
 }
 
 .hero h1 {
@@ -76,6 +74,13 @@
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.01em;
+}
+
+/* Les titres qui passent à la ligne se partagent en lignes égales, sans mot laissé seul. */
+.hero__tagline,
+.band h2,
+.band h3 {
+  text-wrap: balance;
 }
 
 .hero__tagline {
@@ -118,14 +123,14 @@
   box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 35%);
 }
 
-/* Un écran bas (téléphone couché, zoom à 200 %) : le blason s'efface, pour que le bouton reste en vue sans défiler. */
+/* Un écran bas (téléphone couché, zoom à 200 %) : moins de marge, pour que le bouton reste en vue sans défiler. */
 @media (max-height: 30rem) {
   .hero__inner {
-    padding-top: 1.5rem;
+    padding-top: 1rem;
   }
 
-  .hero__emblem {
-    display: none;
+  .hero__actions {
+    margin-top: 1rem;
   }
 }
 
@@ -299,14 +304,4 @@
   display: grid;
   gap: 2rem 2.5rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-}
-
-/* Le pied de page prend la largeur de la page d'accueil. */
-.home .page-footer ul {
-  max-width: 72rem;
-  padding: 0 1.25rem;
-}
-
-.home .page-footer {
-  padding-inline: 0;
 }

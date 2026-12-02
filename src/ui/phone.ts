@@ -755,7 +755,7 @@ export function createPhone(deps: PhoneDeps): Phone {
     'div',
     { class: 'stack about' },
     h('p', { class: 'lead' }, `${CREDITS.name}, un jeu pour se préparer aux risques majeurs.`),
-    h('p', null, `Un jeu de ${CREDITS.author}. Version ${CREDITS.version}.`),
+    h('p', null, 'Un jeu de ', external(CREDITS.author, CREDITS.authorUrl), `. Version ${CREDITS.version}.`),
     h('p', null, external(CREDITS.pages.home.label, CREDITS.pages.home.url), ', sur la page d’accueil du site.'),
     h('h3', null, 'Votre avis'),
     h('p', null, 'Une remarque, un problème, une idée ? Écrivez à ', contactLink(), '.'),

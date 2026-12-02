@@ -12,7 +12,7 @@ Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, p
 
 ## État d'avancement
 
-Le jeu est en **bêta** : une version de test, avant sa sortie. L'écran de départ du jeu le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur.html) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans « -beta »).
+Le jeu est en **bêta** : une version de test, avant sa sortie. L'écran de départ du jeu le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur/) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans « -beta »).
 
 La partie s'ouvre sur un **prologue** : rencontrer le maire, puis lire le DICRIM. Le joueur choisit ensuite ses **chapitres** dans le téléphone, application Chapitres : un par risque majeur, dans l'ordre qu'il veut ; un chapitre est conseillé pour commencer, aucun n'est imposé. Le chapitre en cours est rappelé en haut de l'écran.
 
@@ -105,7 +105,7 @@ Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcou
 
 ### Page d'accueil, et adresse du jeu
 
-L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et, pendant la bêta, le guide du testeur. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html` ; `/jouer`, sans barre finale, y mène, chez l'hébergeur comme en développement).
+L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et, pendant la bêta, le guide du testeur. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html`).
 
 - La page se lit sans JavaScript. Son seul script (`src/accueil.ts`) change le libellé du bouton en « Reprendre ma partie » quand le navigateur garde une partie, et compte la visite. Il ne relit pas la partie : un coup d'œil lui suffit (`src/core/saveGlance.ts`), et il n'y écrit rien.
 - La partie tient au site, pas à l'adresse de la page : une partie commencée quand le jeu était à la racine se retrouve à `/jouer/`.
@@ -113,13 +113,24 @@ L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu
 - Sa partie « Une version de test » est tenue à la main, comme le guide du testeur : un test rappelle de la retirer à la sortie (une version sans « -beta »). Les titres des chapitres, eux, sont vérifiés contre ceux du jeu.
 - Son style est dans `src/styles/accueil.css`, qui part de celui des autres pages (`pages.css`).
 
+### Adresses, en-tête et pied de page du site
+
+Chaque page a son dossier, et son adresse ne porte pas d'extension : `/` (l'accueil), `/jouer/`, `/guide-du-testeur/`, `/mentions-legales/`, `/accessibilite/`. Sans la barre finale, l'adresse mène à la page, chez l'hébergeur comme en développement ; une adresse inconnue est une erreur. La liste des pages est dans `src/content/credits.ts` : la construction (`vite.config.ts`), les liens du jeu et ceux du site en partent.
+
+L'accueil et les pages hors du jeu portent le même **en-tête** et le même **pied de page**, écrits une seule fois (`src/site/layout.ts`) et posés à la construction à la place de deux repères (`<!--site:entete-->`, `<!--site:pied-->`) :
+
+- l'en-tête : le lien d'évitement, le nom du jeu (qui mène à l'accueil), la mention de la version de test, le menu (accueil, guide du testeur) et le bouton « Jouer » ;
+- le pied de page : toutes les pages du site, dont la mention d'accessibilité, puis l'auteur (son nom mène à son site, là comme dans le jeu), le code source, le contact, et la version en ligne.
+
+La page où l'on est y est marquée (`aria-current`). La mention de la bêta et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le jeu, lui, garde sa propre barre.
+
 ### Pages hors du jeu
 
-Trois pages se lisent sans lancer de partie, construites avec le site (`vite.config.ts`) et liées depuis la page d'accueil et depuis le jeu (dans un nouvel onglet) :
+Trois pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et depuis le jeu (dans un nouvel onglet) :
 
-- `guide-du-testeur.html` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis la page d'accueil, depuis l'encadré de la bêta, sur l'écran de départ du jeu, et depuis « Donner mon avis ».
-- `mentions-legales.html` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
-- `accessibilite.html` : la déclaration d'accessibilité.
+- `guide-du-testeur/` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis le menu du site, depuis l'encadré de la bêta, sur l'écran de départ du jeu, et depuis « Donner mon avis ».
+- `mentions-legales/` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
+- `accessibilite/` : la déclaration d'accessibilité.
 
 Leur style est dans `src/styles/pages.css`. Ce qu'elles disent doit rester vrai : un nouveau service tiers, un nouvel événement compté, l'audit d'accessibilité (#3) ou un problème connu corrigé demandent de les mettre à jour, tout comme la page d'accueil et les phrases du jeu sur les données (écran de départ, « À propos »).
 
@@ -162,7 +173,7 @@ Toute consigne de sécurité affichée dans le jeu reprend une page officielle, 
 - `src/content/lexique.ts` : les définitions du lexique.
 - `src/content/places.ts` : textes de présentation des lieux (aucune consigne).
 - `src/content/personnages.ts` : les personnages, leur portrait (et, pour ceux qu'on retrouve dans la crise, leur portrait inquiet) et les lieux où on les rencontre (aucune consigne). Qui parle dans une question, une décision de crise ou un enjeu du bilan se déclare dans le contenu du chapitre (`speaker`, `character`). Les portraits sont dans `src/assets/portraits/` : des WebP de 192 pixels de côté, recadrés par `npm run portraits` à partir des originaux du dossier `illustrations/`, générés par intelligence artificielle avec ChatGPT d'après une planche de référence commune (voir `illustrations/README.md`).
-- `src/content/credits.ts` : l'auteur, le dépôt et les licences, tels que « À propos » les affiche.
+- `src/content/credits.ts` : l'auteur et son site, le dépôt et les licences, tels que « À propos » les affiche, et les pages du site avec leurs adresses.
 - `src/content/nouveautes.json` : le journal des nouveautés, version par version, tel que la page Nouveautés l'affiche et que les notes de version le reprennent (voir « Versions et mise en ligne »).
 
 Un chapitre est un contenu, pas du code : ses gestes, ses horaires, son récit d'ouverture, son indicateur de danger (`ChapterContent`, dans `src/content/model.ts`), et le script de sa crise (`CrisisScript`) : le récit et les messages qui l'annoncent, les situations à trancher, le niveau du danger montré sur la carte à chaque moment (la hauteur de la crue, l'avancée du feu, l'étendue du nuage), les enjeux et les badges du bilan. Les règles et l'interface sont les mêmes pour tous.
@@ -189,6 +200,7 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/game` | Boucle de jeu, entrées (clavier, pointeur, manette tactile), caméra. |
 | `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, fenêtre d'erreur, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
+| `src/site` | L'en-tête et le pied de page communs aux pages du site (`layout.ts`), posés à la construction. Sans DOM. |
 | `src/assets` | Images : les portraits des personnages, et les vues du jeu que montre la page d'accueil (`accueil/`). |
 | `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, partie dans un fichier, journal des nouveautés ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
 | `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`), vérification et notes d'une version à publier (`version.mjs`). |
@@ -213,7 +225,7 @@ Le jeu vise les critères du RGAA :
 - les animations se désactivent, et suivent par défaut le réglage du système : la pluie reste alors visible, mais immobile ;
 - le son est un décor : tout ce qu'il dit est aussi écrit à l'écran. Il ne démarre qu'après le premier geste du joueur, se choisit dès l'écran de départ du jeu, se coupe d'un bouton toujours visible, et son volume se règle au clavier comme au doigt.
 
-Aucun audit de conformité n'a encore été réalisé : la déclaration d'accessibilité (`accessibilite.html`) dit donc « non conforme », comme le demande le RGAA, et sera mise à jour avec les résultats de l'audit (#3).
+Aucun audit de conformité n'a encore été réalisé : la déclaration d'accessibilité (`accessibilite/`) dit donc « non conforme », comme le demande le RGAA, et sera mise à jour avec les résultats de l'audit (#3).
 
 ## Feuille de route
 

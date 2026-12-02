@@ -1,26 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS, LATER } from '../src/content/chapitres';
 import { CREDITS } from '../src/content/credits';
-import { CURRENT_VERSION } from '../src/content/nouveautes';
+import { CURRENT_VERSION, currentRelease } from '../src/content/nouveautes';
+import { FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, siteFooter, siteHeader, sitePageOf, type SitePage } from '../src/site/layout';
 import config from '../vite.config';
 
-// Les pages du site, telles qu'elles sont publiées : l'accueil, le jeu, et celles qui se lisent sans lancer de partie.
-const pages = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../mentions-legales.html', '../accessibilite.html', '../guide-du-testeur.html'], { query: '?raw', import: 'default', eager: true });
-const home = pages['../index.html'];
-const game = pages['../jouer/index.html'];
-const legal = pages['../mentions-legales.html'];
-const accessibility = pages['../accessibilite.html'];
-const guide = pages['../guide-du-testeur.html'];
+// Les pages du site, telles qu'elles sont écrites : l'accueil, le jeu, et celles qui se lisent sans lancer de partie.
+const sources = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../guide-du-testeur/index.html', '../mentions-legales/index.html', '../accessibilite/index.html'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const source = (file: string): string => sources[`../${file}`];
+
+const PAGES = Object.keys(CREDITS.pages) as SitePage[];
+/** Les pages telles qu'elles sont publiées : avec l'en-tête et le pied de page du site. */
+const published = Object.fromEntries(PAGES.map((page) => [page, layout(source(pageFile(page)), pageFile(page))])) as Record<SitePage, string>;
+const { home, guide, legal, accessibility } = published;
+const game = source(GAME_FILE);
+
+/** La version en cours est une version de test. */
+const BETA = CURRENT_VERSION.includes('-');
 
 /** Les adresses des liens d'une page. */
 const links = (html: string): string[] => [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map((match) => match[1]);
+/** Une partie de la page, d'une balise ouvrante à sa balise fermante. */
+const block = (html: string, tag: string): string => html.slice(html.indexOf(`<${tag}`), html.indexOf(`</${tag}>`) + tag.length + 3);
 
-describe('le jeu à sa propre adresse', () => {
-  it('l’accueil est à la racine du site, le jeu dans /jouer/', () => {
+describe('adresses du site', () => {
+  it('chaque page a son dossier : l’accueil à la racine, le jeu dans /jouer/', () => {
     const input = config.build?.rollupOptions?.input as Record<string, string>;
-    expect(input.accueil).toBe('index.html');
-    expect(input.jeu).toBe('jouer/index.html');
-    expect(home).toContain('<link rel="canonical" href="https://www.valdalea.fr/" />');
+    expect(input).toEqual({
+      jeu: 'jouer/index.html',
+      accueil: 'index.html',
+      'guide-du-testeur': 'guide-du-testeur/index.html',
+      'mentions-legales': 'mentions-legales/index.html',
+      accessibilite: 'accessibilite/index.html',
+    });
+    for (const page of PAGES) expect(published[page], page).toContain(`<link rel="canonical" href="https://www.valdalea.fr/${CREDITS.pages[page].path}" />`);
     expect(game).toContain('<link rel="canonical" href="https://www.valdalea.fr/jouer/" />');
     // Le jeu se charge depuis sa page, pas depuis l'accueil, qui reste léger.
     expect(game).toContain('src="/src/main.ts"');
@@ -28,14 +45,36 @@ describe('le jeu à sa propre adresse', () => {
     expect(home).toContain('src="/src/accueil.ts"');
   });
 
-  it('du jeu, les pages du site sont un dossier plus haut', () => {
-    expect(CREDITS.pages.home.url).toBe('../');
-    expect(CREDITS.pages.guide.url).toBe('../guide-du-testeur.html');
-    expect(CREDITS.pages.legal.url).toBe('../mentions-legales.html');
-    expect(CREDITS.pages.accessibility.url).toBe('../accessibilite.html');
+  it('aucune adresse ne porte d’extension', () => {
+    for (const [name, html] of Object.entries({ ...published, game })) {
+      for (const url of links(html)) expect(url, `${name} : ${url}`).not.toMatch(/\.html\b/);
+      expect(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], name).toMatch(/\/$/);
+    }
+    for (const page of PAGES) expect(CREDITS.pages[page].url, page).not.toContain('.html');
   });
 
-  it('les deux pages ont leur aperçu de partage, chacune à son adresse', () => {
+  it('du jeu, les pages du site sont un dossier plus haut', () => {
+    expect(CREDITS.pages.home.url).toBe('../');
+    expect(CREDITS.pages.guide.url).toBe('../guide-du-testeur/');
+    expect(CREDITS.pages.legal.url).toBe('../mentions-legales/');
+    expect(CREDITS.pages.accessibility.url).toBe('../accessibilite/');
+    for (const page of PAGES) expect(CREDITS.pages[page].url, page).toBe(`../${CREDITS.pages[page].path}`);
+  });
+
+  it('les liens d’une page vers une autre partent du bon dossier', () => {
+    // De l'accueil : « ./ » ; des autres pages, un dossier plus bas : « ../ ».
+    for (const page of PAGES) {
+      const prefix = page === 'home' ? './' : '../';
+      const internal = links(published[page]).filter((url) => !/^(https?:|mailto:|#)/.test(url));
+      expect(internal.length, page).toBeGreaterThan(4);
+      for (const url of internal) expect(url.startsWith(prefix), `${page} : ${url}`).toBe(true);
+      // Et chacun mène à une page qui existe.
+      const known = new Set([prefix, `${prefix}${CREDITS.gamePath}`, ...PAGES.map((to) => `${prefix}${CREDITS.pages[to].path}`)]);
+      for (const url of internal) expect(known.has(url.replace(/#.*$/, '')), `${page} : ${url}`).toBe(true);
+    }
+  });
+
+  it('l’accueil et le jeu ont leur aperçu de partage, chacun à son adresse', () => {
     for (const [html, url] of [
       [home, 'https://www.valdalea.fr/'],
       [game, 'https://www.valdalea.fr/jouer/'],
@@ -44,6 +83,92 @@ describe('le jeu à sa propre adresse', () => {
       expect(html).toContain('<meta property="og:image" content="https://www.valdalea.fr/apercu.png" />');
       expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]{50,}"/);
     }
+  });
+});
+
+describe('en-tête et pied de page du site', () => {
+  it('chaque page porte ses deux repères, et ils laissent la place à l’en-tête et au pied de page', () => {
+    for (const page of PAGES) {
+      const written = source(pageFile(page));
+      expect(written.split(HEADER_MARK), page).toHaveLength(2);
+      expect(written.split(FOOTER_MARK), page).toHaveLength(2);
+      // Aucune page n'écrit les siens à la main.
+      expect(written, page).not.toMatch(/<header\b|<footer\b|class="skip-link"/);
+      expect(published[page], page).not.toContain('<!--site:');
+      expect(published[page].match(/<header class="site-header">/g), page).toHaveLength(1);
+      expect(published[page].match(/<footer class="site-footer">/g), page).toHaveLength(1);
+      // L'en-tête vient avant le contenu, le pied de page après.
+      expect(published[page].indexOf('<header'), page).toBeLessThan(published[page].indexOf('<main'));
+      expect(published[page].indexOf('</main>'), page).toBeLessThan(published[page].indexOf('<footer'));
+    }
+  });
+
+  it('sont les mêmes sur toutes les pages, à la page courante et au dossier près', () => {
+    const neutral = (html: string): string => html.replaceAll(' aria-current="page"', '').replaceAll('href="../', 'href="./').replace(/^\s+/gm, '');
+    for (const page of PAGES) {
+      expect(neutral(block(published[page], 'header')), page).toBe(neutral(block(home, 'header')));
+      expect(neutral(block(published[page], 'footer')), page).toBe(neutral(block(home, 'footer')));
+    }
+  });
+
+  it('l’en-tête : le lien d’évitement, le nom du jeu qui mène à l’accueil, le menu et le bouton « Jouer »', () => {
+    expect(siteHeader('home').startsWith('<a class="skip-link" href="#contenu">Aller au contenu</a>')).toBe(true);
+    expect(links(siteHeader('home'))).toEqual(['#contenu', './', './', ...(BETA ? ['./guide-du-testeur/'] : []), './jouer/']);
+    expect(links(siteHeader('legal'))).toEqual(['#contenu', '../', '../', ...(BETA ? ['../guide-du-testeur/'] : []), '../jouer/']);
+    expect(siteHeader('home')).toContain(`</svg>${CREDITS.name}</a>`);
+    expect(siteHeader('home')).toContain('<nav class="site-header__nav" aria-label="Menu du site">');
+    expect(siteHeader('home')).toMatch(/<a class="site-header__play" href="\.\/jouer\/">Jouer<\/a>/);
+    // Le blason est décoratif.
+    expect(siteHeader('home')).toContain('<svg class="site-header__emblem" viewBox="0 0 120 140" aria-hidden="true" focusable="false">');
+  });
+
+  it('dit sur quelle page on est', () => {
+    expect(siteHeader('home')).toContain('<a href="./" aria-current="page">Accueil</a>');
+    expect(siteHeader('legal')).toContain('<a href="../">Accueil</a>');
+    expect(siteHeader('legal')).not.toContain('aria-current');
+    expect(siteFooter('legal')).toContain(`<a href="../mentions-legales/" aria-current="page">${CREDITS.pages.legal.label}</a>`);
+    expect(siteFooter('accessibility').match(/aria-current="page"/g)).toHaveLength(1);
+    if (BETA) expect(siteHeader('guide')).toContain(`<a href="../guide-du-testeur/" aria-current="page">${CREDITS.pages.guide.label}</a>`);
+  });
+
+  it('pendant la bêta, l’en-tête le dit et le menu mène au guide du testeur ; à la sortie, ni l’un ni l’autre', () => {
+    for (const page of PAGES) {
+      expect(siteHeader(page).includes('site-header__beta'), page).toBe(BETA);
+      expect(siteHeader(page).includes(CREDITS.pages.guide.path), page).toBe(BETA);
+      expect(siteFooter(page).includes(CREDITS.pages.guide.path), page).toBe(BETA);
+    }
+    if (BETA) expect(siteHeader('home')).toContain(`<span class="site-header__beta">${currentRelease()?.nom}</span>`);
+  });
+
+  it('le pied de page mène à toutes les pages, nomme l’auteur avec son site, le code source, le contact et la version', () => {
+    const footer = siteFooter('home');
+    for (const page of PAGES.filter((entry) => BETA || entry !== 'guide')) expect(links(footer), page).toContain(`./${CREDITS.pages[page].path}`);
+    expect(links(footer)).toContain('./jouer/');
+    // La mention que le RGAA demande d'afficher sur chaque page.
+    expect(footer).toContain(`>${CREDITS.pages.accessibility.label}</a>`);
+    expect(footer).toContain(`<a href="${CREDITS.authorUrl}">${CREDITS.author}</a>`);
+    expect(footer).toContain(`<a href="${CREDITS.repository}">`);
+    expect(footer).toContain(`<a href="mailto:${CREDITS.contact}">${CREDITS.contact}</a>`);
+    expect(footer).toContain("sans lien avec les services de l'État");
+    expect(footer).toContain(CURRENT_VERSION);
+  });
+
+  it('le jeu garde sa propre barre', () => {
+    expect(game).not.toContain('<!--site:');
+    expect(layout(game, GAME_FILE)).toBe(game);
+    expect(sitePageOf('/jouer/index.html')).toBeNull();
+    expect(sitePageOf('/index.html')).toBe('home');
+    expect(sitePageOf('/mentions-legales/index.html')).toBe('legal');
+    expect(sitePageOf('accessibilite/index.html')).toBe('accessibility');
+  });
+});
+
+describe('auteur', () => {
+  it('son nom mène à son site, partout où il est cité', () => {
+    expect(CREDITS.authorUrl).toBe('https://sebprunier.com');
+    expect(home).toContain(`Un jeu de <a href="${CREDITS.authorUrl}">${CREDITS.author}</a>.`);
+    expect(legal).toContain(`<a href="${CREDITS.authorUrl}">sebprunier.com</a>`);
+    for (const page of PAGES) expect(links(published[page]), page).toContain(CREDITS.authorUrl);
   });
 });
 
@@ -85,46 +210,32 @@ describe('page d’accueil', () => {
   });
 
   it('dit d’où viennent les consignes, que le projet est indépendant, et à qui écrire', () => {
-    expect(home).toContain('En cas de doute, la source officielle fait foi.');
-    expect(home).toContain("sans lien avec les services de l'État");
-    expect(home).toContain(`mailto:${CREDITS.contact}`);
-    expect(home).toContain(CREDITS.repository);
-    expect(home).toContain(`Un jeu de ${CREDITS.author}.`);
+    const content = block(home, 'main');
+    expect(content).toContain('En cas de doute, la source officielle fait foi.');
+    expect(content).toContain("sans lien avec les services de l'État");
+    expect(content).toContain(`mailto:${CREDITS.contact}`);
+    expect(content).toContain(CREDITS.repository);
   });
 
-  it('mène aux autres pages, et affiche la mention d’accessibilité', () => {
-    for (const url of ['./guide-du-testeur.html', './mentions-legales.html', './accessibilite.html']) expect(links(home)).toContain(url);
-    expect(home).toContain(`>${CREDITS.pages.accessibility.label}</a>`);
-    expect(home).toContain('./mentions-legales.html#donnees');
+  it('mène aux autres pages, par son texte aussi', () => {
+    const content = block(home, 'main');
+    for (const url of ['./guide-du-testeur/', './accessibilite/', './mentions-legales/#donnees']) expect(links(content)).toContain(url);
   });
 
   it('pendant la bêta, le dit et mène au guide du testeur ; à la sortie, cette partie est à retirer', () => {
-    const beta = CURRENT_VERSION.includes('-');
-    expect(home.includes('id="beta"')).toBe(beta);
-    expect(home.includes('Version de test (bêta)')).toBe(beta);
+    expect(home.includes('id="beta"')).toBe(BETA);
+    expect(home.includes('Version de test (bêta)')).toBe(BETA);
   });
 });
 
 describe('pages hors du jeu', () => {
-  it('sont construites avec le jeu', () => {
-    const input = config.build?.rollupOptions?.input as Record<string, string>;
-    expect(Object.values(input).sort()).toEqual(['accessibilite.html', 'guide-du-testeur.html', 'index.html', 'jouer/index.html', 'mentions-legales.html']);
-  });
-
-  it('sont en français, avec un titre, un lien d’évitement, le chemin de l’accueil et celui du jeu', () => {
+  it('sont en français, avec un titre, leur contenu sous le lien d’évitement, et le chemin du jeu', () => {
     for (const html of [legal, accessibility, guide]) {
       expect(html).toContain('<html lang="fr">');
       expect(html).toMatch(/<title>[^<]+ — Val-d'Aléa<\/title>/);
       expect(html).toContain('href="#contenu"');
       expect(html).toContain('<main id="contenu"');
-      expect(html).toContain('<a href="./jouer/">Revenir au jeu</a>');
-      expect(html).toContain('<li><a href="./">Accueil</a></li>');
-      // Aucun lien ne prend plus l'accueil pour le jeu.
-      expect(html).not.toMatch(/<a href="\.\/">[^<]*(jeu|Jouer)/);
-      // Chaque page mène à l'autre, et affiche la mention d'accessibilité.
-      expect(html).toContain(`href="./mentions-legales.html"`);
-      expect(html).toContain(`href="./guide-du-testeur.html"`);
-      expect(html).toContain(`>${CREDITS.pages.accessibility.label}</a>`);
+      expect(block(html, 'main')).toContain('<a href="../jouer/">Revenir au jeu</a>');
       expect(html).toContain(`mailto:${CREDITS.contact}`);
     }
   });
@@ -145,6 +256,8 @@ describe('pages hors du jeu', () => {
     expect(legal).toContain('GoatCounter');
     expect(legal).toContain('« Mesure d\'audience anonyme »');
     expect(legal).toContain('Do Not Track');
+    // Ce que le jeu et la page d'accueil y renvoient existe.
+    expect(legal).toContain('<h2 id="donnees">');
   });
 
   it('la déclaration d’accessibilité dit « non conforme », faute d’audit, et comment signaler une difficulté', () => {
@@ -158,7 +271,8 @@ describe('pages hors du jeu', () => {
     // Les chapitres jouables, tels que le jeu les nomme.
     for (const title of ['La crue de la Follette', 'Le feu des Brandes', 'Le nuage des Vannes']) expect(guide).toContain(title);
     expect(guide).toContain('« Un problème est survenu »');
-    expect(guide).toContain('./mentions-legales.html#donnees');
-    expect(guide).toContain('<a href="./jouer/">ouvrez le jeu</a>');
+    expect(guide).toContain('../mentions-legales/#donnees');
+    expect(guide).toContain('<a href="../jouer/">ouvrez le jeu</a>');
+    expect(guide).toContain('<a href="../accessibilite/">');
   });
 });

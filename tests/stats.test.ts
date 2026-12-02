@@ -43,7 +43,7 @@ describe('mesure d’audience', () => {
     const own = 'https://www.valdalea.fr';
     // De l'accueil au jeu, ou d'une page annexe à l'accueil : on ne « vient » pas de Val-d'Aléa.
     expect(cleanReferrer('https://www.valdalea.fr/', own)).toBeUndefined();
-    expect(cleanReferrer('https://www.valdalea.fr/guide-du-testeur.html', own)).toBeUndefined();
+    expect(cleanReferrer('https://www.valdalea.fr/guide-du-testeur/', own)).toBeUndefined();
     expect(cleanReferrer('https://www.commune.fr/risques?id=42', own)).toBe('https://www.commune.fr/risques');
     // Un autre site du même nom de domaine reste une provenance.
     expect(cleanReferrer('https://blog.valdalea.fr/billet', own)).toBe('https://blog.valdalea.fr/billet');
