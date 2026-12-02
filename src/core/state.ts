@@ -13,6 +13,8 @@ export interface Settings {
   zoom: number | null;
   /** Son du jeu : ambiance et signaux. */
   sound: boolean;
+  /** Volume du son, de `VOLUME_STEP` à 100 : le joueur le baisse sans couper le son. */
+  volume: number;
   /** Manette de déplacement, sur un écran tactile. Masquée tant que le joueur ne l'a pas demandée : toucher la carte suffit. */
   stick: boolean;
   /** Mesure d'audience anonyme : active tant que le joueur ne l'a pas coupée. */
@@ -74,7 +76,15 @@ export interface GameState {
   settings: Settings;
 }
 
-export const DEFAULT_SETTINGS: Settings = { reducedMotion: null, hazardLayer: null, zoom: null, sound: true, stick: false, stats: true };
+/** Le volume se règle par paliers, du premier palier à 100 : le couper tout à fait, c'est couper le son. */
+export const VOLUME_STEP = 10;
+
+/** Ramène un volume sur un palier, dans ses bornes. */
+export function clampVolume(volume: number): number {
+  return Math.min(100, Math.max(VOLUME_STEP, Math.round(volume / VOLUME_STEP) * VOLUME_STEP));
+}
+
+export const DEFAULT_SETTINGS: Settings = { reducedMotion: null, hazardLayer: null, zoom: null, sound: true, volume: 100, stick: false, stats: true };
 
 export function newGame(spawn: Vec, settings: Settings = DEFAULT_SETTINGS, badges: string[] = []): GameState {
   return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], fresh: [], seenVersion: null, guide: newGuide(), settings };

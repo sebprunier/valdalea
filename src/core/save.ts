@@ -1,7 +1,7 @@
 import { newChapter, PHASES, type Chapter, type Phase } from './chapter';
 import type { Vec } from './geometry';
 import { readGuide } from './guide';
-import { freshApp, OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
+import { clampVolume, DEFAULT_SETTINGS, freshApp, OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
 
 /** Où la partie est enregistrée, dans le navigateur. */
 export const SAVE_KEY = 'valdalea:partie';
@@ -231,6 +231,8 @@ export function readGame(data: unknown, context: LoadContext): GameState | null 
       zoom: typeof settings.zoom === 'number' && Number.isInteger(settings.zoom) && settings.zoom >= 0 && settings.zoom < 16 ? settings.zoom : null,
       // Le son est actif tant que le joueur ne l'a pas coupé.
       sound: settings.sound !== false,
+      // Le volume est au plus fort tant que le joueur ne l'a pas baissé, y compris dans une partie d'avant ce réglage.
+      volume: typeof settings.volume === 'number' && Number.isFinite(settings.volume) ? clampVolume(settings.volume) : DEFAULT_SETTINGS.volume,
       // La manette, affichée d'office avant ce réglage, ne l'est plus que si le joueur la demande.
       stick: settings.stick === true,
       // La mesure d'audience est active tant que le joueur ne l'a pas coupée.

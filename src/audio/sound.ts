@@ -1,5 +1,5 @@
 import { mulberry32 } from '../core/rng';
-import { SILENCE, type Mix } from './mix';
+import { ASIDE, DECOR, dimmed, Ear, levelsOf, QUIET, SILENCE, WHOLE, type Levels, type Mix, type Presence } from './mix';
 
 /**
  * Le son du jeu, fabriqué de toutes pièces avec l'API Web Audio : aucun fichier
@@ -10,6 +10,10 @@ import { SILENCE, type Mix } from './mix';
  * Le son est un décor : tout ce qu'il dit est aussi écrit à l'écran. Il se coupe
  * d'un bouton, et ne démarre jamais avant un premier geste du joueur.
  *
+ * L'ambiance reste un fond. Une nappe qui ne change pas s'efface peu à peu, et tout
+ * le décor passe derrière pendant qu'une fenêtre est ouverte ; seul le danger (la crue
+ * qui gronde, le feu) garde son niveau. Le calcul est dans `mix.ts`.
+ *
  * Le signal d'alerte du jeu est inventé. Il ne reproduit pas le vrai signal de
  * FR-Alert : entendu hors du jeu, il ne doit pas pouvoir être pris pour lui.
  */
@@ -17,8 +21,14 @@ import { SILENCE, type Mix } from './mix';
 /** Signaux brefs du récit : le téléphone qui vibre, l'alerte. */
 export type Cue = 'message' | 'alerte' | 'sirene';
 
-/** Volume général : une ambiance de fond, pas plus. */
+/** Volume général, quand le joueur l'a laissé au plus fort. */
 const MASTER = 0.9;
+
+/** Le réglage de volume du joueur, de 0 à 100, rapporté à ce que l'oreille en perçoit. */
+const loudness = (volume: number): number => MASTER * (Math.min(100, Math.max(0, volume)) / 100) ** 2;
+
+/** Rythme auquel l'oreille est tenue au courant et les sons épars tirés au sort, en secondes. */
+const TICK = 0.45;
 
 /** Temps que met une nappe à rejoindre son nouveau niveau, en secondes. */
 const GLIDE = 0.9;
@@ -82,7 +92,8 @@ function sway(ctx: BaseAudioContext, target: AudioParam, hertz: number, depth: n
 
 /** Les nappes d'ambiance, chacune avec son réglage de niveau. */
 export interface Ambience {
-  set(mix: Mix, glide?: number): void;
+  /** Règle le niveau de chaque source (voir `levelsOf`) ; il est rejoint en `glide` secondes. */
+  set(levels: Levels, glide?: number): void;
 }
 
 /** Construit l'ambiance et la branche sur `out`. Les nappes tournent en boucle, à niveau nul tant qu'on ne les règle pas. */
@@ -129,13 +140,17 @@ export function buildAmbience(ctx: BaseAudioContext, out: AudioNode): Ambience {
   cadence.connect(industry).connect(out);
   sway(ctx, cadence.gain, 1.7, 0.22);
 
-  // Rivière : un bruissement médium ; en crue, un grondement sourd s'y ajoute.
+  // Rivière : un bruissement médium, sur un fond grave ; en crue, ce fond devient un grondement sourd.
   const ripple = gain(ctx, 1);
   const stream = gain(ctx, 0);
   source.connect(filter(ctx, 'bandpass', 750, 0.8)).connect(filter(ctx, 'lowpass', 2600)).connect(ripple).connect(stream).connect(out);
   sway(ctx, ripple.gain, 0.31, 0.18);
+  const low = filter(ctx, 'lowpass', 190);
+  source.connect(low);
+  const depth = gain(ctx, 0);
+  low.connect(depth).connect(out);
   const rumble = gain(ctx, 0);
-  source.connect(filter(ctx, 'lowpass', 190)).connect(rumble).connect(out);
+  low.connect(rumble).connect(out);
 
   // Feu de forêt : un souffle grave et continu, qui enfle par vagues, et le bois qui crépite.
   const blaze = gain(ctx, 1);
@@ -147,24 +162,15 @@ export function buildAmbience(ctx: BaseAudioContext, out: AudioNode): Ambience {
   pops.connect(filter(ctx, 'highpass', 900)).connect(filter(ctx, 'lowpass', 6500)).connect(sparks).connect(out);
   pops.start();
 
+  const nodes: Record<keyof Levels, GainNode> = { patter, downpour, wind, stream, depth, rumble, leaves, industry, roar, sparks };
   return {
-    set(mix, glide = GLIDE) {
+    set(levels, glide = GLIDE) {
       const now = ctx.currentTime;
-      const to = (node: GainNode, value: number): void => {
-        if (glide <= 0) node.gain.setValueAtTime(value, now);
-        else node.gain.setTargetAtTime(value, now, glide / 3);
-      };
-      to(patter, 0.2 * mix.rain);
-      to(downpour, 0.3 * mix.rain * mix.rain);
-      // La rivière sert de repère : le vent, les feuillages et l'usine restent en dessous d'elle.
-      to(wind, 0.13 * mix.wind);
-      to(stream, 0.22 * mix.water);
-      to(rumble, 0.5 * mix.water * mix.water);
-      to(leaves, 0.07 * mix.leaves);
-      to(industry, 0.09 * mix.industry);
-      // Au plus fort, le feu s'entend autant que la rivière en crue.
-      to(roar, 0.5 * mix.fire);
-      to(sparks, 0.26 * mix.fire);
+      for (const name of Object.keys(nodes) as (keyof Levels)[]) {
+        const level = nodes[name].gain;
+        if (glide <= 0) level.setValueAtTime(levels[name], now);
+        else level.setTargetAtTime(levels[name], now, glide / 3);
+      }
     },
   };
 }
@@ -331,9 +337,9 @@ export function clank(ctx: BaseAudioContext, out: AudioNode, at: number, level: 
   strike(ctx, out, at, 620, 0.05 * level, 0.25);
 }
 
-/** Sortie commune : le volume général, puis un limiteur qui écarte toute saturation. */
-export function buildOutput(ctx: BaseAudioContext): { input: GainNode } {
-  const input = gain(ctx, MASTER);
+/** Sortie commune : le volume général, réglé par le joueur (de 0 à 100), puis un limiteur qui écarte toute saturation. */
+export function buildOutput(ctx: BaseAudioContext, volume = 100): { input: GainNode } {
+  const input = gain(ctx, loudness(volume));
   const limiter = ctx.createDynamicsCompressor();
   limiter.threshold.value = -12;
   limiter.ratio.value = 8;
@@ -349,29 +355,66 @@ export class Sound {
   private output: GainNode | null = null;
   private ambience: Ambience | null = null;
   private mix: Mix = SILENCE;
+  /** L'oreille du joueur, qui se fait à ce qui ne change pas, et ce qu'elle laisse de chaque nappe. */
+  private readonly ear = new Ear();
+  private presence: Presence = WHOLE;
+  /** Une fenêtre est ouverte : le décor passe derrière. */
+  private aside = false;
   /** Le joueur a agi sur la page : le navigateur accepte désormais de produire du son. */
   private unlocked = false;
 
-  constructor(private enabled: boolean) {
+  /**
+   * @param enabled le son est activé
+   * @param volume le volume choisi par le joueur, de 0 à 100
+   */
+  constructor(
+    private enabled: boolean,
+    private volume: number,
+  ) {
     document.addEventListener('visibilitychange', () => this.refresh());
-    // Les sons épars (un oiseau, un choc à l'usine) sont tirés au sort, quelques fois par seconde.
-    window.setInterval(() => this.scatter(), 450);
+    window.setInterval(() => this.tick(), TICK * 1000);
   }
 
   private get live(): { ctx: AudioContext; out: GainNode } | null {
     return this.enabled && this.ctx && this.output && this.ctx.state === 'running' ? { ctx: this.ctx, out: this.output } : null;
   }
 
+  /** Ce qu'il reste de chaque nappe : l'habitude, et le retrait pendant qu'on lit. */
+  private get heard(): Presence {
+    return this.aside ? dimmed(this.presence, ASIDE) : this.presence;
+  }
+
+  /** Règle l'ambiance sur la situation et sur ce que l'oreille en retient ; le changement est progressif. */
+  private tune(glide?: number): void {
+    this.ambience?.set(levelsOf(this.mix, this.heard), glide);
+  }
+
+  /** Quelques fois par seconde : l'oreille se fait à ce qui dure, et les sons épars sont tirés au sort. */
+  private tick(): void {
+    // Son coupé ou onglet caché : à son retour, on l'entendra comme la première fois.
+    if (!this.live) {
+      this.ear.forget();
+      this.presence = WHOLE;
+      return;
+    }
+    this.presence = this.ear.listen(this.mix, TICK);
+    this.tune();
+    this.scatter();
+  }
+
+  /** Les sons épars : un oiseau, un choc à l'usine. Comme les nappes, ils se font plus rares et plus discrets quand on s'y est fait. */
   private scatter(): void {
     const live = this.live;
     if (!live) return;
-    const { birds, industry } = this.mix;
-    // En forêt, un chant toutes les deux secondes environ ; en lisière, de loin en loin.
-    if (birds > 0.05 && Math.random() < 0.24 * birds) {
+    const heard = this.heard;
+    const birds = this.mix.birds * heard.birds;
+    const industry = this.mix.industry * heard.industry;
+    // En forêt, un chant toutes les cinq secondes environ ; en lisière, de loin en loin.
+    if (birds > 0.05 && Math.random() < 0.09 * birds) {
       const song = SONGS[Math.floor(Math.random() * SONGS.length)];
-      birdsong(live.ctx, live.out, live.ctx.currentTime + 0.05, song, birds, Math.random);
+      birdsong(live.ctx, live.out, live.ctx.currentTime + 0.05, song, DECOR * birds, Math.random);
     }
-    if (industry > 0.1 && Math.random() < 0.09) clank(live.ctx, live.out, live.ctx.currentTime + 0.05, industry);
+    if (industry > 0.1 && Math.random() < 0.09 * heard.industry) clank(live.ctx, live.out, live.ctx.currentTime + 0.05, DECOR * industry);
   }
 
   get isEnabled(): boolean {
@@ -389,10 +432,23 @@ export class Sound {
     this.refresh();
   }
 
-  /** Règle l'ambiance ; le changement est progressif. */
+  /** Le volume choisi par le joueur, de 0 à 100. */
+  setVolume(volume: number): void {
+    this.volume = volume;
+    if (this.ctx && this.output) this.output.gain.setTargetAtTime(loudness(volume), this.ctx.currentTime, 0.03);
+  }
+
+  /** Ce que la situation fait entendre ; le changement est progressif. */
   setMix(mix: Mix): void {
     this.mix = mix;
-    this.ambience?.set(mix);
+    this.tune();
+  }
+
+  /** Une fenêtre s'ouvre : le décor passe derrière le temps de la lecture, et revient quand la dernière se ferme. */
+  setAside(aside: boolean): void {
+    if (aside === this.aside) return;
+    this.aside = aside;
+    this.tune();
   }
 
   play(cue: Cue): void {
@@ -418,11 +474,11 @@ export class Sound {
       // Navigateur sans Web Audio : le jeu reste muet, sans rien casser.
       if (!Context) return;
       this.ctx = new Context();
-      this.output = buildOutput(this.ctx).input;
+      this.output = buildOutput(this.ctx, this.volume).input;
       this.ambience = buildAmbience(this.ctx, this.output);
       // L'ambiance arrive en douceur.
-      this.ambience.set(SILENCE, 0);
-      this.ambience.set(this.mix, 2.5);
+      this.ambience.set(QUIET, 0);
+      this.tune(2.5);
     }
     if (this.ctx.state !== 'running') void this.ctx.resume();
   }

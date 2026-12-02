@@ -1179,6 +1179,28 @@ kbd {
   grid-column: 2;
 }
 
+/* Le volume, sous le réglage du son : son nom, le curseur, sa valeur. */
+.field .volume {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 3.5rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.volume input[type='range'] {
+  width: 100%;
+  /* Une cible assez haute pour le doigt, autour d'un curseur qui reste fin. */
+  height: 2rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.volume__value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 .noscript {
   margin: 2rem;
   padding: 1rem 1.25rem;

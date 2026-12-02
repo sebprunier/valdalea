@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mixOf, nearness, type Listening } from '../src/audio/mix';
+import { ASIDE, DECOR, dimmed, Ear, levelsOf, mixOf, nearness, SETTLE_AFTER, SETTLE_OVER, SETTLED, SILENCE, WHOLE, type Listening, type Mix } from '../src/audio/mix';
 import { SKIES } from '../src/render/weather';
 
 /** Sur les hauteurs, loin de tout : seul le temps qu'il fait s'entend. */
@@ -76,5 +76,127 @@ describe('ambiance sonore', () => {
     expect(nearness(0, 300)).toBe(1);
     expect(nearness(150, 300)).toBe(0.5);
     expect(nearness(900, 300)).toBe(0);
+  });
+});
+
+/** Fait écouter le même mélange pendant `seconds`, comme le jeu le fait, quelques fois par seconde. */
+function stay(ear: Ear, mix: Mix, seconds: number) {
+  let presence = ear.listen(mix, 0);
+  for (let t = 0; t < seconds; t += 0.5) presence = ear.listen(mix, 0.5);
+  return presence;
+}
+
+describe('l’oreille se fait à ce qui ne change pas', () => {
+  const rain: Mix = { ...SILENCE, rain: 0.6 };
+  const whole = SETTLE_AFTER + SETTLE_OVER;
+
+  it('entend d’abord tout, entier', () => {
+    const ear = new Ear();
+    expect(ear.listen(rain, 0)).toEqual(WHOLE);
+    expect(stay(ear, rain, SETTLE_AFTER - 1).rain).toBe(1);
+  });
+
+  it('laisse s’effacer peu à peu une nappe qui dure, jusqu’à un fond', () => {
+    const ear = new Ear();
+    const halfway = stay(ear, rain, SETTLE_AFTER + SETTLE_OVER / 2).rain;
+    expect(halfway).toBeLessThan(1);
+    expect(halfway).toBeGreaterThan(SETTLED);
+    expect(stay(ear, rain, whole).rain).toBeCloseTo(SETTLED);
+    // Elle ne disparaît jamais.
+    expect(stay(ear, rain, 600).rain).toBeCloseTo(SETTLED);
+  });
+
+  it('la fait revenir entière dès qu’on l’entend changer', () => {
+    const ear = new Ear();
+    stay(ear, rain, whole + 10);
+    expect(ear.listen({ ...rain, rain: 1 }, 0.5).rain).toBe(1);
+  });
+
+  it('ne réveille pas les autres : la pluie à laquelle on s’est fait ne revient pas parce qu’on arrive à la rivière', () => {
+    const ear = new Ear();
+    stay(ear, rain, whole + 10);
+    const atRiver = ear.listen({ ...rain, water: 0.35 }, 0.5);
+    expect(atRiver.water).toBe(1);
+    expect(atRiver.rain).toBeCloseTo(SETTLED);
+  });
+
+  it('ne se laisse pas tromper par un changement très lent : il finit par s’entendre', () => {
+    const ear = new Ear();
+    stay(ear, { ...SILENCE, water: 0.2 }, whole + 10);
+    // La rivière monte, centimètre par centimètre.
+    let presence = WHOLE;
+    let woken = false;
+    for (let water = 0.2; water <= 0.6; water += 0.01) {
+      presence = ear.listen({ ...SILENCE, water }, 0.5);
+      woken ||= presence.water === 1;
+    }
+    expect(woken).toBe(true);
+  });
+
+  it('n’use pas une nappe qui se tait : à son retour, on l’entend entière', () => {
+    const ear = new Ear();
+    stay(ear, SILENCE, 600);
+    // On arrive en lisière : les feuillages s'entendent à peine, mais entiers.
+    expect(ear.listen({ ...SILENCE, leaves: 0.05 }, 0.5).leaves).toBe(1);
+  });
+
+  it('oublie tout quand le son a été coupé', () => {
+    const ear = new Ear();
+    stay(ear, rain, whole + 10);
+    ear.forget();
+    expect(ear.listen(rain, 0.5)).toEqual(WHOLE);
+  });
+});
+
+describe('niveaux de l’ambiance', () => {
+  const sum = (levels: object): number => Object.values(levels).reduce((total: number, level) => total + (level as number), 0);
+  const storm: Mix = { ...SILENCE, rain: 1, wind: 0.55 };
+  const settled = dimmed(WHOLE, SETTLED);
+
+  it('ne fait rien entendre quand il n’y a rien à entendre', () => {
+    expect(sum(levelsOf(SILENCE))).toBe(0);
+  });
+
+  it('baisse le décor quand l’oreille s’y est faite, et encore pendant qu’on lit', () => {
+    const whole = levelsOf(storm);
+    const behind = levelsOf(storm, settled);
+    const reading = levelsOf(storm, dimmed(settled, ASIDE));
+    for (const source of ['patter', 'downpour', 'wind'] as const) {
+      expect(behind[source]).toBeCloseTo(whole[source] * SETTLED);
+      expect(reading[source]).toBeCloseTo(whole[source] * SETTLED * ASIDE);
+    }
+  });
+
+  it('garde au danger son niveau : le grondement de la crue et le feu ne passent pas au second plan', () => {
+    const flood: Mix = { ...storm, water: 1 };
+    const fire: Mix = { ...SILENCE, wind: 0.5, leaves: 1, fire: 1 };
+    const reading = dimmed(settled, ASIDE);
+    expect(levelsOf(flood, reading).rumble).toBe(levelsOf(flood).rumble);
+    expect(levelsOf(fire, reading).roar).toBe(levelsOf(fire).roar);
+    expect(levelsOf(fire, reading).sparks).toBe(levelsOf(fire).sparks);
+    // Le décor autour, lui, s'efface.
+    expect(levelsOf(flood, reading).patter).toBeLessThan(levelsOf(flood).patter);
+    expect(levelsOf(fire, reading).leaves).toBeLessThan(levelsOf(fire).leaves);
+  });
+
+  it('ne fait gronder la rivière que lorsqu’elle monte', () => {
+    const calm = hear({ height: 0 });
+    expect(levelsOf(calm).rumble).toBe(0);
+    expect(levelsOf(calm).depth).toBeGreaterThan(0);
+    const flood = hear({ sky: SKIES['forte-pluie'], height: 0, flood: 1.6 });
+    expect(levelsOf(flood).rumble).toBeGreaterThan(levelsOf(flood).stream);
+    // À son niveau normal, la rivière entière fait partie du décor.
+    expect(sum(levelsOf(calm, settled))).toBeCloseTo(sum(levelsOf(calm)) * SETTLED);
+  });
+
+  it('tient la pluie la plus forte sous la crue et sous le feu', () => {
+    const rain = levelsOf(storm);
+    expect(rain.patter + rain.downpour).toBeLessThan(levelsOf({ ...SILENCE, water: 1 }).rumble);
+    expect(rain.patter + rain.downpour).toBeLessThan(levelsOf({ ...SILENCE, fire: 1 }).roar);
+  });
+
+  it('tient tout le décor en retrait', () => {
+    expect(DECOR).toBeLessThan(1);
+    expect(levelsOf({ ...SILENCE, industry: 1 }).industry).toBeCloseTo(0.09 * DECOR);
   });
 });

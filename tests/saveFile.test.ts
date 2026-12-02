@@ -22,7 +22,7 @@ const context: LoadContext = {
 
 /** Une partie déjà avancée : des lieux, un geste, un kit, un badge marqué « nouveau », un indice, des réglages changés. */
 function played(): GameState {
-  let state = newGame({ x: 10, y: 20 }, { ...DEFAULT_SETTINGS, reducedMotion: true, hazardLayer: 'cavites', zoom: 3, sound: false, stick: true, stats: false });
+  let state = newGame({ x: 10, y: 20 }, { ...DEFAULT_SETTINGS, reducedMotion: true, hazardLayer: 'cavites', zoom: 3, sound: false, volume: 40, stick: true, stats: false });
   state = markVisited(markVisited(state, 'mairie'), 'ecole');
   state = movePlayer(state, { x: 42, y: 43 });
   state = { ...state, chapter: { ...state.chapter, phase: 'preparation', minutesLeft: 95, done: ['mairie-accueil', 'mairie-dicrim', 'maison-kit'] }, chapterId: 'automne', documents: ['dicrim'], seenVersion: '1.0.0-beta.1', guide: ['deplacer', 'ouvrir'] };
@@ -132,13 +132,13 @@ describe('partie dans un fichier', () => {
 });
 
 describe('partie reprise d’un fichier', () => {
-  const here = { ...DEFAULT_SETTINGS, reducedMotion: false, zoom: 1, sound: true, stick: false, stats: true, hazardLayer: 'inondation' };
+  const here = { ...DEFAULT_SETTINGS, reducedMotion: false, zoom: 1, sound: true, volume: 80, stick: false, stats: true, hazardLayer: 'inondation' };
 
   it('apporte la partie, et garde les réglages de ce navigateur', () => {
     const imported = played();
     const adopted = adoptGame(imported, here);
     expect({ ...adopted, settings: imported.settings }).toEqual(imported);
-    expect(adopted.settings).toMatchObject({ reducedMotion: false, zoom: 1, sound: true, stick: false });
+    expect(adopted.settings).toMatchObject({ reducedMotion: false, zoom: 1, sound: true, volume: 80, stick: false });
   });
 
   it('reprend la carte de risque posée sur le plan : elle tient à la partie', () => {
