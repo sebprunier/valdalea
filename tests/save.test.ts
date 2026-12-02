@@ -69,7 +69,7 @@ describe('sauvegarde', () => {
     expect(state?.visited).toEqual(['mairie']);
     expect(state?.chapter.phase).toBe('accueil');
     expect(state?.badges).toEqual([]);
-    expect(state?.settings).toEqual({ reducedMotion: true, hazardLayer: null, zoom: null, sound: true, stick: false, stats: true });
+    expect(state?.settings).toEqual({ reducedMotion: true, hazardLayer: null, zoom: null, sound: true, volume: 100, stick: false, stats: true });
   });
 
   it('nettoie un chapitre sauvegardé : actions, réponses et badges inconnus sont écartés', () => {
@@ -201,6 +201,27 @@ describe('sauvegarde', () => {
     // Le réglage survit à l'enregistrement.
     saveGame(storage, newGame({ x: 1, y: 1 }, { ...DEFAULT_SETTINGS, stick: true }));
     expect(loadGame(storage, context)?.settings.stick).toBe(true);
+  });
+
+  it('garde le volume choisi ; il est au plus fort tant que le joueur ne l’a pas baissé, y compris dans une partie d’avant ce réglage', () => {
+    const storage = memoryStorage();
+    const write = (settings: object) => storage.setItem(SAVE_KEY, JSON.stringify({ version: 3, player: { x: 5, y: 5 }, settings }));
+    write({});
+    expect(loadGame(storage, context)?.settings.volume).toBe(100);
+    write({ volume: 40 });
+    expect(loadGame(storage, context)?.settings.volume).toBe(40);
+    // Hors des paliers ou des bornes : ramené au palier le plus proche. Couper le son, c'est l'autre réglage.
+    for (const [written, read] of [[44, 40], [0, 10], [-20, 10], [250, 100]]) {
+      write({ volume: written });
+      expect(loadGame(storage, context)?.settings.volume, String(written)).toBe(read);
+    }
+    for (const written of ['fort', null, Number.NaN, true]) {
+      write({ volume: written });
+      expect(loadGame(storage, context)?.settings.volume, String(written)).toBe(100);
+    }
+    // Le réglage survit à l'enregistrement.
+    saveGame(storage, newGame({ x: 1, y: 1 }, { ...DEFAULT_SETTINGS, volume: 30 }));
+    expect(loadGame(storage, context)?.settings.volume).toBe(30);
   });
 
   it('reprend la découverte guidée où elle en était ; une partie d’avant elle ne la voit pas d’office', () => {

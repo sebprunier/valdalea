@@ -8,7 +8,7 @@ import { SOURCES, type Bulletin, type VigilanceLevel } from '../content/model';
 import { PLACE_TEXTS } from '../content/places';
 import type { Assessment } from '../core/chapter';
 import { distance, type Vec } from '../core/geometry';
-import { FRESH_KINDS, freshOf, NEWS_IDS, type FreshKind, type GameState, type NewsId } from '../core/state';
+import { FRESH_KINDS, freshOf, NEWS_IDS, VOLUME_STEP, type FreshKind, type GameState, type NewsId } from '../core/state';
 import { RISK_NAMES } from '../render/riskmap';
 import { RISK_IDS, type Commune, type Place, type RiskId } from '../world/model';
 import { contactLink, feedbackBox } from './avis';
@@ -87,6 +87,9 @@ export interface PhoneDeps {
   statsRefusedByBrowser: boolean;
   isSoundOn(): boolean;
   setSound(on: boolean): void;
+  /** Le volume du son, de `VOLUME_STEP` à 100. Le régler fait entendre le téléphone, au volume choisi. */
+  volume(): number;
+  setVolume(volume: number): void;
   /** Le joueur demande à rejouer le chapitre en cours ; renvoie vrai s'il a confirmé. */
   replayChapter(): Promise<boolean>;
   /** Le joueur demande à tout recommencer ; renvoie vrai si la partie a bien été remise à zéro. */
@@ -610,7 +613,22 @@ export function createPhone(deps: PhoneDeps): Phone {
   const motion = h('input', { type: 'checkbox', id: 'reglage-animations' });
   motion.addEventListener('change', () => deps.setReducedMotion(motion.checked));
   const soundBox = h('input', { type: 'checkbox', id: 'reglage-son' });
-  soundBox.addEventListener('change', () => deps.setSound(soundBox.checked));
+  // Le volume : un curseur, que les flèches du clavier déplacent d'un palier. Sa valeur est écrite à côté, et
+  // dite par le curseur lui-même aux lecteurs d'écran.
+  const volume = h('input', { type: 'range', id: 'reglage-volume', min: String(VOLUME_STEP), max: '100', step: String(VOLUME_STEP) });
+  const volumeText = h('span', { class: 'volume__value', 'aria-hidden': 'true' });
+  function showVolume(value: number): void {
+    const text = `${value}\u00a0%`;
+    volume.setAttribute('aria-valuetext', text);
+    volumeText.textContent = text;
+  }
+  volume.addEventListener('input', () => showVolume(Number(volume.value)));
+  volume.addEventListener('change', () => deps.setVolume(Number(volume.value)));
+  soundBox.addEventListener('change', () => {
+    deps.setSound(soundBox.checked);
+    // Son coupé : il n'y a plus de volume à régler.
+    volume.disabled = !soundBox.checked;
+  });
   const statsBox = h('input', { type: 'checkbox', id: 'reglage-mesure' });
   statsBox.addEventListener('change', () => deps.setStats(statsBox.checked));
   const statsField = h(
@@ -676,6 +694,7 @@ export function createPhone(deps: PhoneDeps): Phone {
       soundBox,
       h('label', { for: 'reglage-son' }, 'Son du jeu'),
       h('p', { class: 'fine-print' }, "Ambiance (pluie, rivière, forêt…) et signaux du récit. Tout ce que dit le son est aussi écrit à l'écran. Le signal d'alerte est inventé : ce n'est pas le vrai signal de FR-Alert."),
+      h('div', { class: 'volume' }, h('label', { for: 'reglage-volume' }, 'Volume'), volume, volumeText),
     ),
     stickField,
     statsField,
@@ -818,6 +837,9 @@ export function createPhone(deps: PhoneDeps): Phone {
     reglages: () => {
       motion.checked = deps.isReducedMotion();
       soundBox.checked = deps.isSoundOn();
+      volume.value = String(deps.volume());
+      volume.disabled = !soundBox.checked;
+      showVolume(deps.volume());
       stickBox.checked = deps.isStickShown();
       statsBox.checked = deps.isStatsOn();
       stickField.hidden = !isTouchScreen();

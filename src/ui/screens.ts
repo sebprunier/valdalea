@@ -105,7 +105,7 @@ export function createStartDialog(options: StartOptions): DialogHandle {
     { class: 'field' },
     sound,
     h('label', { for: 'accueil-son' }, 'Jouer avec le son'),
-    h('p', { class: 'fine-print' }, "Une ambiance (pluie, rivière, forêt…) et quelques signaux. Le bouton en haut à droite de l'écran coupe le son à tout moment."),
+    h('p', { class: 'fine-print' }, "Une ambiance (pluie, rivière, forêt…) et quelques signaux. Le bouton en haut à droite de l'écran coupe le son à tout moment ; son volume se règle dans le téléphone."),
   );
 
   dialog.body.append(
@@ -224,7 +224,7 @@ export function createHelpDialog(deps: { replayGuide(): void }): DialogHandle {
     h(
       'p',
       null,
-      "Le jeu fait entendre une ambiance, selon le temps qu'il fait et l'endroit où vous êtes (la pluie, la rivière, la forêt, l'usine), et quelques signaux : le téléphone qui vibre, l'alerte, une cloche quand le temps presse. Tout ce que dit le son est aussi écrit à l'écran. Le bouton en haut à droite le coupe à tout moment ; le réglage se retrouve dans le téléphone. Le signal d'alerte du jeu est inventé : ce n'est pas le vrai signal de FR-Alert.",
+      "Le jeu fait entendre une ambiance, selon le temps qu'il fait et l'endroit où vous êtes (la pluie, la rivière, la forêt, l'usine), et quelques signaux : le téléphone qui vibre, l'alerte, une cloche quand le temps presse. Tout ce que dit le son est aussi écrit à l'écran. L'ambiance reste un fond : elle s'efface pendant que vous lisez, et quand elle ne change pas. Le bouton en haut à droite coupe le son à tout moment ; ce réglage se retrouve dans le téléphone (Paramètres, puis Réglages), avec le volume. Le signal d'alerte du jeu est inventé : ce n'est pas le vrai signal de FR-Alert.",
     ),
     h('h3', null, 'Quitter le jeu'),
     h(

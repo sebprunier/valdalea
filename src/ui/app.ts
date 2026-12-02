@@ -21,7 +21,7 @@ import {
   type Chapter,
   type Phase,
 } from '../core/chapter';
-import { DEFAULT_SETTINGS, markVisited, newGame, newsSeen, OFF_CHAPTER, onlyNews, openedIn, withAsset, withBadges, withChapter, withDocuments, withFresh, withNews, withoutNews, withRecord, withResult, type GameState, type NewsId } from '../core/state';
+import { clampVolume, DEFAULT_SETTINGS, markVisited, newGame, newsSeen, OFF_CHAPTER, onlyNews, openedIn, withAsset, withBadges, withChapter, withDocuments, withFresh, withNews, withoutNews, withRecord, withResult, type GameState, type NewsId } from '../core/state';
 import { distToPolygon, type Vec } from '../core/geometry';
 import type { LoadContext } from '../core/save';
 import { adoptGame, readGameFile } from '../core/saveFile';
@@ -128,6 +128,8 @@ export function createUi(deps: UiDeps): Ui {
   onModalChange((anyOpen) => {
     modalOpen = anyOpen;
     game.setPaused(anyOpen);
+    // On lit : le décor sonore passe derrière.
+    sound.setAside(anyOpen);
     showGuide();
   });
 
@@ -303,6 +305,15 @@ export function createUi(deps: UiDeps): Ui {
   /** Active ou coupe le son. Le réglage est enregistré avec la partie. */
   function setSound(on: boolean): void {
     store.update((state) => (state.settings.sound === on ? state : { ...state, settings: { ...state.settings, sound: on } }));
+  }
+
+  /** Règle le volume, et fait entendre le téléphone à ce volume : le joueur sait ce qu'il vient de choisir. */
+  function setVolume(volume: number): void {
+    const chosen = clampVolume(volume);
+    if (chosen === store.get().settings.volume) return;
+    // Le changement d'état règle le son (voir `sync`) : le téléphone vibre déjà au nouveau volume.
+    store.update((state) => ({ ...state, settings: { ...state.settings, volume: chosen } }));
+    sound.play('message');
   }
 
   function setLayer(risk: RiskId | null): void {
@@ -532,8 +543,8 @@ export function createUi(deps: UiDeps): Ui {
       confirmLabel: 'Tout recommencer',
     });
     if (confirmed) {
-      const { reducedMotion, zoom, sound: soundOn, stick, stats } = store.get().settings;
-      store.update(() => openedIn(newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn, stick, stats }), CURRENT_VERSION, true));
+      const { reducedMotion, zoom, sound: soundOn, volume, stick, stats } = store.get().settings;
+      store.update(() => openedIn(newGame(commune.spawn, { ...DEFAULT_SETTINGS, reducedMotion, zoom, sound: soundOn, volume, stick, stats }), CURRENT_VERSION, true));
       showHazard(0, true);
       game.setFocus(null);
       game.moveTo(commune.spawn);
@@ -664,6 +675,8 @@ export function createUi(deps: UiDeps): Ui {
     statsRefusedByBrowser: deps.stats.refusedByBrowser,
     isSoundOn: () => store.get().settings.sound,
     setSound,
+    volume: () => store.get().settings.volume,
+    setVolume,
     replayChapter,
     restart,
     saveToFile: () => downloadGame(store.get()),
@@ -787,6 +800,7 @@ export function createUi(deps: UiDeps): Ui {
   let shownPhase: Phase | null = null;
   let shownSky: SkyId | null = null;
   let shownSound: boolean | null = null;
+  let shownVolume: number | null = null;
 
   /** Reporte l'état du jeu sur la barre et sur la carte. Appelé à chaque changement. */
   function sync(): void {
@@ -825,6 +839,11 @@ export function createUi(deps: UiDeps): Ui {
       sound.setEnabled(soundOn);
       soundButton.setAttribute('aria-pressed', String(soundOn));
       soundIcon.replaceChildren(icon(soundOn ? 'son' : 'muet'));
+    }
+    // Le volume, quand il vient d'ailleurs que du réglage : une partie reprise, une partie recommencée.
+    if (state.settings.volume !== shownVolume) {
+      shownVolume = state.settings.volume;
+      sound.setVolume(shownVolume);
     }
     sound.setMix(
       mixOf({

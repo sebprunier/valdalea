@@ -93,7 +93,7 @@ const game = new Game({
 // Le zoom choisi lors d'une partie précédente est repris avant que l'interface n'existe : rien n'est annoncé.
 game.setZoom(store.get().settings.zoom ?? DEFAULT_ZOOM);
 const weather = new WeatherLayer(requireElement<HTMLCanvasElement>('weather'));
-const sound = new Sound(store.get().settings.sound);
+const sound = new Sound(store.get().settings.sound, store.get().settings.volume);
 
 // ------------------------------------------------------- Animations réduites
 const systemMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

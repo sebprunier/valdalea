@@ -1,4 +1,4 @@
-import type { Mix } from './mix';
+import { levelsOf, WHOLE, type Mix, type Presence } from './mix';
 import { mulberry32 } from '../core/rng';
 import { birdsong, buildAmbience, buildOutput, playCue, SONGS, toll, type Cue } from './sound';
 
@@ -31,7 +31,8 @@ async function measure(seconds: number, build: (ctx: OfflineAudioContext, out: A
 
 export const soundLab = {
   cue: (cue: Cue): Promise<Level> => measure(cue === 'sirene' ? 6 : 3, (ctx, out) => void playCue(ctx, out, cue, 0.05)),
-  ambience: (mix: Mix): Promise<Level> => measure(6, (ctx, out) => buildAmbience(ctx, out).set(mix, 0)),
+  /** Une ambiance, entière ou telle qu'on l'entend quand elle est passée au second plan (voir `Ear` et `dimmed`). */
+  ambience: (mix: Mix, presence: Presence = WHOLE): Promise<Level> => measure(6, (ctx, out) => buildAmbience(ctx, out).set(levelsOf(mix, presence), 0)),
   /** Les trois chants d'oiseaux, à la suite, au plus près de la forêt. */
   birds: (): Promise<Level> =>
     measure(6, (ctx, out) => {
