@@ -1,0 +1,46 @@
+# Chaque semaine, vérifie que les pages officielles citées par le jeu répondent toujours (scripts/verifier-liens.mjs).
+# Une page disparue (404, 410) ouvre une issue, ou complète celle qui est déjà ouverte ; une page qui ne répond pas
+# pour l'instant (site indisponible, refus des lectures automatiques) n'est que notée dans le résumé de l'exécution.
+name: Vérifier les sources officielles
+
+on:
+  schedule:
+    # Le lundi, à 6 h (UTC).
+    - cron: '0 6 * * 1'
+  # Et à la main, depuis l'onglet Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verifier:
+    name: Sources officielles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Le script n'a besoin que de Node et de curl : pas de dépendances à installer.
+      # Une page qui ne répond pas fait échouer le script ; c'est le compte rendu qui décide de la suite.
+      - name: Vérifier
+        id: verifier
+        continue-on-error: true
+        run: node scripts/verifier-liens.mjs --rapport rapport.md
+      - name: Résumé
+        if: always()
+        run: cat rapport.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Signaler les pages disparues
+        if: steps.verifier.outputs.disparues != '' && steps.verifier.outputs.disparues != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titre="Sources officielles : des pages citées par le jeu ont disparu"
+          numero=$(gh issue list --state open --search "\"$titre\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$numero" ]; then
+            gh issue comment "$numero" --body-file rapport.md
+          else
+            gh issue create --title "$titre" --body-file rapport.md --label bug
+          fi
