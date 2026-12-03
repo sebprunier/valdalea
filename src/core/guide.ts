@@ -1,13 +1,13 @@
 /**
  * La découverte guidée du jeu, au fil du prologue : quelques étapes courtes, chacune validée par le geste qu'elle
- * montre (se déplacer, ouvrir un lieu, ouvrir le téléphone, ouvrir le carnet de mission), jamais par un bouton
+ * montre (se déplacer, ouvrir un lieu, ouvrir le carnet de mission, ouvrir le téléphone), jamais par un bouton
  * « Suivant ». Le joueur peut la passer à tout moment, et la revoir depuis l'aide.
  *
  * Ici, seulement l'enchaînement des étapes : ce que chacune dit et montre est dans `ui/guide`. Sans DOM.
  */
 
 /** Les étapes, dans l'ordre où elles se présentent à une nouvelle partie. */
-export const GUIDE_STEPS = ['deplacer', 'ouvrir', 'telephone', 'mission'] as const;
+export const GUIDE_STEPS = ['deplacer', 'ouvrir', 'mission', 'telephone'] as const;
 export type GuideStep = (typeof GUIDE_STEPS)[number];
 
 /**
@@ -20,7 +20,7 @@ export type GuideProgress = GuideStep[] | null;
 export interface GuideFacts {
   /** Le prologue est fini : le maire rencontré, le DICRIM lu. */
   prologueDone: boolean;
-  /** Un chapitre est en cours, avec des gestes à accomplir : le carnet de mission a quelque chose à dire. */
+  /** Un chapitre est en cours, avec des gestes à accomplir. */
   underway: boolean;
 }
 
@@ -37,12 +37,14 @@ function eligible(step: GuideStep, done: readonly GuideStep[], facts: GuideFacts
     // On ouvre un lieu après s'en être approché.
     case 'ouvrir':
       return done.includes('deplacer');
+    // Le carnet de mission dit où aller : il vient juste après le premier lieu ouvert, car ce n'est pas toujours la
+    // mairie (le pont, juste à côté, n'a rien à proposer pendant le prologue). Pendant le prologue, donc, ou dans un
+    // chapitre ; pas entre les deux, quand il n'y a qu'un chapitre à choisir : c'est alors le tour du téléphone.
+    case 'mission':
+      return !facts.prologueDone || facts.underway;
     // Le téléphone sert à choisir son premier chapitre : pas avant la fin du prologue.
     case 'telephone':
       return facts.prologueDone;
-    // Le carnet de mission prend son sens quand il y a plusieurs gestes à faire : dans un chapitre.
-    case 'mission':
-      return facts.underway;
   }
 }
 

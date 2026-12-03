@@ -12,18 +12,24 @@ describe('découverte guidée', () => {
   it('enchaîne ses étapes au fil du prologue, chacune validée par son geste', () => {
     expect(guideStep(newGuide(), prologue)).toBe('deplacer');
     expect(guideStep(after('deplacer'), prologue)).toBe('ouvrir');
+    // Un premier lieu ouvert, qui n'est pas toujours la mairie : le carnet de mission dit où aller.
+    expect(guideStep(after('deplacer', 'ouvrir'), prologue)).toBe('mission');
     // Le maire rencontré, le DICRIM lu : le téléphone, pour choisir son premier chapitre.
-    expect(guideStep(after('deplacer', 'ouvrir'), choosing)).toBe('telephone');
-    // Le chapitre commencé : le carnet de mission.
-    expect(guideStep(after('deplacer', 'ouvrir', 'telephone'), inChapter)).toBe('mission');
-    expect(after('deplacer', 'ouvrir', 'telephone', 'mission')).toBeNull();
+    expect(guideStep(after('deplacer', 'ouvrir', 'mission'), choosing)).toBe('telephone');
+    expect(after('deplacer', 'ouvrir', 'mission', 'telephone')).toBeNull();
   });
 
-  it("n'a rien à montrer tant que la suite n'a pas de sens : le téléphone avant la fin du prologue, le carnet hors chapitre", () => {
-    expect(guideStep(after('deplacer', 'ouvrir'), prologue)).toBeNull();
-    expect(guideStep(after('deplacer', 'ouvrir', 'telephone'), choosing)).toBeNull();
+  it("n'a rien à montrer tant que la suite n'a pas de sens : le téléphone avant la fin du prologue", () => {
+    expect(guideStep(after('deplacer', 'ouvrir', 'mission'), prologue)).toBeNull();
     // Rien à montrer pour l'instant n'est pas « terminée » : la suite viendra.
-    expect(after('deplacer', 'ouvrir', 'telephone')).not.toBeNull();
+    expect(after('deplacer', 'ouvrir', 'mission')).not.toBeNull();
+  });
+
+  it('le prologue fini sans avoir ouvert le carnet : le téléphone d’abord, pour choisir un chapitre, puis le carnet', () => {
+    expect(guideStep(after('deplacer', 'ouvrir'), choosing)).toBe('telephone');
+    expect(guideStep(after('deplacer', 'ouvrir', 'telephone'), choosing)).toBeNull();
+    expect(guideStep(after('deplacer', 'ouvrir', 'telephone'), inChapter)).toBe('mission');
+    expect(after('deplacer', 'ouvrir', 'telephone', 'mission')).toBeNull();
   });
 
   it('ne montre pas ce que le joueur a déjà fait de lui-même', () => {
@@ -38,6 +44,7 @@ describe('découverte guidée', () => {
 
   it('garde les étapes faites dans leur ordre, sans doublon', () => {
     expect(after('telephone', 'deplacer', 'telephone')).toEqual(['deplacer', 'telephone']);
+    expect(after('telephone', 'mission')).toEqual(['mission', 'telephone']);
     const progress = after('deplacer');
     expect(guideDid(progress, 'deplacer')).toBe(progress);
   });
