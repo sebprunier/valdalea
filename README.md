@@ -132,7 +132,7 @@ L'accueil et les pages hors du jeu portent le même **en-tête** et le même **p
 
 Chaque page, et le jeu, a aussi son **aperçu de partage** (Open Graph, et la grande image pour X), posé à la construction à la place d'un repère (`<!--site:apercu-->`) : il reprend le titre, la description et l'adresse canonique de la page, avec l'image `apercu.png`. Une page à qui l'un des trois manque ne se construit pas.
 
-La page où l'on est y est marquée (`aria-current`). La mention de la préversion et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le jeu, lui, garde sa propre barre.
+La page où l'on est y est marquée (`aria-current`). La mention de la préversion et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le guide lui-même n'est construit que pendant une préversion (`publishedPages`, dans `src/site/layout.ts`) : il ne parle qu'aux testeurs, et une version publiée ne le met pas en ligne ; le jeu n'y renvoie, lui aussi, que pendant une préversion. Un test vérifie que chaque lien d'une page mène à une page publiée. Le jeu, lui, garde sa propre barre.
 
 Pour les moteurs de recherche, la construction écrit aussi `sitemap.xml`, le plan du site, et `robots.txt`, qui laisse tout explorer et mène au plan (`src/site/sitemap.ts`). Le plan part de la même liste de pages, à leurs adresses canoniques : le guide du testeur n'y figure que pendant une préversion, comme le lien du menu ; la page de tournage, jamais.
 

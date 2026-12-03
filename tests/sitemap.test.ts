@@ -13,15 +13,16 @@ const published = Object.values(config.build?.rollupOptions?.input as Record<str
 });
 
 describe('plan du site', () => {
-  it('donne toutes les pages publiées, à leur adresse canonique, pendant une préversion', () => {
+  it('donne toutes les pages publiées, à leur adresse canonique', () => {
     expect(published.every((page) => page.canonical)).toBe(true);
-    expect([...sitemapUrls(true)].sort()).toEqual(published.map((page) => page.canonical).sort());
+    expect([...sitemapUrls()].sort()).toEqual(published.map((page) => page.canonical).sort());
   });
 
-  it('ne donne plus le guide du testeur une fois la version publiée, comme le menu', () => {
-    const urls = sitemapUrls(false);
-    expect(urls).not.toContain(`${CREDITS.site}/${CREDITS.pages.guide.path}`);
-    expect(urls).toHaveLength(published.length - 1);
+  it('donne le guide du testeur pendant une préversion seulement, la seule où il est publié', () => {
+    const guide = `${CREDITS.site}/${CREDITS.pages.guide.path}`;
+    expect(sitemapUrls(true)).toContain(guide);
+    expect(sitemapUrls(false)).not.toContain(guide);
+    expect(sitemapUrls(false)).toHaveLength(sitemapUrls(true).length - 1);
   });
 
   it('commence par l’accueil, puis le jeu', () => {
@@ -29,7 +30,7 @@ describe('plan du site', () => {
   });
 
   it('est un plan au format des moteurs de recherche, sans la page de tournage', () => {
-    const xml = sitemapXml(true);
+    const xml = sitemapXml();
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
     expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
     expect(xml.match(/<loc>/g)).toHaveLength(published.length);

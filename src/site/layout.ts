@@ -23,6 +23,15 @@ export const PREVIEW_MARK = '<!--site:apercu-->';
 /** L'image d'aperçu de partage, la même pour toutes les pages (`public/apercu.png`), et ses dimensions. */
 export const PREVIEW_IMAGE = { url: `${CREDITS.site}/apercu.png`, file: 'public/apercu.png', width: 1280, height: 640 };
 
+/**
+ * Les pages publiées : toutes, sauf le guide du testeur hors préversion. Il ne parle qu'aux testeurs (ce qu'il faut
+ * essayer avant la sortie, les problèmes connus) : une version publiée ne le construit pas, et rien n'y mène ; il
+ * revient avec la préversion suivante.
+ */
+export function publishedPages(prerelease = PRERELEASE): SitePage[] {
+  return (Object.keys(CREDITS.pages) as SitePage[]).filter((page) => prerelease || page !== 'guide');
+}
+
 /** Le fichier de chaque page, depuis la racine du site : « guide-du-testeur/index.html ». */
 export const pageFile = (page: SitePage): string => `${CREDITS.pages[page].path}index.html`;
 export const GAME_FILE = `${CREDITS.gamePath}index.html`;

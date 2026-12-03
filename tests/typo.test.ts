@@ -58,7 +58,9 @@ describe('espaces insécables des pages', () => {
   });
 
   it('toutes les pages du site passent par là à la construction', () => {
-    expect(Object.keys(pages).map((path) => path.replace('../', '')).sort()).toEqual(Object.values(config.build?.rollupOptions?.input as Record<string, string>).sort());
+    // Chaque page construite est lue ici (le guide du testeur aussi, qui n'est construit que pendant une préversion).
+    const read = Object.keys(pages).map((path) => path.replace('../', ''));
+    for (const file of Object.values(config.build?.rollupOptions?.input as Record<string, string>)) expect(read, file).toContain(file);
     expect(config.plugins?.flat().some((plugin) => plugin && 'name' in plugin && plugin.name === 'espaces-insecables')).toBe(true);
   });
 });

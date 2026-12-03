@@ -4,7 +4,8 @@
     "nom": "Préversion 3",
     "date": null,
     "changements": [
-      "Un début de partie plus léger : la découverte en quatre étapes laisse place à une seule consigne, pour se déplacer. Le reste se découvre en jouant : la barre « Mission » dit toujours quoi faire."
+      "Un début de partie plus léger : la découverte en quatre étapes laisse place à une seule consigne, pour se déplacer. Le reste se découvre en jouant : la barre « Mission » dit toujours quoi faire.",
+      "Dans le téléphone, « Votre avis » permet aussi d'ouvrir un ticket sur GitHub, et l'aide dit quand le navigateur peut effacer votre partie."
     ]
   },
   {

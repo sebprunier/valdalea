@@ -1,6 +1,6 @@
 import { CHAPTERS, findChapter, type BadgeInfo, type ChapterInfo } from '../content/chapitres';
 import { CREDITS } from '../content/credits';
-import { CURRENT_VERSION, currentRelease, formatReleaseDate, RELEASES } from '../content/nouveautes';
+import { CURRENT_VERSION, currentRelease, formatReleaseDate, PRERELEASE, RELEASES } from '../content/nouveautes';
 import { VIGILANCE_SCALE } from '../content/inondation';
 import { LEXICON } from '../content/lexique';
 import type { DocumentInfo } from '../content/documents';
@@ -745,7 +745,9 @@ export function createPhone(deps: PhoneDeps): Phone {
     h('p', { class: 'lead' }, 'Une remarque, un problème, une idée ?'),
     h('p', null, 'Écrivez à l’auteur du jeu : ', contactLink(), '. Ce qui vous a plu, ce qui vous a gêné ou bloqué, ce qui vous a semblé faux : tout aide à améliorer le jeu.'),
     h('p', null, 'Pour un problème, vous pouvez joindre votre partie à votre message : dans Paramètres puis Réglages, «\u00a0Enregistrer dans un fichier\u00a0». Le fichier ne contient que l’état de la partie.'),
-    h('p', null, 'Le ', newTabLink(CREDITS.pages.guide.label.toLowerCase(), CREDITS.pages.guide.url), ' dit quoi essayer avant la sortie du jeu, ce qu’il est utile de signaler, et les problèmes déjà connus.'),
+    h('p', null, 'Vous avez un compte GitHub ? Vous pouvez aussi ', newTabLink('ouvrir un ticket', `${CREDITS.repository}/issues`), '.'),
+    // Le guide du testeur n'est publié que pendant une préversion (voir site/layout).
+    PRERELEASE && h('p', null, 'Le ', newTabLink(CREDITS.pages.guide.label.toLowerCase(), CREDITS.pages.guide.url), ' dit quoi essayer avant la sortie du jeu, ce qu’il est utile de signaler, et les problèmes déjà connus.'),
   );
 
   // ---------------------------------------------------------------- À propos

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAPTERS, LATER } from '../src/content/chapitres';
 import { CREDITS } from '../src/content/credits';
 import { CURRENT_VERSION, currentRelease } from '../src/content/nouveautes';
-import { emblemFile, FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, PREVIEW_IMAGE, PREVIEW_MARK, sharePreview, siteFooter, siteHeader, sitePageOf, type SitePage } from '../src/site/layout';
+import { emblemFile, FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, PREVIEW_IMAGE, publishedPages, PREVIEW_MARK, sharePreview, siteFooter, siteHeader, sitePageOf, type SitePage } from '../src/site/layout';
 import SOURCES from '../src/content/sources.json';
 import config from '../vite.config';
 
@@ -38,7 +38,8 @@ describe('adresses du site', () => {
     expect(input).toEqual({
       jeu: 'jouer/index.html',
       accueil: 'index.html',
-      'guide-du-testeur': 'guide-du-testeur/index.html',
+      // Le guide du testeur, seulement pendant une préversion.
+      ...(BETA ? { 'guide-du-testeur': 'guide-du-testeur/index.html' } : {}),
       'communes-et-enseignants': 'communes-et-enseignants/index.html',
       presse: 'presse/index.html',
       'mentions-legales': 'mentions-legales/index.html',
@@ -68,16 +69,22 @@ describe('adresses du site', () => {
     for (const page of PAGES) expect(CREDITS.pages[page].url, page).toBe(`../${CREDITS.pages[page].path}`);
   });
 
-  it('les liens d’une page vers une autre partent du bon dossier', () => {
+  it('publie le guide du testeur pendant une préversion seulement', () => {
+    expect(publishedPages(true)).toEqual(PAGES);
+    expect(publishedPages(false)).toEqual(PAGES.filter((page) => page !== 'guide'));
+    expect(publishedPages()).toEqual(publishedPages(BETA));
+  });
+
+  it('les liens d’une page vers une autre partent du bon dossier, et mènent à une page publiée', () => {
     // De l'accueil : « ./ » ; des autres pages, un dossier plus bas : « ../ ».
-    for (const page of PAGES) {
+    for (const page of publishedPages()) {
       const prefix = page === 'home' ? './' : '../';
       const internal = links(published[page]).filter((url) => !/^(https?:|mailto:|#)/.test(url));
       expect(internal.length, page).toBeGreaterThan(4);
       for (const url of internal) expect(url.startsWith(prefix), `${page} : ${url}`).toBe(true);
       // Et chacun mène à une page qui existe.
       // Les pages du site, et les fichiers du kit presse, à télécharger.
-      const known = new Set([prefix, `${prefix}${CREDITS.gamePath}`, ...PAGES.map((to) => `${prefix}${CREDITS.pages[to].path}`), ...PRESS_FILES.map((file) => `${prefix}${CREDITS.pages.press.path}${file}`)]);
+      const known = new Set([prefix, `${prefix}${CREDITS.gamePath}`, ...publishedPages().map((to) => `${prefix}${CREDITS.pages[to].path}`), ...PRESS_FILES.map((file) => `${prefix}${CREDITS.pages.press.path}${file}`)]);
       for (const url of internal) expect(known.has(url.replace(/#.*$/, '')), `${page} : ${url}`).toBe(true);
     }
   });
@@ -274,7 +281,7 @@ describe('page d’accueil', () => {
 
   it('mène aux autres pages, par son texte aussi', () => {
     const content = block(home, 'main');
-    for (const url of ['./guide-du-testeur/', './communes-et-enseignants/', './accessibilite/', './mentions-legales/#donnees']) expect(links(content)).toContain(url);
+    for (const url of [...(BETA ? ['./guide-du-testeur/'] : []), './communes-et-enseignants/', './accessibilite/', './mentions-legales/#donnees']) expect(links(content)).toContain(url);
   });
 
   it('pendant la bêta, le dit et mène au guide du testeur ; à la sortie, cette partie est à retirer', () => {

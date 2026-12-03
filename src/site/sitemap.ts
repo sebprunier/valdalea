@@ -1,7 +1,7 @@
 // Ce module est lu aussi par la configuration de Vite, que Node charge tel quel : ses imports portent leur extension.
 import { CREDITS } from '../content/credits.ts';
 import { PRERELEASE } from '../content/nouveautes.ts';
-import type { SitePage } from './layout.ts';
+import { publishedPages } from './layout.ts';
 
 /**
  * Ce que le site dit aux moteurs de recherche : le plan du site (`sitemap.xml`), et `robots.txt`, qui laisse tout
@@ -10,11 +10,11 @@ import type { SitePage } from './layout.ts';
  */
 
 /**
- * Les adresses du plan du site : l'accueil, le jeu, et les pages qui se lisent sans lancer de partie. Le guide du
- * testeur n'y est que pendant une préversion, comme le lien qui y mène depuis le menu.
+ * Les adresses du plan du site : l'accueil, le jeu, et les pages publiées qui se lisent sans lancer de partie. Le
+ * guide du testeur n'y est que pendant une préversion, la seule où il est publié.
  */
 export function sitemapUrls(prerelease = PRERELEASE): string[] {
-  const pages = (Object.keys(CREDITS.pages) as SitePage[]).filter((page) => prerelease || page !== 'guide');
+  const pages = publishedPages(prerelease);
   const paths = [CREDITS.pages.home.path, CREDITS.gamePath, ...pages.filter((page) => page !== 'home').map((page) => CREDITS.pages[page].path)];
   return paths.map((path) => `${CREDITS.site}/${path}`);
 }
