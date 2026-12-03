@@ -278,3 +278,37 @@ a:hover {
 .site-footer__fine {
   color: var(--ink-soft);
 }
+
+/* -------------------------------------------------------------- Kit presse */
+
+/* Les images du jeu, la vidéo et le blason, à la largeur du texte ; chacun se télécharge en entier. */
+.press-shot {
+  margin: 1.25rem 0 1.75rem;
+}
+
+.press-shot img,
+.press-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.press-shot figcaption {
+  margin-top: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.press-video {
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+}
+
+.press-emblem {
+  display: block;
+  width: 7.5rem;
+  height: auto;
+  margin: 0.5rem 0 1rem;
+}

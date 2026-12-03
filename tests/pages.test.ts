@@ -2,21 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { CHAPTERS, LATER } from '../src/content/chapitres';
 import { CREDITS } from '../src/content/credits';
 import { CURRENT_VERSION, currentRelease } from '../src/content/nouveautes';
-import { FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, siteFooter, siteHeader, sitePageOf, type SitePage } from '../src/site/layout';
+import { emblemFile, FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, siteFooter, siteHeader, sitePageOf, type SitePage } from '../src/site/layout';
+import SOURCES from '../src/content/sources.json';
 import config from '../vite.config';
 
 // Les pages du site, telles qu'elles sont écrites : l'accueil, le jeu, et celles qui se lisent sans lancer de partie.
-const sources = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../guide-du-testeur/index.html', '../communes-et-enseignants/index.html', '../mentions-legales/index.html', '../accessibilite/index.html'], {
+const sources = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../guide-du-testeur/index.html', '../communes-et-enseignants/index.html', '../presse/index.html', '../mentions-legales/index.html', '../accessibilite/index.html'], {
   query: '?raw',
   import: 'default',
   eager: true,
 });
 const source = (file: string): string => sources[`../${file}`];
+/** Les fichiers du kit presse, publiés tels quels (public/presse/), et le blason tel qu'il y est écrit. */
+const PRESS_FILES = Object.keys(import.meta.glob('../public/presse/*', { query: '?url', import: 'default', eager: true })).map((path) => path.replace('../public/presse/', ''));
+const EMBLEM_FILE = Object.values(import.meta.glob<string>('../public/presse/val-d-alea-blason.svg', { query: '?raw', import: 'default', eager: true }))[0];
 
 const PAGES = Object.keys(CREDITS.pages) as SitePage[];
 /** Les pages telles qu'elles sont publiées : avec l'en-tête et le pied de page du site. */
 const published = Object.fromEntries(PAGES.map((page) => [page, layout(source(pageFile(page)), pageFile(page))])) as Record<SitePage, string>;
-const { home, guide, groups, legal, accessibility } = published;
+const { home, guide, groups, press, legal, accessibility } = published;
 const game = source(GAME_FILE);
 
 /** La version en cours est une version de test. */
@@ -35,6 +39,7 @@ describe('adresses du site', () => {
       accueil: 'index.html',
       'guide-du-testeur': 'guide-du-testeur/index.html',
       'communes-et-enseignants': 'communes-et-enseignants/index.html',
+      presse: 'presse/index.html',
       'mentions-legales': 'mentions-legales/index.html',
       accessibilite: 'accessibilite/index.html',
     });
@@ -70,7 +75,8 @@ describe('adresses du site', () => {
       expect(internal.length, page).toBeGreaterThan(4);
       for (const url of internal) expect(url.startsWith(prefix), `${page} : ${url}`).toBe(true);
       // Et chacun mène à une page qui existe.
-      const known = new Set([prefix, `${prefix}${CREDITS.gamePath}`, ...PAGES.map((to) => `${prefix}${CREDITS.pages[to].path}`)]);
+      // Les pages du site, et les fichiers du kit presse, à télécharger.
+      const known = new Set([prefix, `${prefix}${CREDITS.gamePath}`, ...PAGES.map((to) => `${prefix}${CREDITS.pages[to].path}`), ...PRESS_FILES.map((file) => `${prefix}${CREDITS.pages.press.path}${file}`)]);
       for (const url of internal) expect(known.has(url.replace(/#.*$/, '')), `${page} : ${url}`).toBe(true);
     }
   });
@@ -297,6 +303,23 @@ describe('pages hors du jeu', () => {
     // Des ressources officielles, en français, sans traceur.
     expect(links(content).filter((url) => url.startsWith('https://'))).not.toHaveLength(0);
     for (const url of links(content).filter((url) => url.startsWith('https://'))) expect(url, url).toMatch(/^https:\/\/[a-z.-]+\.gouv\.fr\//);
+  });
+
+  it('le kit presse donne de quoi écrire, illustrer et citer, et chaque fichier qu’il propose existe', () => {
+    expect(press).toContain("<title>Kit presse — Val-d'Aléa</title>");
+    for (const anchor of ['presentation', 'chiffres', 'images', 'video', 'blason', 'reutiliser', 'contact']) expect(press, anchor).toContain(`<h2 id="${anchor}">`);
+    const content = block(press, 'main');
+    // Les fichiers à télécharger sont dans public/presse/, publiés tels quels.
+    const downloads = [...content.matchAll(/<a href="\.\.\/presse\/([^"]+)" download>/g)].map((match) => match[1]);
+    expect(downloads.length).toBeGreaterThanOrEqual(8);
+    for (const file of downloads) expect(PRESS_FILES, file).toContain(file);
+    // Les chiffres clés suivent le jeu : les sources citées, les décisions de crise.
+    expect(content).toContain(`<li>${Object.keys(SOURCES).length} pages officielles citées ;</li>`);
+    expect(content).toContain(`<li>${CHAPTERS.length * 6} décisions de crise,`);
+    // Le blason à télécharger est celui du site.
+    expect(EMBLEM_FILE).toBe(emblemFile());
+    expect(content).toContain(`mailto:${CREDITS.contact}`);
+    expect(content).toContain(CREDITS.authorUrl);
   });
 
   it('le guide du testeur dit quoi jouer, quoi essayer, quoi signaler et comment, et les problèmes connus', () => {

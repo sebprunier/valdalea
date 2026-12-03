@@ -70,7 +70,7 @@ const CAPTIONS: readonly Caption[] = [
   { from: T.fire, to: T.fireCard, kind: 'phrase', lines: ["L'été venu, le feu arrive par le massif,", 'et le hameau doit partir.'] },
   { from: T.cloud, to: T.cloudCard, kind: 'phrase', lines: ['Un jeudi, la sirène retentit :', "cette fois, on ne part pas, on se met à l'abri."] },
   // La carte de fin reste jusqu'à la dernière image.
-  { from: T.back + 1.4, to: T.end + 1, kind: 'fin', lines: ["Val-d'Aléa", 'Gratuit, sans compte ni inscription, dans votre navigateur.', 'valdalea.fr', 'Version de test : votre avis compte.'] },
+  { from: T.back + 1.4, to: T.end + 1, kind: 'fin', lines: ["Val-d'Aléa", 'Gratuit, sans compte ni inscription, dans votre navigateur.', 'valdalea.fr', 'Un jeu libre, sans publicité ni cookie.'] },
 ];
 
 /**
