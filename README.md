@@ -67,7 +67,7 @@ npm run build      # vérification des types, puis site statique dans dist/
 npm run preview    # sert le contenu de dist/ pour le vérifier
 npm run portraits  # refait les portraits du jeu à partir des originaux du dossier illustrations/ (demande cwebp)
 npm run captures   # refait les images du jeu que montre la page d'accueil (demande Chrome, cwebp, et le serveur de développement lancé)
-npm run liens      # vérifie que les pages officielles citées répondent toujours (celles qui refusent les lectures automatiques sont signalées : à relire à la main)
+npm run liens      # vérifie que les pages officielles citées répondent toujours (celles qui refusent les lectures automatiques sont signalées : à relire à la main) ; -- --rapport f.md écrit aussi un compte rendu
 ```
 
 Le dossier `public/` contient l'image d'aperçu (`apercu.png`) que les réseaux sociaux affichent quand le lien du site ou du jeu est partagé ; elle sert aussi d'aperçu du dépôt.
@@ -179,6 +179,7 @@ La partie reprise n'apporte pas ses réglages : ceux du navigateur restent (anim
 Toute consigne de sécurité affichée dans le jeu reprend une page officielle, relue à la source, et la cite. Les personnages, les dates, le déroulé de la crue et celui du feu sont de la fiction.
 
 - `src/content/sources.json` : les pages officielles citées, avec la date de leur dernière relecture. Une page qui refuse les lectures automatiques porte la mention `manuel` : elle se relit à la main, dans un navigateur.
+- Chaque lundi, une vérification automatique (`.github/workflows/sources.yml`, lançable aussi à la main depuis l'onglet Actions) s'assure que ces pages répondent toujours. Une page disparue (404, 410) ouvre une issue, avec les fichiers qui la citent, ou complète celle qui est déjà ouverte ; une page qui ne répond pas pour l'instant n'est que notée dans le résumé de l'exécution. GitHub suspend les tâches planifiées d'un dépôt resté soixante jours sans activité : il suffit alors de les réactiver.
 - `src/content/chapitres.ts` : la liste des chapitres, telle que le téléphone la présente, et l'accès au contenu de celui qui se joue.
 - `src/content/badges.ts` : les badges de toute la partie, qui ne tiennent pas à un chapitre.
 - `src/content/prologue.ts` : la rencontre du maire et la lecture du DICRIM.
