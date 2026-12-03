@@ -122,7 +122,7 @@ export function createGuide(deps: GuideDeps): Guide {
         };
       }
       case 'mission': {
-        const what = 'il détaille vos gestes, et vous conduit au prochain lieu';
+        const what = 'il dit ce qu’il reste à faire, et vous conduit au prochain lieu';
         if (touch) {
           const sentence = `La barre « Mission » dit toujours quoi faire ensuite. Touchez-la pour ouvrir le carnet : ${what}.`;
           return { content: [sentence], spoken: sentence, target: deps.targets.mission, side: 'haut' };
