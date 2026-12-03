@@ -1,5 +1,12 @@
 # Val-d'Aléa
 
+[![Construction et tests](https://img.shields.io/github/actions/workflow/status/sebprunier/valdalea/publier.yml?branch=main&label=build)](https://github.com/sebprunier/valdalea/actions/workflows/publier.yml)
+[![Vérification hebdomadaire des sources officielles](https://img.shields.io/github/actions/workflow/status/sebprunier/valdalea/sources.yml?label=sources%20officielles)](https://github.com/sebprunier/valdalea/actions/workflows/sources.yml)
+[![Dernière version publiée](https://img.shields.io/github/v/release/sebprunier/valdalea?include_prereleases&label=version)](https://github.com/sebprunier/valdalea/releases)
+[![Le site, en ligne ou non](https://img.shields.io/website?url=https%3A%2F%2Fwww.valdalea.fr&label=valdalea.fr&up_message=en%20ligne&down_message=hors%20ligne)](https://www.valdalea.fr)
+[![Licence du code : MIT](https://img.shields.io/github/license/sebprunier/valdalea?label=code)](LICENSE)
+[![Licence des contenus : CC BY-SA 4.0](https://img.shields.io/badge/contenus-CC%20BY--SA%204.0-lightgrey)](LICENSE-CONTENUS.md)
+
 Un jeu web pour apprendre à se préparer aux risques majeurs.
 
 Le joueur vient de rejoindre la réserve communale de sécurité civile de Val-d'Aléa, une commune fictive exposée à de nombreux risques : inondation, retrait-gonflement des argiles, chutes de blocs, cavités souterraines, feu de forêt, accident industriel. Il parcourt la commune, prépare son foyer, aide ses voisins et la mairie, puis affronte l'événement et en tire le bilan.
