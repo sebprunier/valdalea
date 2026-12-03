@@ -249,7 +249,7 @@ describe('page d’accueil', () => {
 
   it('pendant la bêta, le dit et mène au guide du testeur ; à la sortie, cette partie est à retirer', () => {
     expect(home.includes('id="beta"')).toBe(BETA);
-    expect(home.includes('Version de test (bêta)')).toBe(BETA);
+    expect(home.includes('<a href="#beta">Version de test</a>')).toBe(BETA);
   });
 });
 

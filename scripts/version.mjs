@@ -3,9 +3,9 @@
 // notes de chaque version publiée sur GitHub en sont tirées.
 //
 // Usage :
-//   node scripts/version.mjs verifier v1.0.0-beta.1   l'étiquette peut-elle être publiée ?
-//   node scripts/version.mjs titre v1.0.0-beta.1      titre de la publication GitHub
-//   node scripts/version.mjs notes v1.0.0-beta.1      notes de version, en Markdown
+//   node scripts/version.mjs verifier v1.0.0-rc.1   l'étiquette peut-elle être publiée ?
+//   node scripts/version.mjs titre v1.0.0-rc.1      titre de la publication GitHub
+//   node scripts/version.mjs notes v1.0.0-rc.1      notes de version, en Markdown
 import { readFile } from 'node:fs/promises';
 
 const read = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
@@ -53,5 +53,5 @@ switch (command) {
     );
     break;
   default:
-    fail('Usage : node scripts/version.mjs verifier|titre|notes v1.0.0-beta.1');
+    fail('Usage : node scripts/version.mjs verifier|titre|notes v1.0.0-rc.1');
 }

@@ -1,8 +1,8 @@
 [
   {
-    "version": "1.0.0-beta.1",
-    "nom": "Bêta 1",
-    "date": null,
+    "version": "1.0.0-rc.1",
+    "nom": "Préversion 1",
+    "date": "2026-12-03",
     "changements": [
       "Première version de test : le prologue, et trois chapitres à jouer de bout en bout, la crue de la Follette, le feu des Brandes et le nuage des Vannes."
     ]
