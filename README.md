@@ -129,9 +129,10 @@ Pour les moteurs de recherche, la construction écrit aussi `sitemap.xml`, le pl
 
 ### Pages hors du jeu
 
-Trois pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et depuis le jeu (dans un nouvel onglet) :
+Quatre pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et, sauf la page des communes et des enseignants, depuis le jeu (dans un nouvel onglet) :
 
 - `guide-du-testeur/` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis le menu du site, depuis l'encadré de la bêta, sur l'écran de départ du jeu, et depuis « Donner mon avis ».
+- `communes-et-enseignants/` : pour celles et ceux qui informent sur les risques, comment jouer à plusieurs (le matériel, une séance d'une heure), des questions pour en discuter, les ressources officielles, et le contact, pour une version adaptée à une commune ou pour les écoliers. Liée aussi depuis la page d'accueil (« Pour qui ? »). Ses liens vers Éduscol et Légifrance ne se vérifient qu'à la main : ces sites refusent les lectures automatiques.
 - `mentions-legales/` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
 - `accessibilite/` : la déclaration d'accessibilité.
 

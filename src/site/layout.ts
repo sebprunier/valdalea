@@ -3,8 +3,8 @@ import { CREDITS } from '../content/credits.ts';
 import { CURRENT_VERSION, currentRelease, PRERELEASE } from '../content/nouveautes.ts';
 
 /**
- * L'en-tête et le pied de page du site, écrits une seule fois : la page d'accueil, le guide du testeur, les mentions
- * légales et la déclaration d'accessibilité portent les mêmes, posés à la construction du site (`vite.config.ts`) à
+ * L'en-tête et le pied de page du site, écrits une seule fois : la page d'accueil, le guide du testeur, la page des
+ * communes et des enseignants, les mentions légales et la déclaration d'accessibilité portent les mêmes, posés à la construction du site (`vite.config.ts`) à
  * la place de deux repères. Le jeu, lui, a sa propre barre.
  *
  * Ce qui tient à la bêta (la mention à côté du nom, le lien vers le guide du testeur) suit la version du jeu, et
@@ -74,6 +74,7 @@ export function siteFooter(page: SitePage): string {
     pageLink(page, 'home', 'Accueil'),
     `<a href="${root}${CREDITS.gamePath}">Jouer à ${CREDITS.name}</a>`,
     ...(BETA ? [pageLink(page, 'guide', CREDITS.pages.guide.label)] : []),
+    pageLink(page, 'groups', CREDITS.pages.groups.label),
     pageLink(page, 'legal', CREDITS.pages.legal.label),
     pageLink(page, 'accessibility', CREDITS.pages.accessibility.label),
   ];
