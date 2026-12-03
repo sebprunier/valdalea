@@ -1,0 +1,102 @@
+{
+  "version": 3,
+  "player": {
+    "x": 3800,
+    "y": 1275
+  },
+  "visited": [
+    "mairie",
+    "gymnase",
+    "jeanne",
+    "domicile",
+    "pont",
+    "ecole",
+    "camping",
+    "brandes"
+  ],
+  "chapter": {
+    "phase": "preparation",
+    "minutesLeft": 201,
+    "done": [
+      "mairie-accueil",
+      "mairie-dicrim",
+      "maison-kit-verifier",
+      "camping-barbecue",
+      "brandes-old"
+    ],
+    "answers": {}
+  },
+  "chapterId": "ete",
+  "record": {
+    "automne": 79
+  },
+  "results": {
+    "automne": {
+      "done": [
+        "mairie-accueil",
+        "mairie-dicrim",
+        "gymnase-preparation",
+        "jeanne-refuge",
+        "maison-kit",
+        "maison-protections",
+        "maison-refuge",
+        "maison-diagnostic",
+        "pont-repere",
+        "ecole-plan",
+        "camping-consignes",
+        "maison-nuit",
+        "maison-installer",
+        "maison-polluants",
+        "maison-reseaux",
+        "jeanne-accueil",
+        "gymnase-ouverture",
+        "maison-abri"
+      ],
+      "answers": {
+        "berges": "voir",
+        "enfants": "en-voiture",
+        "voiture": "deplacer",
+        "cave": "rester",
+        "telephone": "sms",
+        "evacuer": "rester"
+      }
+    }
+  },
+  "badges": [
+    "kit",
+    "informe",
+    "memoire",
+    "maison",
+    "solidaire",
+    "reserviste"
+  ],
+  "assets": {
+    "kit": "automne"
+  },
+  "documents": [
+    "dicrim",
+    "fiche-inondation",
+    "fiche-kit",
+    "fiche-feu"
+  ],
+  "news": [
+    "documents"
+  ],
+  "fresh": [
+    "document:dicrim",
+    "document:fiche-inondation",
+    "document:fiche-kit",
+    "document:fiche-feu"
+  ],
+  "seenVersion": "1.0.0-rc.2",
+  "guide": null,
+  "settings": {
+    "reducedMotion": null,
+    "hazardLayer": null,
+    "zoom": null,
+    "sound": true,
+    "volume": 100,
+    "stick": false,
+    "stats": true
+  }
+}
