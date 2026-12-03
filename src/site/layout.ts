@@ -5,7 +5,7 @@ import { CURRENT_VERSION, currentRelease, PRERELEASE } from '../content/nouveaut
 /**
  * L'en-tête et le pied de page du site, écrits une seule fois : la page d'accueil, le guide du testeur, la page des
  * communes et des enseignants, le kit presse, les mentions légales et la déclaration d'accessibilité portent les mêmes, posés à la construction du site (`vite.config.ts`) à
- * la place de deux repères. Le jeu, lui, a sa propre barre.
+ * la place de deux repères. Le jeu, lui, a sa propre barre. Chaque page, et le jeu, y reçoit aussi son aperçu de partage.
  *
  * Ce qui tient à la bêta (la mention à côté du nom, le lien vers le guide du testeur) suit la version du jeu, et
  * disparaît à sa sortie. Sans DOM : du texte.
@@ -17,6 +17,11 @@ export type SitePage = keyof typeof CREDITS.pages;
 /** Les repères que chaque page porte à la place de son en-tête et de son pied de page. */
 export const HEADER_MARK = '<!--site:entete-->';
 export const FOOTER_MARK = '<!--site:pied-->';
+/** Le repère, dans le `<head>` de chaque page et du jeu, à la place de son aperçu de partage. */
+export const PREVIEW_MARK = '<!--site:apercu-->';
+
+/** L'image d'aperçu de partage, la même pour toutes les pages (`public/apercu.png`), et ses dimensions. */
+export const PREVIEW_IMAGE = { url: `${CREDITS.site}/apercu.png`, file: 'public/apercu.png', width: 1280, height: 640 };
 
 /** Le fichier de chaque page, depuis la racine du site : « guide-du-testeur/index.html ». */
 export const pageFile = (page: SitePage): string => `${CREDITS.pages[page].path}index.html`;
@@ -106,17 +111,52 @@ export function siteFooter(page: SitePage): string {
   ].join('\n');
 }
 
+/**
+ * L'aperçu affiché quand le lien d'une page est partagé (réseaux sociaux, messageries) : Open Graph, et la grande
+ * image pour X. Tiré de ce que la page dit déjà d'elle-même, son titre, sa description et son adresse canonique, qui
+ * restent ainsi la seule source ; l'image est celle du site. Une page à qui l'un des trois manque ne se construit pas.
+ */
+export function sharePreview(html: string, file: string): string {
+  const found = (pattern: RegExp, what: string): string => {
+    const value = pattern.exec(html)?.[1]?.trim();
+    if (!value) throw new Error(`${file} : il manque ${what}, d'où l'aperçu de partage est tiré.`);
+    return value.replaceAll('"', '&quot;');
+  };
+  const title = found(/<title>([^<]*)<\/title>/, 'le titre (<title>)');
+  const description = found(/<meta\s+name="description"\s+content="([^"]*)"/, 'la description (<meta name="description">)');
+  const url = found(/<link\s+rel="canonical"\s+href="([^"]*)"/, 'l’adresse canonique (<link rel="canonical">)');
+  return [
+    '<meta property="og:type" content="website" />',
+    '<meta property="og:locale" content="fr_FR" />',
+    `<meta property="og:site_name" content="${CREDITS.name}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${PREVIEW_IMAGE.url}" />`,
+    `<meta property="og:image:width" content="${PREVIEW_IMAGE.width}" />`,
+    `<meta property="og:image:height" content="${PREVIEW_IMAGE.height}" />`,
+    `<meta property="og:image:alt" content="Le plan de ${CREDITS.name} : la rivière, le pont et les maisons du Bas-Bourg, avec le titre du jeu." />`,
+    '<meta name="twitter:card" content="summary_large_image" />',
+  ].join('\n');
+}
+
 /** La page du site que construit ce fichier (« /mentions-legales/index.html ») ; `null` pour le jeu, ou un fichier inconnu. */
 export function sitePageOf(file: string): SitePage | null {
   const path = file.replace(/^\/+/, '');
   return (Object.keys(CREDITS.pages) as SitePage[]).find((page) => pageFile(page) === path) ?? null;
 }
 
-/** La page, avec son en-tête et son pied de page à la place de ses repères ; ce qui n'est pas une page du site ne change pas. */
+/**
+ * La page, avec son aperçu de partage, son en-tête et son pied de page à la place de ses repères ; le jeu ne reçoit
+ * que son aperçu, il a sa propre barre. Un autre fichier ne change pas.
+ */
 export function layout(html: string, file: string): string {
   const page = sitePageOf(file);
-  if (page === null) return html;
+  const game = file.replace(/^\/+/, '') === GAME_FILE;
+  if (page === null && !game) return html;
   // Les repères gardent leur retrait : chaque ligne posée le reprend.
   const place = (source: string, mark: string, block: string): string => source.replace(new RegExp(`^([ \\t]*)${mark}`, 'm'), (_found, indent: string) => block.replace(/^/gm, indent));
-  return place(place(html, HEADER_MARK, siteHeader(page)), FOOTER_MARK, siteFooter(page));
+  const withPreview = place(html, PREVIEW_MARK, sharePreview(html, file));
+  if (page === null) return withPreview;
+  return place(place(withPreview, HEADER_MARK, siteHeader(page)), FOOTER_MARK, siteFooter(page));
 }
