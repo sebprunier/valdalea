@@ -1,5 +1,5 @@
 # Vérifie et construit le jeu à chaque poussée sur main ; le met en ligne sur GitHub Pages à chaque version.
-# Publier une version, c'est pousser son étiquette (v1.0.0-beta.1…) : voir « Mise en ligne » dans le README.
+# Publier une version, c'est pousser son étiquette (v1.0.0-rc.1, v1.0.0…) : voir « Mise en ligne » dans le README.
 # Le jeu est un site statique : seul le contenu de dist/ est publié.
 name: Publier le jeu
 

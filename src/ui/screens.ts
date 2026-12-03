@@ -154,9 +154,9 @@ export function createStartDialog(options: StartOptions): DialogHandle {
 }
 
 /**
- * Pendant la bêta, l'accueil dit ce qu'on joue : une version de test, ses chapitres jouables et ceux qui viendront,
+ * Pendant une préversion, l'accueil dit ce qu'on joue : une version de test, ses chapitres jouables et ceux qui viendront,
  * l'adresse où écrire, et le guide du testeur. Tout vient des contenus : la note suit les versions d'elle-même.
- * Une version publiée (sans « -beta ») n'en a plus.
+ * Une version publiée (sans tiret : « 1.0.0 ») n'en a plus.
  */
 function betaNote(): HTMLElement[] {
   if (!CURRENT_VERSION.includes('-')) return [];

@@ -23,7 +23,7 @@ export const pageFile = (page: SitePage): string => `${CREDITS.pages[page].path}
 export const GAME_FILE = `${CREDITS.gamePath}index.html`;
 
 const BETA = PRERELEASE;
-/** Le nom de la version, pour les joueurs : « Bêta 1 ». */
+/** Le nom de la version, pour les joueurs : « Préversion 1 ». */
 const RELEASE = currentRelease()?.nom ?? `Version ${CURRENT_VERSION}`;
 
 /** Le blason imaginaire de la commune, celui de la couverture du DICRIM : la falaise, la forêt et la rivière. */

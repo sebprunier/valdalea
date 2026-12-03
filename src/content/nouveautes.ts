@@ -9,9 +9,9 @@ import data from './nouveautes.json' with { type: 'json' };
  * (`scripts/version.mjs`). La plus récente en premier.
  */
 export interface Release {
-  /** Numéro, comme dans `package.json` : « 1.0.0-beta.1 ». */
+  /** Numéro, comme dans `package.json` : « 1.0.0-rc.1 ». */
   version: string;
-  /** Nom donné aux joueurs : « Bêta 1 ». */
+  /** Nom donné aux joueurs : « Préversion 1 ». */
   nom: string;
   /** Date de publication, au format AAAA-MM-JJ ; `null` tant que la version est en préparation. */
   date: string | null;

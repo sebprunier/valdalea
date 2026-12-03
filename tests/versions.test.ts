@@ -64,7 +64,8 @@ describe('sauvegardes des versions publiées', () => {
   });
 
   for (const [file, json] of Object.entries(saves)) {
-    it(`reprend la partie enregistrée par la version ${file.replace(/^.*\/(.*)\.json$/, '$1')}`, () => {
+    const version = file.replace(/^.*\/(.*)\.json$/, '$1');
+    it(`reprend la partie enregistrée par la version ${version}`, () => {
       const storage = memoryStorage();
       // Jusqu'à la version 0.2.0, la partie était rangée sous l'ancienne clé : la reprise passe aussi par là.
       storage.setItem(file.endsWith('/0.2.0.json') ? LEGACY_SAVE_KEYS[0] : SAVE_KEY, json);
@@ -76,8 +77,10 @@ describe('sauvegardes des versions publiées', () => {
       expect(state!.chapterId).toBe(original.chapterId);
       expect(state!.visited).toEqual(original.visited);
       expect(state!.documents).toEqual(expect.arrayContaining(original.documents));
-      // Revenue dans une nouvelle version, elle en voit les nouveautés.
-      expect(openedIn(state!, CURRENT_VERSION, false).news).toContain('nouveautes');
+      // Revenue dans une nouvelle version, elle en voit les nouveautés. La sauvegarde de la version qui tourne (ajoutée
+      // au moment de la publier) n'a, elle, rien de nouveau à voir.
+      if (version !== CURRENT_VERSION) expect(openedIn(state!, CURRENT_VERSION, false).news).toContain('nouveautes');
+      else expect(openedIn(state!, CURRENT_VERSION, false).news).not.toContain('nouveautes');
     });
   }
 });

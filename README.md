@@ -12,7 +12,7 @@ Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, p
 
 ## État d'avancement
 
-Le jeu est en **bêta** : une version de test, avant sa sortie. L'écran de départ du jeu le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur/) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans « -beta »).
+Le jeu est en **préversion** : une version de test, avant sa sortie. L'écran de départ du jeu le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur/) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans tiret, comme `1.0.0`).
 
 La partie s'ouvre sur un **prologue** : rencontrer le maire, puis lire le DICRIM. Le joueur choisit ensuite ses **chapitres** dans le téléphone, application Chapitres : un par risque majeur, dans l'ordre qu'il veut ; un chapitre est conseillé pour commencer, aucun n'est imposé. Le chapitre en cours est rappelé en haut de l'écran.
 
@@ -78,7 +78,7 @@ Le dossier `dist/` se dépose tel quel sur n'importe quel hébergement statique.
 
 Le site `www.valdalea.fr` (domaine déclaré dans les réglages du dépôt) est publié sur GitHub Pages par `.github/workflows/publier.yml`, **à chaque version, et seulement à chaque version** : les joueurs ont une version stable, qui a ses notes. Le développement se fait sur une branche par sujet, fusionnée dans `main` ; chaque poussée sur `main` lance les tests et la construction, sans rien mettre en ligne.
 
-Les versions sont numérotées comme `1.0.0-beta.1` : `1.0.0-beta.2`, etc., pendant la bêta, puis `1.0.0`. Le journal des nouveautés, `src/content/nouveautes.json`, dit pour chacune ce qui change, en mots de joueur : le jeu l'affiche dans la page Nouveautés du téléphone (dans Paramètres), avec une pastille pour qui revient après une mise à jour, et les notes de version en sont tirées.
+Les versions sont numérotées comme `1.0.0` ; avant la sortie, les préversions, pour les essais privés, comme `1.0.0-rc.1`, `1.0.0-rc.2`, etc. (le tiret fait d'une version une préversion : le site le dit, et mène au guide du testeur). Le journal des nouveautés, `src/content/nouveautes.json`, dit pour chacune ce qui change, en mots de joueur : le jeu l'affiche dans la page Nouveautés du téléphone (dans Paramètres), avec une pastille pour qui revient après une mise à jour, et les notes de version en sont tirées.
 
 Au fil du développement, chaque changement que le joueur verra ajoute sa ligne à l'entrée de la version en préparation (celle de `package.json`, sans date). Pour publier cette version :
 
@@ -87,13 +87,13 @@ Au fil du développement, chaque changement que le joueur verra ajoute sa ligne 
 3. Committer sur `main`, pousser, puis poser l'étiquette et la pousser :
 
    ```sh
-   git tag v1.0.0-beta.1
-   git push origin v1.0.0-beta.1
+   git tag v1.0.0-rc.1
+   git push origin v1.0.0-rc.1
    ```
 
-Le workflow vérifie que l'étiquette est bien la version de `package.json` et que son entrée est datée (`node scripts/version.mjs verifier v1.0.0-beta.1`), lance les tests, construit, met en ligne, puis crée la publication GitHub avec ses notes (une préversion pour une bêta). Si un test échoue, rien n'est publié. L'environnement `github-pages` du dépôt n'accepte que `main` et les étiquettes `v*`.
+Le workflow vérifie que l'étiquette est bien la version de `package.json` et que son entrée est datée (`node scripts/version.mjs verifier v1.0.0-rc.1`), lance les tests, construit, met en ligne, puis crée la publication GitHub avec ses notes (marquée comme préversion quand le numéro a un tiret). Si un test échoue, rien n'est publié. L'environnement `github-pages` du dépôt n'accepte que `main` et les étiquettes `v*`.
 
-4. Préparer la suivante : `npm version 1.0.0-beta.2 --no-git-tag-version`, et une nouvelle entrée, sans date, en tête du journal.
+4. Préparer la suivante : `npm version 1.0.0-rc.2 --no-git-tag-version` (ou `1.0.0`), et une nouvelle entrée, sans date, en tête du journal.
 
 En développement, `window.valdalea` donne accès au jeu depuis la console du navigateur.
 
@@ -105,13 +105,13 @@ Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcou
 
 ### Page d'accueil, et adresse du jeu
 
-L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et, pendant la bêta, le guide du testeur. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html`).
+L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et, pendant les préversions, le guide du testeur. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html`).
 
 - La page se lit sans JavaScript. Son seul script (`src/accueil.ts`) lance la bande-annonce, change le libellé du bouton en « Reprendre ma partie » quand le navigateur garde une partie, et compte la visite. Il ne relit pas la partie : un coup d'œil lui suffit (`src/core/saveGlance.ts`), et il n'y écrit rien.
 - La partie tient au site, pas à l'adresse de la page : une partie commencée quand le jeu était à la racine se retrouve à `/jouer/`.
 - En haut, à côté de la présentation, la **bande-annonce** : vingt secondes sans son, en boucle (voir plus bas). Sans script, on n'en voit que l'image d'attente. Avec lui (`src/site/trailer.ts`), elle se lance quand elle est à l'écran et s'arrête quand on s'en éloigne ; rien n'en est téléchargé avant. Elle ne démarre pas d'elle-même si le visiteur a demandé moins d'animations ou d'économiser ses données ; un bouton, dans son coin, la lance ou l'arrête, et ce choix l'emporte ensuite. Ce qu'elle montre est décrit en texte.
 - Ses images sont de vraies vues du jeu (`src/assets/accueil/`), refaites par `npm run captures` : le script ouvre le jeu en développement dans un Chrome sans fenêtre, au profil vide, sur des parties préparées. À relancer quand l'apparence du jeu change, comme `npm run video`.
-- Sa partie « Une version de test » est tenue à la main, comme le guide du testeur : un test rappelle de la retirer à la sortie (une version sans « -beta »). Les titres des chapitres, eux, sont vérifiés contre ceux du jeu.
+- Sa partie « Une version de test » est tenue à la main, comme le guide du testeur : un test rappelle de la retirer à la sortie (une version sans tiret). Les titres des chapitres, eux, sont vérifiés contre ceux du jeu.
 - Son style est dans `src/styles/accueil.css`, qui part de celui des autres pages (`pages.css`).
 
 ### Adresses, en-tête et pied de page du site
@@ -123,7 +123,7 @@ L'accueil et les pages hors du jeu portent le même **en-tête** et le même **p
 - l'en-tête : le lien d'évitement, le nom du jeu (qui mène à l'accueil), la mention de la version de test, le menu (accueil, guide du testeur) et le bouton « Jouer » ;
 - le pied de page : toutes les pages du site, dont la mention d'accessibilité, puis l'auteur (son nom mène à son site, là comme dans le jeu), le code source, le contact, et la version en ligne.
 
-La page où l'on est y est marquée (`aria-current`). La mention de la bêta et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le jeu, lui, garde sa propre barre.
+La page où l'on est y est marquée (`aria-current`). La mention de la préversion et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le jeu, lui, garde sa propre barre.
 
 Pour les moteurs de recherche, la construction écrit aussi `sitemap.xml`, le plan du site, et `robots.txt`, qui laisse tout explorer et mène au plan (`src/site/sitemap.ts`). Le plan part de la même liste de pages, à leurs adresses canoniques : le guide du testeur n'y figure que pendant une préversion, comme le lien du menu ; la page de tournage, jamais.
 
@@ -131,7 +131,7 @@ Pour les moteurs de recherche, la construction écrit aussi `sitemap.xml`, le pl
 
 Cinq pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et, sauf la page des communes et des enseignants et le kit presse, depuis le jeu (dans un nouvel onglet) :
 
-- `guide-du-testeur/` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis le menu du site, depuis l'encadré de la bêta, sur l'écran de départ du jeu, et depuis « Donner mon avis ».
+- `guide-du-testeur/` : pendant les préversions, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis le menu du site, depuis l'encadré de la préversion, sur l'écran de départ du jeu, et depuis « Donner mon avis ».
 - `communes-et-enseignants/` : pour celles et ceux qui informent sur les risques, comment jouer à plusieurs (le matériel, une séance d'une heure), des questions pour en discuter, les ressources officielles, et le contact, pour une version adaptée à une commune ou pour les écoliers. Liée aussi depuis la page d'accueil (« Pour qui ? »). Ses liens vers Éduscol et Légifrance ne se vérifient qu'à la main : ces sites refusent les lectures automatiques.
 - `presse/` : le kit presse. La présentation du jeu en une phrase, en un paragraphe et plus longuement, les chiffres clés (un test vérifie qu'ils suivent le jeu : le nombre de sources citées, de décisions), et, à télécharger, quatre vues du jeu en haute définition, la vidéo de présentation, le blason (en SVG, le même que celui du site, et en PNG), la licence à citer et le contact. Ses fichiers sont dans `public/presse/`, refaits par `npm run captures -- presse` : les vues et le blason par le jeu lui-même, la vidéo reprise de `bande-annonce/videos/` (`npm run video -- reseaux`, avant).
 - `mentions-legales/` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
