@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.0.0-rc.2",
+    "nom": "Préversion 2",
+    "date": null,
+    "changements": [
+      "La page d'accueil du site propose toujours « Jouer » : le jeu, à son ouverture, propose de continuer votre partie.",
+      "Dans Firefox, après une décision, le bouton « Continuer » est à l'écran, sans avoir à faire défiler.",
+      "La découverte du jeu présente le carnet de mission plus tôt : dès le premier lieu ouvert, il dit où aller."
+    ]
+  },
+  {
     "version": "1.0.0-rc.1",
     "nom": "Préversion 1",
     "date": "2026-12-03",
