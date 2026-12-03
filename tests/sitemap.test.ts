@@ -1,12 +1,14 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CREDITS } from '../src/content/credits';
 import { robotsTxt, sitemapUrls, sitemapXml } from '../src/site/sitemap';
 import config from '../vite.config';
 
+// Toutes les pages HTML du dépôt, telles qu'elles sont écrites (la page de tournage comprise : elle ne doit pas être publiée).
+const sources = import.meta.glob<string>(['../index.html', '../*/index.html'], { query: '?raw', import: 'default', eager: true });
+
 /** Les pages publiées, et l'adresse canonique que chacune déclare. */
 const published = Object.values(config.build?.rollupOptions?.input as Record<string, string>).map((file) => {
-  const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const html = sources[`../${file}`] ?? '';
   return { file, canonical: /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1] };
 });
 
