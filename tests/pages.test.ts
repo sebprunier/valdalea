@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHAPTERS, LATER } from '../src/content/chapitres';
 import { CREDITS } from '../src/content/credits';
 import { CURRENT_VERSION, currentRelease } from '../src/content/nouveautes';
-import { emblemFile, FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, siteFooter, siteHeader, sitePageOf, type SitePage } from '../src/site/layout';
+import { emblemFile, FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, PREVIEW_IMAGE, PREVIEW_MARK, sharePreview, siteFooter, siteHeader, sitePageOf, type SitePage } from '../src/site/layout';
 import SOURCES from '../src/content/sources.json';
 import config from '../vite.config';
 
@@ -18,10 +18,11 @@ const PRESS_FILES = Object.keys(import.meta.glob('../public/presse/*', { query: 
 const EMBLEM_FILE = Object.values(import.meta.glob<string>('../public/presse/val-d-alea-blason.svg', { query: '?raw', import: 'default', eager: true }))[0];
 
 const PAGES = Object.keys(CREDITS.pages) as SitePage[];
-/** Les pages telles qu'elles sont publiées : avec l'en-tête et le pied de page du site. */
+/** Les pages telles qu'elles sont publiées : avec leur aperçu de partage, l'en-tête et le pied de page du site. */
 const published = Object.fromEntries(PAGES.map((page) => [page, layout(source(pageFile(page)), pageFile(page))])) as Record<SitePage, string>;
 const { home, guide, groups, press, legal, accessibility } = published;
-const game = source(GAME_FILE);
+/** Le jeu, tel qu'il est publié : avec son aperçu de partage, et sa propre barre. */
+const game = layout(source(GAME_FILE), GAME_FILE);
 
 /** La version en cours est une version de test. */
 const BETA = CURRENT_VERSION.includes('-');
@@ -81,15 +82,42 @@ describe('adresses du site', () => {
     }
   });
 
-  it('l’accueil et le jeu ont leur aperçu de partage, chacun à son adresse', () => {
-    for (const [html, url] of [
-      [home, 'https://www.valdalea.fr/'],
-      [game, 'https://www.valdalea.fr/jouer/'],
-    ]) {
-      expect(html).toContain(`<meta property="og:url" content="${url}" />`);
-      expect(html).toContain('<meta property="og:image" content="https://www.valdalea.fr/apercu.png" />');
-      expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]{50,}"/);
+  it('chaque page, et le jeu, ont leur aperçu de partage, tiré de leur titre, de leur description et de leur adresse', () => {
+    const meta = (html: string, property: string): string[] => [...html.matchAll(new RegExp(`<meta (?:property|name)="${property}" content="([^"]*)" />`, 'g'))].map((match) => match[1]);
+    for (const [name, file, html] of [...PAGES.map((page) => [page, pageFile(page), published[page]]), ['game', GAME_FILE, game]]) {
+      // Écrit une seule fois, à la construction : la page n'en porte que le repère.
+      const written = source(file);
+      expect(written.split(PREVIEW_MARK), name).toHaveLength(2);
+      expect(written, name).not.toMatch(/og:|twitter:/);
+      expect(html, name).not.toContain(PREVIEW_MARK);
+      // Une seule fois chaque balise, et ce que la page dit d'elle-même.
+      expect(meta(html, 'og:title'), name).toEqual([html.match(/<title>([^<]*)<\/title>/)?.[1]]);
+      expect(meta(html, 'og:description'), name).toEqual([html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1]]);
+      expect(meta(html, 'og:description')[0]?.length, name).toBeGreaterThan(50);
+      expect(meta(html, 'og:url'), name).toEqual([html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]]);
+      expect(meta(html, 'og:image'), name).toEqual(['https://www.valdalea.fr/apercu.png']);
+      expect(meta(html, 'og:image:alt')[0], name).toMatch(/\S{3,}/);
+      expect(meta(html, 'og:locale'), name).toEqual(['fr_FR']);
+      expect(meta(html, 'twitter:card'), name).toEqual(['summary_large_image']);
     }
+    expect(meta(home, 'og:url')).toEqual(['https://www.valdalea.fr/']);
+    expect(meta(game, 'og:url')).toEqual(['https://www.valdalea.fr/jouer/']);
+  });
+
+  it('l’image d’aperçu a les dimensions que les pages annoncent', () => {
+    const [image] = Object.values(import.meta.glob<string>('../public/apercu.png', { query: '?inline', import: 'default', eager: true }));
+    expect(`public/apercu.png`).toBe(PREVIEW_IMAGE.file);
+    const png = new DataView(Uint8Array.from(atob(image.split(',')[1]), (char) => char.charCodeAt(0)).buffer);
+    // La largeur et la hauteur d'un PNG sont dans son en-tête, aux octets 16 à 23.
+    expect([png.getUint32(16), png.getUint32(20)]).toEqual([PREVIEW_IMAGE.width, PREVIEW_IMAGE.height]);
+  });
+
+  it('une page sans titre, sans description ou sans adresse canonique ne se construit pas', () => {
+    const page = '<title>Une page</title><meta name="description" content="Ce qu’elle dit." /><link rel="canonical" href="https://www.valdalea.fr/une-page/" />';
+    expect(sharePreview(page, 'une-page/index.html')).toContain('<meta property="og:title" content="Une page" />');
+    expect(() => sharePreview(page.replace(/<title>.*<\/title>/, ''), 'une-page/index.html')).toThrow(/titre/);
+    expect(() => sharePreview(page.replace(/<meta name="description"[^>]*>/, ''), 'une-page/index.html')).toThrow(/description/);
+    expect(() => sharePreview(page.replace(/<link rel="canonical"[^>]*>/, ''), 'une-page/index.html')).toThrow(/canonique/);
   });
 });
 
@@ -163,7 +191,8 @@ describe('en-tête et pied de page du site', () => {
 
   it('le jeu garde sa propre barre', () => {
     expect(game).not.toContain('<!--site:');
-    expect(layout(game, GAME_FILE)).toBe(game);
+    expect(game).not.toContain('site-header');
+    expect(game).not.toContain('site-footer');
     expect(sitePageOf('/jouer/index.html')).toBeNull();
     expect(sitePageOf('/index.html')).toBe('home');
     expect(sitePageOf('/mentions-legales/index.html')).toBe('legal');

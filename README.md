@@ -77,7 +77,7 @@ npm run captures   # refait les images du jeu que montre la page d'accueil (dema
 npm run liens      # vérifie que les pages officielles citées répondent toujours (celles qui refusent les lectures automatiques sont signalées : à relire à la main) ; -- --rapport f.md écrit aussi un compte rendu
 ```
 
-Le dossier `public/` contient l'image d'aperçu (`apercu.png`) que les réseaux sociaux affichent quand le lien du site ou du jeu est partagé ; elle sert aussi d'aperçu du dépôt. Il contient aussi les fichiers du kit presse (`public/presse/`), publiés tels quels.
+Le dossier `public/` contient l'image d'aperçu (`apercu.png`, 1 280 × 640) que les réseaux sociaux et les messageries affichent quand le lien d'une page du site ou du jeu est partagé ; elle sert aussi d'aperçu du dépôt (réglages du dépôt, à remettre à la main si elle change). Il contient aussi les fichiers du kit presse (`public/presse/`), publiés tels quels.
 
 Le dossier `dist/` se dépose tel quel sur n'importe quel hébergement statique. Les chemins sont relatifs : il fonctionne aussi dans un sous-dossier.
 
@@ -129,6 +129,8 @@ L'accueil et les pages hors du jeu portent le même **en-tête** et le même **p
 
 - l'en-tête : le lien d'évitement, le nom du jeu (qui mène à l'accueil), la mention de la version de test, le menu (accueil, guide du testeur) et le bouton « Jouer » ;
 - le pied de page : toutes les pages du site, dont la mention d'accessibilité, puis l'auteur (son nom mène à son site, là comme dans le jeu), le code source, le contact, et la version en ligne.
+
+Chaque page, et le jeu, a aussi son **aperçu de partage** (Open Graph, et la grande image pour X), posé à la construction à la place d'un repère (`<!--site:apercu-->`) : il reprend le titre, la description et l'adresse canonique de la page, avec l'image `apercu.png`. Une page à qui l'un des trois manque ne se construit pas.
 
 La page où l'on est y est marquée (`aria-current`). La mention de la préversion et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le jeu, lui, garde sa propre barre.
 
