@@ -199,7 +199,8 @@ describe('page d’accueil', () => {
   });
 
   it('mène au jeu d’un clic, dès le haut de la page', () => {
-    const play = home.match(/<a class="cta" href="\.\/jouer\/" data-jouer>Jouer<\/a>/g) ?? [];
+    // Toujours « Jouer » : c'est le jeu, à son ouverture, qui propose de continuer une partie.
+    const play = home.match(/<a class="cta" href="\.\/jouer\/">Jouer<\/a>/g) ?? [];
     expect(play.length).toBeGreaterThanOrEqual(1);
     // Le premier bouton vient avant toute image et tout autre lien du contenu.
     const content = home.slice(home.indexOf('<main'));

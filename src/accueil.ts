@@ -4,10 +4,12 @@ import { setUpTrailer } from './site/trailer';
 import { createStats } from './ui/stats';
 
 /**
- * La page d'accueil du site se lit sans ce script. Il n'y ajoute que trois choses : la bande-annonce se lance quand
- * elle est à l'écran (voir site/trailer), le bouton « Jouer » devient « Reprendre ma partie » quand ce navigateur
- * en garde une, et la visite est comptée, à part de celles du jeu (voir core/stats), sauf si le joueur a coupé la
- * mesure d'audience dans les réglages du jeu.
+ * La page d'accueil du site se lit sans ce script. Il n'y ajoute que deux choses : la bande-annonce se lance quand
+ * elle est à l'écran (voir site/trailer), et la visite est comptée, à part de celles du jeu (voir core/stats), sauf
+ * si le joueur a coupé la mesure d'audience dans les réglages du jeu.
+ *
+ * Le bouton dit toujours « Jouer », même quand ce navigateur garde une partie : c'est le jeu, à son ouverture, qui
+ * propose de la continuer.
  */
 
 const trailer = document.querySelector<HTMLVideoElement>('[data-bande-annonce]');
@@ -18,11 +20,7 @@ let glance = glanceAtSave({ getItem: () => null });
 try {
   glance = glanceAtSave(window.localStorage);
 } catch {
-  // Le navigateur refuse l'accès au stockage : la page reste telle qu'elle est écrite.
-}
-
-if (glance.exists) {
-  for (const link of document.querySelectorAll<HTMLElement>('[data-jouer]')) link.textContent = 'Reprendre ma partie';
+  // Le navigateur refuse l'accès au stockage : la mesure d'audience garde son réglage par défaut.
 }
 
 createStats({ enabled: () => glance.stats }).visit(PAGES.home);
