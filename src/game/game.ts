@@ -690,7 +690,7 @@ export class Game {
       // Point du bord de l'écran dans la direction du lieu.
       const dx = x - cx;
       const dy = y - cy;
-      // En haut, la place prise par une bulle de la découverte guidée est laissée libre : la flèche reste visible.
+      // En haut, la place prise par la consigne pour se déplacer est laissée libre : la flèche reste visible.
       const room = dy < 0 ? Math.max(margin, cy - margin - this.topInset * unit) : cy - margin;
       const reach = Math.min((cx - margin) / Math.abs(dx || 1e-6), room / Math.abs(dy || 1e-6));
       const px = cx + dx * reach;

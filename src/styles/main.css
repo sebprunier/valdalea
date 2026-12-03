@@ -2217,8 +2217,8 @@ meter {
 
 .toasts {
   position: absolute;
-  /* Sous la bulle de la découverte guidée, quand elle est en haut de la carte. */
-  top: calc(0.75rem + var(--guide-space, 0px));
+  /* Sous la consigne pour se déplacer, quand elle est à l'écran. */
+  top: calc(0.75rem + var(--hint-space, 0px));
   left: 50%;
   z-index: 2;
   display: grid;
@@ -2239,95 +2239,38 @@ meter {
   box-shadow: 0 6px 18px rgb(20 26 34 / 35%);
 }
 
-/* ------------------------------------------------------ Découverte guidée */
+/* ----------------------------------------------- Consigne pour se déplacer */
 
 /*
- * Une bulle à la fois, près de ce qu'elle montre. Elle ne bouge pas, ne prend pas le focus et ne bloque rien :
- * le jeu se joue en dessous. Sa place est calculée (ui/guide) : `--pointe` est la position de sa pointe.
+ * Au début d'une nouvelle partie, en haut de la carte (ui/moveHint). Elle ne bouge pas, ne prend pas le focus et ne
+ * bloque rien : le jeu se joue en dessous.
  */
-.guide {
+.move-hint {
   position: absolute;
+  top: 14px;
+  left: 50%;
   z-index: 3;
   width: min(23rem, calc(100% - 1.5rem));
-  padding: 0.65rem 0.9rem 0.45rem;
+  padding: 0.6rem 0.9rem;
   border: 2px solid var(--ink);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 8px 22px rgb(20 26 34 / 40%);
+  transform: translateX(-50%);
 }
 
-.guide[hidden] {
+.move-hint[hidden] {
   display: none;
 }
 
-.guide__step {
-  color: var(--accent-dark);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.guide__text {
-  margin-top: 0.15rem;
+.move-hint__text {
   font-weight: 600;
 }
 
 /* Un groupe de touches ne se coupe pas d'une ligne à l'autre. */
-.guide__text .keys {
+.move-hint__text .keys {
   white-space: nowrap;
-}
-
-.guide__skip {
-  min-height: 2.25rem;
-  margin-top: 0.15rem;
-  padding: 0.25rem 0;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: 0.9375rem;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-  cursor: pointer;
-}
-
-.guide__skip:hover {
-  color: var(--ink);
-}
-
-/* La pointe : un carré tourné, dont deux côtés prolongent le bord de la bulle. */
-.guide__arrow {
-  position: absolute;
-  left: var(--pointe, 50%);
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--ink);
-  background: var(--paper);
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.guide[data-pointe='false'] .guide__arrow {
-  display: none;
-}
-
-.guide[data-side='haut'] .guide__arrow {
-  top: -9px;
-  border-right-color: transparent;
-  border-bottom-color: transparent;
-}
-
-.guide[data-side='bas'] .guide__arrow {
-  bottom: -9px;
-  border-top-color: transparent;
-  border-left-color: transparent;
-}
-
-/* Ce que la bulle montre : un contour, en plus de la pointe. Le contour du focus, lui, garde la priorité. */
-.guide-target:not(:focus-visible) {
-  outline: 3px solid #ffd23f;
-  outline-offset: 3px;
 }
 
 /* ------------------------------------------------------- Temps et conseils */

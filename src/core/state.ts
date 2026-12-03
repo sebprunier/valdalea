@@ -1,6 +1,5 @@
 import { newChapter, type Chapter } from './chapter';
 import type { Vec } from './geometry';
-import { newGuide, type GuideProgress } from './guide';
 
 export const SAVE_VERSION = 3;
 
@@ -71,8 +70,8 @@ export interface GameState {
   fresh: string[];
   /** La dernière version du jeu dont le joueur a vu les nouveautés ; `null` pour une partie d'avant elles. */
   seenVersion: string | null;
-  /** La découverte guidée du jeu : les étapes faites ; `null` une fois terminée ou passée (voir core/guide). */
-  guide: GuideProgress;
+  /** La consigne pour se déplacer est encore à montrer : une nouvelle partie, tant que le joueur n'a pas fait quelques pas (voir ui/moveHint). */
+  moveHint: boolean;
   settings: Settings;
 }
 
@@ -87,7 +86,7 @@ export function clampVolume(volume: number): number {
 export const DEFAULT_SETTINGS: Settings = { reducedMotion: null, hazardLayer: null, zoom: null, sound: true, volume: 100, stick: false, stats: true };
 
 export function newGame(spawn: Vec, settings: Settings = DEFAULT_SETTINGS, badges: string[] = []): GameState {
-  return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], fresh: [], seenVersion: null, guide: newGuide(), settings };
+  return { version: SAVE_VERSION, player: { ...spawn }, visited: [], chapter: newChapter(), chapterId: null, record: {}, results: {}, badges, assets: {}, documents: [], news: [], fresh: [], seenVersion: null, moveHint: true, settings };
 }
 
 /** Origine d'un acquis obtenu hors chapitre : il vaut alors pour tous les chapitres. */

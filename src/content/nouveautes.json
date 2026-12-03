@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.0.0-rc.3",
+    "nom": "Préversion 3",
+    "date": null,
+    "changements": [
+      "Un début de partie plus léger : la découverte en quatre étapes laisse place à une seule consigne, pour se déplacer. Le reste se découvre en jouant : la barre « Mission » dit toujours quoi faire."
+    ]
+  },
+  {
     "version": "1.0.0-rc.2",
     "nom": "Préversion 2",
     "date": "2026-12-03",

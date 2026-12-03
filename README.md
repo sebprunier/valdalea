@@ -16,7 +16,7 @@ Le jeu est en **préversion** : une version de test, avant sa sortie. L'écran d
 
 La partie s'ouvre sur un **prologue** : rencontrer le maire, puis lire le DICRIM. Le joueur choisit ensuite ses **chapitres** dans le téléphone, application Chapitres : un par risque majeur, dans l'ordre qu'il veut ; un chapitre est conseillé pour commencer, aucun n'est imposé. Le chapitre en cours est rappelé en haut de l'écran.
 
-Une **découverte guidée** accompagne les premières minutes d'une nouvelle partie : quatre bulles, une à la fois, près de ce qu'elles montrent. Se déplacer ; ouvrir un lieu ; ouvrir le carnet de mission, qui dit où aller, dès le premier lieu ouvert (ce n'est pas toujours la mairie) ; ouvrir le téléphone, à la fin du prologue, pour choisir son premier chapitre. Un joueur qui finit le prologue sans avoir ouvert le carnet voit d'abord le téléphone, puis le carnet au début du chapitre. Chaque étape passe quand le joueur a fait le geste, jamais par un bouton « Suivant » ; le jeu reste jouable pendant ce temps. On la passe d'un clic, et on la revoit depuis l'aide. Elle est retenue dans la sauvegarde ; une partie commencée avant elle ne la voit pas d'office (`src/core/guide.ts`, `src/ui/guide.ts`).
+Au début d'une nouvelle partie, une **consigne** dit comment se déplacer, au clavier ou au doigt : c'est la seule chose que l'écran ne montre pas de lui-même. Elle s'efface quand le joueur a fait quelques pas, sans bouton, et ne revient pas (`src/ui/moveHint.ts`). Le reste se découvre en jouant : une flèche orange mène au maire, le nom d'un lieu et son bouton apparaissent quand on s'en approche, la barre « Mission » dit toujours quoi faire ensuite, et le téléphone s'ouvre de lui-même sur les chapitres à la fin du prologue ; l'aide rappelle toutes les commandes. Elle a remplacé une découverte guidée en quatre étapes, jugée trop lourde aux essais (#30).
 
 Trois chapitres sont jouables de bout en bout : **La crue de la Follette** (inondation), conseillé pour commencer, **Le feu des Brandes** (feu de forêt) et **Le nuage des Vannes** (accident industriel).
 
@@ -271,7 +271,7 @@ Aucun audit de conformité n'a encore été réalisé : la déclaration d'access
 1. **Socle** : carte, déplacement, lieux, téléphone, sauvegarde. *Fait.*
 2. **Inondation, de bout en bout** : vues rapprochées, gestes de prévention, vigilance, crue, bilan, DICRIM complet, carnet de mission, récit et météo, premiers badges. *Fait.*
 3. **Autres risques naturels et technologiques** : rendre jouables le feu de forêt, l'accident industriel, les argiles, les cavités et les chutes de blocs, déjà cartographiés ; tempête. *En cours : le prologue commun, la liste des chapitres, le choix libre des chapitres, le chapitre du feu de forêt et celui de l'accident industriel sont faits.*
-4. **Finition** : tutoriel, son, page de ressources officielles, plan individuel de mise en sûreté. *En cours : la découverte guidée du prologue tient lieu de tutoriel ; le son est fait (ambiance, signaux) ; les ressources officielles sont réunies dans l'application Documents, au fil des chapitres.*
+4. **Finition** : tutoriel, son, page de ressources officielles, plan individuel de mise en sûreté. *En cours : pas de tutoriel, mais une consigne pour se déplacer, le reste se découvrant en jouant (la découverte guidée en quatre étapes a été retirée après les essais) ; le son est fait (ambiance, signaux) ; les ressources officielles sont réunies dans l'application Documents, au fil des chapitres.*
 5. **Extensions** : risques sanitaires et sociétaux, mode hors ligne.
 
 ## Licence
