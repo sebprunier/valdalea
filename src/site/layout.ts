@@ -4,7 +4,7 @@ import { CURRENT_VERSION, currentRelease, PRERELEASE } from '../content/nouveaut
 
 /**
  * L'en-tête et le pied de page du site, écrits une seule fois : la page d'accueil, le guide du testeur, la page des
- * communes et des enseignants, les mentions légales et la déclaration d'accessibilité portent les mêmes, posés à la construction du site (`vite.config.ts`) à
+ * communes et des enseignants, le kit presse, les mentions légales et la déclaration d'accessibilité portent les mêmes, posés à la construction du site (`vite.config.ts`) à
  * la place de deux repères. Le jeu, lui, a sa propre barre.
  *
  * Ce qui tient à la bêta (la mention à côté du nom, le lien vers le guide du testeur) suit la version du jeu, et
@@ -27,15 +27,19 @@ const BETA = PRERELEASE;
 const RELEASE = currentRelease()?.nom ?? `Version ${CURRENT_VERSION}`;
 
 /** Le blason imaginaire de la commune, celui de la couverture du DICRIM : la falaise, la forêt et la rivière. */
-const EMBLEM = [
-  '<svg class="site-header__emblem" viewBox="0 0 120 140" aria-hidden="true" focusable="false">',
+const EMBLEM_SHAPES = [
   '<path d="M8 8h104v70c0 30-22 46-52 56C30 124 8 108 8 78z" fill="#fbf8f1" stroke="#1b2733" stroke-width="5"/>',
   '<path d="M14 78V44l22-22 14 20 8-10 14 18v28z" fill="#aaa094" stroke="#1b2733" stroke-width="3" stroke-linejoin="round"/>',
   '<path d="M78 76V40l12-18 12 18v36z" fill="#6f9f5c" stroke="#1b2733" stroke-width="3" stroke-linejoin="round"/>',
   '<path d="M12 84q12-9 24 0t24 0 24 0 24 0v8q-12 9-24 0t-24 0-24 0-24 0z" fill="#a3cfe8" stroke="#1b2733" stroke-width="3"/>',
   '<path d="M22 106q10-7 19 0t19 0 19 0 19 0" fill="none" stroke="#2c6a92" stroke-width="3" stroke-linecap="round"/>',
-  '</svg>',
 ].join('');
+const EMBLEM = `<svg class="site-header__emblem" viewBox="0 0 120 140" aria-hidden="true" focusable="false">${EMBLEM_SHAPES}</svg>`;
+
+/** Le blason, en fichier SVG à part : celui du kit presse (`public/presse/`, écrit par `npm run captures -- presse`). */
+export function emblemFile(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" width="480" height="560"><title>Blason de Val-d'Aléa</title>${EMBLEM_SHAPES}</svg>\n`;
+}
 
 /** Le chemin de la racine du site depuis une page : la page d'accueil y est, les autres sont un dossier plus bas. */
 const rootFrom = (page: SitePage): string => (CREDITS.pages[page].path === '' ? './' : '../');
@@ -83,6 +87,7 @@ export function siteFooter(page: SitePage): string {
     `<a href="${root}${CREDITS.gamePath}">Jouer à ${CREDITS.name}</a>`,
     ...(BETA ? [pageLink(page, 'guide', CREDITS.pages.guide.label)] : []),
     pageLink(page, 'groups', CREDITS.pages.groups.label),
+    pageLink(page, 'press', CREDITS.pages.press.label),
     pageLink(page, 'legal', CREDITS.pages.legal.label),
     pageLink(page, 'accessibility', CREDITS.pages.accessibility.label),
   ];

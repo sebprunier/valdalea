@@ -66,11 +66,11 @@ npm run typecheck  # vérification des types seule
 npm run build      # vérification des types, puis site statique dans dist/
 npm run preview    # sert le contenu de dist/ pour le vérifier
 npm run portraits  # refait les portraits du jeu à partir des originaux du dossier illustrations/ (demande cwebp)
-npm run captures   # refait les images du jeu que montre la page d'accueil (demande Chrome, cwebp, et le serveur de développement lancé)
+npm run captures   # refait les images du jeu que montre la page d'accueil (demande Chrome, cwebp, et le serveur de développement lancé) ; -- presse : celles du kit presse
 npm run liens      # vérifie que les pages officielles citées répondent toujours (celles qui refusent les lectures automatiques sont signalées : à relire à la main) ; -- --rapport f.md écrit aussi un compte rendu
 ```
 
-Le dossier `public/` contient l'image d'aperçu (`apercu.png`) que les réseaux sociaux affichent quand le lien du site ou du jeu est partagé ; elle sert aussi d'aperçu du dépôt.
+Le dossier `public/` contient l'image d'aperçu (`apercu.png`) que les réseaux sociaux affichent quand le lien du site ou du jeu est partagé ; elle sert aussi d'aperçu du dépôt. Il contient aussi les fichiers du kit presse (`public/presse/`), publiés tels quels.
 
 Le dossier `dist/` se dépose tel quel sur n'importe quel hébergement statique. Les chemins sont relatifs : il fonctionne aussi dans un sous-dossier.
 
@@ -129,10 +129,11 @@ Pour les moteurs de recherche, la construction écrit aussi `sitemap.xml`, le pl
 
 ### Pages hors du jeu
 
-Quatre pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et, sauf la page des communes et des enseignants, depuis le jeu (dans un nouvel onglet) :
+Cinq pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et, sauf la page des communes et des enseignants et le kit presse, depuis le jeu (dans un nouvel onglet) :
 
 - `guide-du-testeur/` : pendant la bêta, ce qu'il y a à jouer, ce qu'il est utile d'essayer et de signaler, comment, et les problèmes connus, tenus à la main. Lié depuis le menu du site, depuis l'encadré de la bêta, sur l'écran de départ du jeu, et depuis « Donner mon avis ».
 - `communes-et-enseignants/` : pour celles et ceux qui informent sur les risques, comment jouer à plusieurs (le matériel, une séance d'une heure), des questions pour en discuter, les ressources officielles, et le contact, pour une version adaptée à une commune ou pour les écoliers. Liée aussi depuis la page d'accueil (« Pour qui ? »). Ses liens vers Éduscol et Légifrance ne se vérifient qu'à la main : ces sites refusent les lectures automatiques.
+- `presse/` : le kit presse. La présentation du jeu en une phrase, en un paragraphe et plus longuement, les chiffres clés (un test vérifie qu'ils suivent le jeu : le nombre de sources citées, de décisions), et, à télécharger, quatre vues du jeu en haute définition, la vidéo de présentation, le blason (en SVG, le même que celui du site, et en PNG), la licence à citer et le contact. Ses fichiers sont dans `public/presse/`, refaits par `npm run captures -- presse` : les vues et le blason par le jeu lui-même, la vidéo reprise de `bande-annonce/videos/` (`npm run video -- reseaux`, avant).
 - `mentions-legales/` : l'éditeur, l'hébergeur, les licences, et les données personnelles (la partie, enregistrée dans le navigateur ; les adresses IP conservées par GitHub ; les courriels reçus à `contact@valdalea.fr`, gardés deux ans au plus).
 - `accessibilite/` : la déclaration d'accessibilité.
 
@@ -145,7 +146,7 @@ La bande-annonce est le jeu filmé par lui-même : pas de montage fait à la mai
 | Montage | Pour | Format | Où elle va |
 |---|---|---|---|
 | `accueil` | la page d'accueil du site | 20 s en boucle, 1280 × 800, sans son | `src/assets/accueil/` : `bande-annonce.mp4` (environ 3 Mo) et son image d'attente, `bande-annonce.webp` |
-| `reseaux` | LinkedIn, et les autres réseaux | 53 s, 1920 × 1080, avec du texte et du son | `bande-annonce/videos/` (que git ignore) : `val-d-alea-presentation.mp4` et sa vignette en JPEG |
+| `reseaux` | LinkedIn, et les autres réseaux | 53 s, 1920 × 1080, avec du texte et du son | `bande-annonce/videos/` (que git ignore) : `val-d-alea-presentation.mp4` et sa vignette en JPEG ; le kit presse en garde une copie (`npm run captures -- presse`) |
 
 - **Un montage** (`src/video/accueil.ts`, `src/video/reseaux.ts`) dit, à chaque instant, où regarde la caméra et ce qu'elle embrasse, quel temps il fait, où en sont la crue, le feu et le nuage (aux niveaux mêmes du jeu), où marche le personnage (sur un itinéraire calculé par le jeu), ce qu'affiche la barre du haut, et, pour les réseaux, les phrases et les fenêtres de décision. Il s'écrit avec des clés et des courbes (`src/video/timeline.ts`) ; sans DOM, il se vérifie dans les tests.
 - **Le rendu** (`src/video/filmMap.ts`) dessine la carte avec les fonctions du jeu (le plan, la crue, le feu, le nuage, les repères, le personnage, la pluie) ; seule la caméra change : elle va où le montage le dit, et son zoom varie sans à-coups. Par-dessus, en HTML et avec l'allure du jeu (`src/video/overlays.ts`) : la barre du haut, les phrases, et les fenêtres de décision.
