@@ -24,6 +24,12 @@ export const RELEASES: readonly Release[] = data;
 /** La version qui tourne : celle de `package.json`. */
 export const CURRENT_VERSION: string = pkg.version;
 
+/**
+ * Une préversion (« 1.0.0-beta.1 », « 1.0.0-rc.1 ») : le site le dit, et mène au guide du testeur. Tout cela
+ * disparaît de soi-même avec une version sans tiret.
+ */
+export const PRERELEASE = CURRENT_VERSION.includes('-');
+
 /** La version qui tourne, telle que le journal la présente. */
 export function currentRelease(): Release | undefined {
   return RELEASES.find((release) => release.version === CURRENT_VERSION);

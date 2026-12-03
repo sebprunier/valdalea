@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { CREDITS } from './src/content/credits.ts';
 import { GAME_FILE, layout, pageFile, type SitePage } from './src/site/layout.ts';
+import { robotsTxt, sitemapXml } from './src/site/sitemap.ts';
 import { typoHtml } from './src/ui/typo.ts';
 
 /** Les pages du site, chacune dans son dossier : l'accueil à la racine, le jeu, et celles qui se lisent sans lancer de partie. */
@@ -29,6 +30,15 @@ export default defineConfig({
     { name: 'espaces-insecables', transformIndexHtml: (html: string) => typoHtml(html) },
     // Le projet n'a pas les types de Node : ceux du serveur sont opaques, d'où la conversion.
     { name: 'adresses-sans-barre', configureServer: (server) => void server.middlewares.use(versLeDossier as never), configurePreviewServer: (server) => void server.middlewares.use(versLeDossier as never) },
+    // Pour les moteurs de recherche : le plan du site et robots.txt, écrits d'après la liste des pages (src/site/sitemap.ts).
+    {
+      name: 'plan-du-site',
+      apply: 'build',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml() });
+        this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt() });
+      },
+    },
   ],
   build: {
     target: 'es2022',

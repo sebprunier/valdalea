@@ -125,6 +125,8 @@ L'accueil et les pages hors du jeu portent le même **en-tête** et le même **p
 
 La page où l'on est y est marquée (`aria-current`). La mention de la bêta et le lien vers le guide du testeur suivent la version du jeu : ils disparaissent d'eux-mêmes à la sortie. Le jeu, lui, garde sa propre barre.
 
+Pour les moteurs de recherche, la construction écrit aussi `sitemap.xml`, le plan du site, et `robots.txt`, qui laisse tout explorer et mène au plan (`src/site/sitemap.ts`). Le plan part de la même liste de pages, à leurs adresses canoniques : le guide du testeur n'y figure que pendant une préversion, comme le lien du menu ; la page de tournage, jamais.
+
 ### Pages hors du jeu
 
 Trois pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied de page du site, et depuis le jeu (dans un nouvel onglet) :
@@ -219,7 +221,7 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/game` | Boucle de jeu, entrées (clavier, pointeur, manette tactile), caméra. |
 | `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, fenêtre d'erreur, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
-| `src/site` | L'en-tête et le pied de page communs aux pages du site (`layout.ts`), posés à la construction, sans DOM ; la bande-annonce de la page d'accueil (`trailer.ts`). |
+| `src/site` | L'en-tête et le pied de page communs aux pages du site (`layout.ts`), posés à la construction, et le plan du site (`sitemap.ts`), sans DOM ; la bande-annonce de la page d'accueil (`trailer.ts`). |
 | `src/video` | La bande-annonce, filmée par le jeu : montages, ligne de temps, rendu de la carte avec une caméra libre, et la page de tournage (`film.ts`). |
 | `src/assets` | Images : les portraits des personnages, et les vues du jeu que montre la page d'accueil (`accueil/`), dont la bande-annonce. |
 | `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, partie dans un fichier, journal des nouveautés, bande-annonce (ligne de temps, montage) ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
