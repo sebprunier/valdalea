@@ -914,12 +914,16 @@ function paintRoadLabels(ctx: CanvasRenderingContext2D, commune: Commune, view: 
   }
 }
 
+/** Le nom de la rivière, sur l'eau. */
+export const RIVER_LABEL = '#1f5272';
+
 function paintRiverLabels(ctx: CanvasRenderingContext2D, commune: Commune, view: Rect): void {
   const { path, name } = commune.river;
   ctx.font = `italic 600 17px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#2c6a92';
+  // Un bleu assez sombre pour se lire sur l'eau (5:1), comme tout texte de cette taille.
+  ctx.fillStyle = RIVER_LABEL;
   for (const fraction of [0.12, 0.36, 0.63, 0.88]) {
     const i = Math.min(path.length - 2, Math.floor(fraction * (path.length - 1)));
     const a = path[i];

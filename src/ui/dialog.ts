@@ -9,7 +9,10 @@ export interface DialogOptions {
   id: string;
   title: string;
   className?: string;
-  /** `false` : la fenêtre ne se ferme ni par Échap ni par un clic à côté. */
+  /**
+   * `false` : la fenêtre ne se ferme ni par Échap ni par un clic à côté, seulement quand le jeu la referme. Si le
+   * navigateur la ferme quand même (voir `createDialog`), elle est aussitôt rouverte.
+   */
   closable?: boolean;
 }
 
@@ -65,16 +68,35 @@ export function createDialog(options: DialogOptions): DialogHandle {
 
   const closeListeners = new Set<{ listener: () => void; once: boolean }>();
   let returnFocus: HTMLElement | null = null;
+  /** Le jeu a ouvert la fenêtre, et ne l'a pas encore refermée. */
+  let held = false;
 
   closeButton?.addEventListener('click', () => element.close());
   element.addEventListener('cancel', (event) => {
     if (!closable) event.preventDefault();
   });
+  // Une fenêtre qu'on ne ferme pas peut l'être quand même : au second appui sur Échap sans autre geste entre les deux,
+  // Chrome passe outre le refus (pour qu'aucune page ne retienne le visiteur), et sans toujours émettre `close`. Le
+  // récit attendrait alors un bouton qui n'est plus à l'écran : la fenêtre est rouverte, le focus sur son titre. On
+  // surveille l'attribut `open` lui-même, puisque l'événement peut manquer ; on rouvre juste après, une fois le
+  // navigateur allé au bout de sa fermeture.
+  if (!closable) {
+    new MutationObserver(() => {
+      if (element.open || !held) return;
+      window.setTimeout(() => {
+        if (element.open || !held || !element.isConnected) return;
+        element.showModal();
+        heading.focus({ preventScroll: true });
+      }, 0);
+    }).observe(element, { attributes: true, attributeFilter: ['open'] });
+  }
   // Clic sur le fond assombri : la cible est alors le <dialog> lui-même.
   element.addEventListener('click', (event) => {
     if (closable && event.target === element) element.close();
   });
   element.addEventListener('close', () => {
+    // Fermée par le navigateur alors que le jeu la tient ouverte : elle va se rouvrir, rien d'autre ne change.
+    if (!closable && held) return;
     openCount = Math.max(0, openCount - 1);
     for (const entry of [...closeListeners]) {
       if (entry.once) closeListeners.delete(entry);
@@ -95,6 +117,7 @@ export function createDialog(options: DialogOptions): DialogHandle {
     },
     open(focusAfter = null) {
       if (element.open) return;
+      held = true;
       returnFocus = focusAfter;
       openCount++;
       element.showModal();
@@ -104,6 +127,7 @@ export function createDialog(options: DialogOptions): DialogHandle {
       notify();
     },
     close() {
+      held = false;
       if (element.open) element.close();
     },
     setTitle(title) {

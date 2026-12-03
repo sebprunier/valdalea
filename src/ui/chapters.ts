@@ -1,6 +1,6 @@
 import { CHAPTERS, LATER, type ChapterInfo } from '../content/chapitres';
 import { isUnderway, type Phase } from '../core/chapter';
-import { h, icon } from './dom';
+import { h, icon, unseen } from './dom';
 
 /**
  * Les chapitres du jeu, un par risque majeur. C'est une application du
@@ -46,6 +46,8 @@ export function createChaptersView(deps: ChaptersDeps): ChaptersView {
     const best = record[chapter.id];
     const fresh = deps.getFresh(chapter.id);
     const newTag = (label = 'nouveau'): HTMLElement => h('span', { class: 'tag tag--new' }, label);
+    // Chaque carte a les mêmes boutons : leur nom dit aussi de quel chapitre il s'agit.
+    const of = (): HTMLElement => unseen(` : ${chapter.title}`);
 
     // L'état du chapitre, en toutes lettres : la mise en forme ne fait que le souligner.
     const state = !chapter.playable
@@ -69,20 +71,20 @@ export function createChaptersView(deps: ChaptersDeps): ChaptersView {
 
     const buttons: HTMLElement[] = [];
     if (deps.hasBilan(chapter.id)) {
-      const bilan = h('button', { type: 'button', class: 'button button--small' }, 'Voir le bilan', fresh.bilan ? newTag() : null);
+      const bilan = h('button', { type: 'button', class: 'button button--small' }, 'Voir le bilan', of(), fresh.bilan ? newTag() : null);
       bilan.addEventListener('click', () => deps.openBilan(chapter));
       buttons.push(bilan);
     }
 
     if (chapter.playable && !locked) {
       if (current) {
-        const resume = h('button', { type: 'button', class: 'button button--primary button--small' }, 'Reprendre');
+        const resume = h('button', { type: 'button', class: 'button button--primary button--small' }, 'Reprendre', of());
         resume.addEventListener('click', () => deps.leave());
-        const again = h('button', { type: 'button', class: 'button button--small' }, 'Recommencer');
+        const again = h('button', { type: 'button', class: 'button button--small' }, 'Recommencer', of());
         again.addEventListener('click', () => void play(chapter));
         buttons.unshift(resume, again);
       } else {
-        const go = h('button', { type: 'button', class: 'button button--primary button--small' }, best !== undefined ? 'Rejouer' : 'Commencer');
+        const go = h('button', { type: 'button', class: 'button button--primary button--small' }, best !== undefined ? 'Rejouer' : 'Commencer', of());
         go.addEventListener('click', () => void play(chapter));
         buttons.unshift(go);
       }

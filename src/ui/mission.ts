@@ -4,7 +4,7 @@ import { actionMinutes, actionStatus, clockLabel, formatDuration, gestures, isTi
 import { distance, type Vec } from '../core/geometry';
 import type { Commune, Place } from '../world/model';
 import { createDialog } from './dialog';
-import { h, icon } from './dom';
+import { h, icon, unseen } from './dom';
 import { formatDistance } from './screens';
 
 /**
@@ -163,7 +163,7 @@ export function createMission(deps: MissionDeps): Mission {
         .filter((p) => all.some((action) => action.place === p.id))
         .sort((a, b) => distance(a.pos, player) - distance(b.pos, player));
       for (const target of places) {
-        const visit = h('button', { type: 'button', class: 'button button--small' }, "S'y rendre");
+        const visit = h('button', { type: 'button', class: 'button button--small' }, "S'y rendre", unseen(` : ${target.name}`));
         visit.addEventListener('click', () => {
           dialog.close();
           deps.goTo(target);

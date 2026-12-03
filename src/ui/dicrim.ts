@@ -4,7 +4,7 @@ import { RISK_NAMES } from '../render/riskmap';
 import { RISK_IDS, type RiskId } from '../world/model';
 import { createBooklet, type Booklet, type BookletDeps, type Section } from './booklet';
 import { sourceList } from './documents';
-import { h } from './dom';
+import { h, unseen } from './dom';
 
 /**
  * Le DICRIM de Val-d'Aléa, présenté comme un vrai document : couverture, mot des
@@ -49,7 +49,7 @@ export function createDicrimViewer(deps: DicrimViewerDeps): DicrimViewer {
     compose({ heading, text, block, kicker, riskMap, legend, jump, close }) {
       function riskSection(risk: DicrimRisk): Section {
         // Sans objet sur le papier : le lien garde sa place à l'impression, mais ne s'y voit pas.
-        const show = h('button', { type: 'button', class: 'link-button screen-only' }, 'Afficher cette carte sur le plan du jeu');
+        const show = h('button', { type: 'button', class: 'link-button screen-only' }, 'Afficher cette carte sur le plan du jeu', unseen(` : ${risk.title.toLowerCase()}`));
         show.addEventListener('click', () => {
           deps.showOnMap(risk.id);
           close();
