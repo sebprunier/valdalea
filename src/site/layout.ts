@@ -45,10 +45,18 @@ function pageLink(from: SitePage, to: SitePage, label: string): string {
   return `<a href="${rootFrom(from)}${CREDITS.pages[to].path}"${from === to ? ' aria-current="page"' : ''}>${label}</a>`;
 }
 
-/** Le lien d'évitement et la barre du haut : le nom du jeu, la mention de la bêta, le menu, et le bouton « Jouer ». */
+/**
+ * Le lien d'évitement et la barre du haut : le nom du jeu, la mention de la bêta, le menu (l'accueil, le guide du
+ * testeur pendant une préversion, la page des communes et des enseignants), et le bouton « Jouer ».
+ */
 export function siteHeader(page: SitePage): string {
   const root = rootFrom(page);
-  const menu = [pageLink(page, 'home', 'Accueil'), ...(BETA ? [pageLink(page, 'guide', CREDITS.pages.guide.label)] : []), `<a class="site-header__play" href="${root}${CREDITS.gamePath}">Jouer</a>`];
+  const menu = [
+    pageLink(page, 'home', 'Accueil'),
+    ...(BETA ? [pageLink(page, 'guide', CREDITS.pages.guide.label)] : []),
+    pageLink(page, 'groups', 'Communes et enseignants'),
+    `<a class="site-header__play" href="${root}${CREDITS.gamePath}">Jouer</a>`,
+  ];
   return [
     '<a class="skip-link" href="#contenu">Aller au contenu</a>',
     '<header class="site-header">',

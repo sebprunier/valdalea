@@ -114,8 +114,9 @@ describe('en-tête et pied de page du site', () => {
 
   it('l’en-tête : le lien d’évitement, le nom du jeu qui mène à l’accueil, le menu et le bouton « Jouer »', () => {
     expect(siteHeader('home').startsWith('<a class="skip-link" href="#contenu">Aller au contenu</a>')).toBe(true);
-    expect(links(siteHeader('home'))).toEqual(['#contenu', './', './', ...(BETA ? ['./guide-du-testeur/'] : []), './jouer/']);
-    expect(links(siteHeader('legal'))).toEqual(['#contenu', '../', '../', ...(BETA ? ['../guide-du-testeur/'] : []), '../jouer/']);
+    expect(links(siteHeader('home'))).toEqual(['#contenu', './', './', ...(BETA ? ['./guide-du-testeur/'] : []), './communes-et-enseignants/', './jouer/']);
+    expect(links(siteHeader('legal'))).toEqual(['#contenu', '../', '../', ...(BETA ? ['../guide-du-testeur/'] : []), '../communes-et-enseignants/', '../jouer/']);
+    expect(siteHeader('groups')).toContain('<a href="../communes-et-enseignants/" aria-current="page">Communes et enseignants</a>');
     expect(siteHeader('home')).toContain(`</svg>${CREDITS.name}</a>`);
     expect(siteHeader('home')).toContain('<nav class="site-header__nav" aria-label="Menu du site">');
     expect(siteHeader('home')).toMatch(/<a class="site-header__play" href="\.\/jouer\/">Jouer<\/a>/);
