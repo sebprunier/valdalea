@@ -2,7 +2,7 @@
   {
     "version": "1.0.0-rc.2",
     "nom": "Préversion 2",
-    "date": null,
+    "date": "2026-12-03",
     "changements": [
       "La page d'accueil du site propose toujours « Jouer » : le jeu, à son ouverture, propose de continuer votre partie.",
       "Dans Firefox, après une décision, le bouton « Continuer » est à l'écran, sans avoir à faire défiler.",
