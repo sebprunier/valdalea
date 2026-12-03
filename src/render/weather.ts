@@ -50,9 +50,51 @@ const DENSITY = 230;
 /** Inclinaison de la pluie : décalage horizontal par unité de chute. */
 const SLANT = -0.3;
 
+/** Les gouttes, toujours les mêmes : position de départ, vitesse et longueur, en part de l'écran. */
+function rainDrops(): Drop[] {
+  const rng = mulberry32(1958);
+  const drops: Drop[] = [];
+  for (let i = 0; i < 700; i++) drops.push({ x: rng(), y: rng(), speed: 0.85 + rng() * 0.6, length: 14 + rng() * 14 });
+  return drops;
+}
+
+const DROPS = rainDrops();
+
+/**
+ * Dessine la pluie à un instant donné, en pixels d'écran (le contexte est déjà à l'échelle de l'écran). Le même
+ * instant donne toujours la même image : c'est ce qui permet de filmer le jeu image par image (voir src/video).
+ * @param rain intensité, de 0 à 1
+ * @param time en secondes ; 0 : la pluie immobile, des animations réduites
+ */
+export function paintRain(ctx: CanvasRenderingContext2D, width: number, height: number, rain: number, time: number): void {
+  if (rain <= 0) return;
+  const count = Math.min(DROPS.length, Math.round(((width * height) / 1e6) * DENSITY * rain));
+  const fall = height + 60;
+  const span = width - SLANT * fall;
+  ctx.save();
+  ctx.lineCap = 'round';
+  // Deux traits par goutte, l'un sombre, l'autre clair : la pluie se lit sur les prés comme sur les toits.
+  for (const [color, shift, lineWidth] of [
+    ['rgb(28 44 66 / 38%)', 0, 1.6],
+    ['rgb(236 244 250 / 62%)', 1, 1],
+  ] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      const drop = DROPS[i];
+      const y = ((drop.y + time * drop.speed * 0.95) % 1) * fall - 30;
+      const x = drop.x * span + SLANT * y + shift;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + SLANT * drop.length, y + drop.length);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export class WeatherLayer {
   private readonly ctx: CanvasRenderingContext2D;
-  private readonly drops: Drop[] = [];
   private rain = 0;
   private still = false;
   private running = false;
@@ -62,8 +104,6 @@ export class WeatherLayer {
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.ctx = canvas.getContext('2d')!;
-    const rng = mulberry32(1958);
-    for (let i = 0; i < 700; i++) this.drops.push({ x: rng(), y: rng(), speed: 0.85 + rng() * 0.6, length: 14 + rng() * 14 });
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.resize();
   }
@@ -117,29 +157,6 @@ export class WeatherLayer {
     const { ctx, width, height } = this;
     ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    if (this.rain === 0) return;
-
-    const count = Math.min(this.drops.length, Math.round(((width * height) / 1e6) * DENSITY * this.rain));
-    const t = this.still ? 0 : time;
-    const fall = height + 60;
-    const span = width - SLANT * fall;
-    ctx.lineCap = 'round';
-    // Deux traits par goutte, l'un sombre, l'autre clair : la pluie se lit sur les prés comme sur les toits.
-    for (const [color, shift, lineWidth] of [
-      ['rgb(28 44 66 / 38%)', 0, 1.6],
-      ['rgb(236 244 250 / 62%)', 1, 1],
-    ] as const) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = lineWidth;
-      ctx.beginPath();
-      for (let i = 0; i < count; i++) {
-        const drop = this.drops[i];
-        const y = ((drop.y + t * drop.speed * 0.95) % 1) * fall - 30;
-        const x = drop.x * span + SLANT * y + shift;
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + SLANT * drop.length, y + drop.length);
-      }
-      ctx.stroke();
-    }
+    paintRain(ctx, width, height, this.rain, this.still ? 0 : time);
   }
 }

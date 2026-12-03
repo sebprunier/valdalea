@@ -114,13 +114,69 @@
   color: #fff;
 }
 
-.hero__image {
+/* La bande-annonce, et le bouton qui la lance ou l'arrête, posé dans son coin. */
+.hero__media {
+  position: relative;
+  margin: 0;
+}
+
+.hero__video {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1280 / 800;
   border: 1px solid #46535f;
   border-radius: 0.75rem;
+  /* La couleur du plan, le temps que l'image d'attente arrive. */
+  background: #dfe8c9;
   box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 35%);
+}
+
+.hero__toggle {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem 0 0.8rem;
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  background: rgb(27 39 51 / 90%);
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hero__toggle[hidden] {
+  display: none;
+}
+
+.hero__toggle:hover {
+  background: var(--ink);
+}
+
+/* Sur le plan, clair, un anneau blanc puis un sombre : le focus se voit sur tous les fonds. */
+.hero .hero__toggle:focus-visible {
+  outline: 3px solid transparent;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--ink);
+}
+
+.hero__toggle-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+/* Le pictogramme dit ce que fait le bouton : lancer la vidéo quand elle est à l'arrêt, l'arrêter quand elle tourne. */
+.hero__toggle[data-etat='lecture'] .hero__toggle-icon--play,
+.hero__toggle:not([data-etat='lecture']) .hero__toggle-icon--pause {
+  display: none;
 }
 
 /* Un écran bas (téléphone couché, zoom à 200 %) : moins de marge, pour que le bouton reste en vue sans défiler. */
@@ -283,6 +339,18 @@
 
 .steps p {
   margin: 0;
+}
+
+/* Sous les étapes, une journée de préparation telle qu'on la joue. */
+.band__shot {
+  display: block;
+  width: 100%;
+  max-width: 56rem;
+  height: auto;
+  margin: 2.5rem auto 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.75rem 1.75rem rgb(27 39 51 / 16%);
 }
 
 /* Les chapitres : une image du jeu, et ce qui s'y joue. */

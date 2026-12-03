@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Tournage — Val-d'Aléa</title>
+  </head>
+  <body>
+    <!--
+      La page de tournage de la bande-annonce (src/video/film.ts) : elle joue un montage pour le regarder, ou image par
+      image pour l'enregistrer (npm run video). Elle ne sert qu'en développement : elle n'est pas publiée avec le site.
+    -->
+    <main class="tournage">
+      <h1 class="tournage__title" id="film-title">Tournage</h1>
+      <div class="tournage__frame">
+        <div class="film" id="film">
+          <canvas id="film-canvas"></canvas>
+        </div>
+      </div>
+      <p class="tournage__controls">
+        <button type="button" id="film-play" disabled>Lecture</button>
+        <input type="range" id="film-time" min="0" max="1" step="any" value="0" aria-label="Instant du film" />
+        <span id="film-clock">Préparation…</span>
+      </p>
+    </main>
+    <script type="module" src="/src/video/film.ts"></script>
+  </body>
+</html>

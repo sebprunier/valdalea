@@ -107,9 +107,10 @@ Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcou
 
 L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et, pendant la bêta, le guide du testeur. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html`).
 
-- La page se lit sans JavaScript. Son seul script (`src/accueil.ts`) change le libellé du bouton en « Reprendre ma partie » quand le navigateur garde une partie, et compte la visite. Il ne relit pas la partie : un coup d'œil lui suffit (`src/core/saveGlance.ts`), et il n'y écrit rien.
+- La page se lit sans JavaScript. Son seul script (`src/accueil.ts`) lance la bande-annonce, change le libellé du bouton en « Reprendre ma partie » quand le navigateur garde une partie, et compte la visite. Il ne relit pas la partie : un coup d'œil lui suffit (`src/core/saveGlance.ts`), et il n'y écrit rien.
 - La partie tient au site, pas à l'adresse de la page : une partie commencée quand le jeu était à la racine se retrouve à `/jouer/`.
-- Ses images sont de vraies vues du jeu (`src/assets/accueil/`), refaites par `npm run captures` : le script ouvre le jeu en développement dans un Chrome sans fenêtre, au profil vide, sur des parties préparées. À relancer quand l'apparence du jeu change.
+- En haut, à côté de la présentation, la **bande-annonce** : vingt secondes sans son, en boucle (voir plus bas). Sans script, on n'en voit que l'image d'attente. Avec lui (`src/site/trailer.ts`), elle se lance quand elle est à l'écran et s'arrête quand on s'en éloigne ; rien n'en est téléchargé avant. Elle ne démarre pas d'elle-même si le visiteur a demandé moins d'animations ou d'économiser ses données ; un bouton, dans son coin, la lance ou l'arrête, et ce choix l'emporte ensuite. Ce qu'elle montre est décrit en texte.
+- Ses images sont de vraies vues du jeu (`src/assets/accueil/`), refaites par `npm run captures` : le script ouvre le jeu en développement dans un Chrome sans fenêtre, au profil vide, sur des parties préparées. À relancer quand l'apparence du jeu change, comme `npm run video`.
 - Sa partie « Une version de test » est tenue à la main, comme le guide du testeur : un test rappelle de la retirer à la sortie (une version sans « -beta »). Les titres des chapitres, eux, sont vérifiés contre ceux du jeu.
 - Son style est dans `src/styles/accueil.css`, qui part de celui des autres pages (`pages.css`).
 
@@ -133,6 +134,17 @@ Trois pages se lisent sans lancer de partie, liées depuis l'en-tête ou le pied
 - `accessibilite/` : la déclaration d'accessibilité.
 
 Leur style est dans `src/styles/pages.css`. Ce qu'elles disent doit rester vrai : un nouveau service tiers, un nouvel événement compté, l'audit d'accessibilité (#3) ou un problème connu corrigé demandent de les mettre à jour, tout comme la page d'accueil et les phrases du jeu sur les données (écran de départ, « À propos »).
+
+### Bande-annonce
+
+La bande-annonce est le jeu filmé par lui-même : pas de montage fait à la main, mais une séquence écrite (`src/video`), jouée par le rendu du jeu et enregistrée image par image. Elle est donc fluide quelle que soit la machine, ne montre rien qui ne soit dans le jeu, et se refait telle quelle quand le jeu change.
+
+- **Un montage** (`src/video/accueil.ts`) dit, à chaque instant, où regarde la caméra et ce qu'elle embrasse, quel temps il fait, où en sont la crue, le feu et le nuage (aux niveaux mêmes du jeu), où marche le personnage (sur un itinéraire calculé par le jeu), et ce qu'affiche la barre du haut (des textes repris des chapitres). Il s'écrit avec des clés et des courbes (`src/video/timeline.ts`) ; sans DOM, il se vérifie dans les tests.
+- **Le rendu** (`src/video/filmMap.ts`) dessine la carte avec les fonctions du jeu (le plan, la crue, le feu, le nuage, les repères, le personnage, la pluie) ; seule la caméra change : elle va où le montage le dit, et son zoom varie sans à-coups.
+- **La page de tournage** (`bande-annonce/`, en développement seulement : elle n'est pas publiée) joue un montage pour le regarder, avec une glissière pour aller à un instant : `http://localhost:5173/bande-annonce/?montage=accueil`.
+- **L'enregistrement** : `npm run dev`, puis `npm run video` (ou `npm run video -- accueil`). Le script ouvre la page de tournage dans un Chrome sans fenêtre, dessine chaque image, la photographie et la passe à ffmpeg. Il faut Chrome (variable `CHROME`), cwebp et ffmpeg (`brew install ffmpeg`, ou son chemin dans la variable `FFMPEG`). Compter une minute.
+
+La boucle de la page d'accueil (1280 × 800, 30 images par seconde) va dans `src/assets/accueil/` : `bande-annonce.mp4` (H.264, que tous les navigateurs lisent, environ 3 Mo ; VP9, essayé, ne pesait pas moins) et son image d'attente, `bande-annonce.webp`, qui est sa première image : la vidéo démarre sans saut. Sa dernière image rejoint la première : la boucle ne se voit pas.
 
 ### Erreurs
 
@@ -200,10 +212,11 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `src/game` | Boucle de jeu, entrées (clavier, pointeur, manette tactile), caméra. |
 | `src/ui` | Interface en HTML : barre, fenêtres, téléphone, fiches de lieux, carnet de mission, fenêtre d'erreur, livrets (DICRIM et brochure de l'usine, mis en pages et imprimés par le même moteur, `booklet.ts`), légende, schémas, confirmation avant de quitter, déroulé du chapitre. |
 | `src/ui/scenes` | Vues rapprochées des lieux, dessinées en SVG. |
-| `src/site` | L'en-tête et le pied de page communs aux pages du site (`layout.ts`), posés à la construction. Sans DOM. |
-| `src/assets` | Images : les portraits des personnages, et les vues du jeu que montre la page d'accueil (`accueil/`). |
-| `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, partie dans un fichier, journal des nouveautés ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
-| `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`), vérification et notes d'une version à publier (`version.mjs`). |
+| `src/site` | L'en-tête et le pied de page communs aux pages du site (`layout.ts`), posés à la construction, sans DOM ; la bande-annonce de la page d'accueil (`trailer.ts`). |
+| `src/video` | La bande-annonce, filmée par le jeu : montages, ligne de temps, rendu de la carte avec une caméra libre, et la page de tournage (`film.ts`). |
+| `src/assets` | Images : les portraits des personnages, et les vues du jeu que montre la page d'accueil (`accueil/`), dont la bande-annonce. |
+| `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, partie dans un fichier, journal des nouveautés, bande-annonce (ligne de temps, montage) ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
+| `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`), vérification et notes d'une version à publier (`version.mjs`), vues du jeu et bande-annonce de la page d'accueil (`captures.mjs`, `video.mjs`, qui pilotent un Chrome sans fenêtre : `chrome.mjs`). |
 | `illustrations` | Originaux des images du jeu, non publiés tels quels : la planche des personnages et leurs portraits. |
 | `public` | Fichiers publiés tels quels : l'image d'aperçu. |
 

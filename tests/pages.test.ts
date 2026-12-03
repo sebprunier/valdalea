@@ -201,6 +201,23 @@ describe('page d’accueil', () => {
     expect(home).not.toMatch(/http-equiv="refresh"/i);
   });
 
+  it('montre le jeu en mouvement, sans gêner ceux qui n’en veulent pas', () => {
+    const video = home.match(/<video\b[^>]*>/)?.[0] ?? '';
+    // Sans son, en boucle, à sa place sur un téléphone, et rien de téléchargé avant qu'elle ne se lance.
+    for (const attribute of [' src="/src/assets/accueil/bande-annonce.mp4"', ' muted', ' loop', ' playsinline', ' preload="none"', ' width="1280" height="800"', ' poster="/src/assets/accueil/bande-annonce.webp"']) {
+      expect(video, attribute).toContain(attribute);
+    }
+    // Elle ne se lance jamais d'elle-même sans le script, qui tient compte des animations réduites (site/trailer).
+    expect(video).not.toMatch(/\b(autoplay|controls)\b/);
+    // Un bouton l'arrête ; le script le montre.
+    const figure = home.slice(home.indexOf('<figure class="hero__media">'), home.indexOf('</figure>'));
+    expect(figure).toMatch(/<button type="button" class="hero__toggle" data-bande-annonce-bouton hidden>/);
+    // Ce qu'elle montre est dit en texte.
+    const describedBy = /aria-describedby="([^"]+)"/.exec(video)?.[1];
+    const description = home.match(new RegExp(`id="${describedBy}">([^<]+)<`))?.[1] ?? '';
+    for (const word of ['sans son', 'Follette', 'feu', 'nuage toxique']) expect(description, word).toContain(word);
+  });
+
   it('présente les chapitres jouables, tels que le jeu les nomme, et annonce les autres risques', () => {
     for (const chapter of CHAPTERS.filter((entry) => entry.playable)) {
       expect(home, chapter.title).toContain(`<h3>${chapter.title}</h3>`);
