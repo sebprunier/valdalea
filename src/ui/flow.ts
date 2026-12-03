@@ -99,13 +99,9 @@ export function createFlow(deps: FlowDeps): Flow {
   const script = (): CrisisScript | null => deps.getContent()?.crisis ?? null;
 
   // ------------------------------------------------------------- Fenêtres
-  // Certains navigateurs ferment une fenêtre modale au second appui sur Échap, quoi qu'on demande.
-  // Tant que le joueur doit y répondre, les fenêtres du récit et de la crise sont donc rouvertes.
+  // Le récit et la crise attendent la réponse du joueur : leurs fenêtres ne se ferment pas d'elles-mêmes, et se
+  // rouvrent si le navigateur les ferme quand même (voir ui/dialog).
   const storyDialog = createDialog({ id: 'recit', title: '', className: 'dialog--docked dialog--story', closable: false });
-  let telling = false;
-  storyDialog.onClose(() => {
-    if (telling) storyDialog.open(deps.focusTarget);
-  });
 
   const sceneOf = (card: StoryCard): Scene => ({ vigilance: card.vigilance, sky: card.sky, caption: `${card.when} — ${card.title}` });
 
@@ -120,19 +116,13 @@ export function createFlow(deps: FlowDeps): Flow {
     const next = h('button', { type: 'button', class: 'button button--primary' }, card.next);
     storyDialog.setTitle(card.title);
     storyDialog.body.replaceChildren(speakerHeader(card.speaker, h('p', { class: 'dialog__kicker' }, card.when)), ...paragraphs.map((text) => h('p', null, text)), h('div', { class: 'dialog__actions' }, next));
-    telling = true;
     if (storyDialog.isOpen) storyDialog.focusTitle();
     else storyDialog.open(deps.focusTarget);
     if (card.sound) deps.play(card.sound);
     await new Promise<void>((resolve) => next.addEventListener('click', () => resolve(), { once: true }));
-    telling = false;
   }
 
   const crisisDialog = createDialog({ id: 'crise', title: '', className: 'dialog--docked', closable: false });
-  let deciding = false;
-  crisisDialog.onClose(() => {
-    if (deciding) crisisDialog.open(deps.focusTarget);
-  });
   const bilanDialog = createDialog({ id: 'bilan', title: 'Bilan', className: 'dialog--wide' });
 
   // ------------------------------------------------------------ Séquences
@@ -235,7 +225,6 @@ export function createFlow(deps: FlowDeps): Flow {
       deps.setHazard(hazardLevel(), true);
     }
 
-    deciding = true;
     for (;;) {
       const situation = currentSituation(deps.getChapter(), situations);
       if (!situation) break;
@@ -258,7 +247,6 @@ export function createFlow(deps: FlowDeps): Flow {
         else crisisDialog.open(deps.focusTarget);
       });
     }
-    deciding = false;
     crisisDialog.close();
     // Le dénouement : le danger retombe, puis vient le bilan.
     deps.setHazard(crisis.levels.ending);

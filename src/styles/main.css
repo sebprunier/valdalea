@@ -169,7 +169,6 @@ kbd {
    * (Sélecteurs préfixés par .hud : ces règles doivent l'emporter sur celles du bandeau, écrites plus bas.)
    */
   .hud .mission-bar {
-    container: mission / inline-size;
     justify-self: end;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -335,6 +334,8 @@ kbd {
  * l'avancement. C'est un seul bouton, qui ouvre le carnet.
  */
 .mission-bar {
+  /* Sa largeur décide de ce qu'elle montre (voir @container mission) : à toutes les tailles d'écran. */
+  container: mission / inline-size;
   grid-area: mission;
   display: flex;
   flex-wrap: wrap;
@@ -343,7 +344,8 @@ kbd {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.35rem 0.7rem 0.35rem 0.4rem;
-  border: 1px solid #5d6b78;
+  /* Son bord se voit sur la barre sombre (3,8:1) : on sait où cliquer. */
+  border: 1px solid #73828f;
   border-radius: var(--radius);
   background: #243241;
   color: var(--paper);
@@ -797,6 +799,14 @@ kbd {
   border-radius: 0.25rem;
 }
 
+/*
+ * Un titre vers lequel on mène le focus, plus bas dans une fenêtre (la liste des lieux, le danger du moment, les
+ * badges) : il s'arrête un peu sous le bord, et l'anneau du focus reste entier.
+ */
+.dialog [tabindex='-1'] {
+  scroll-margin-top: 1rem;
+}
+
 /* Le titre reçoit le focus à l'ouverture : un simple soulignement suffit à le signaler. */
 .dialog__title:focus-visible {
   outline: 2px solid transparent;
@@ -993,9 +1003,10 @@ kbd {
   font-weight: 600;
 }
 
+/* Trois applications par ligne ; deux sur un écran très étroit (320 pixels), où « Paramètres » ne tiendrait plus. */
 .apps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(5.75rem, 1fr));
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
@@ -1253,6 +1264,12 @@ kbd {
     gap: 0.2rem 0.6rem;
     padding: 0.3rem 0.5rem 0.3rem 0.3rem;
     font-size: 0.875rem;
+  }
+
+  /* Sur 320 pixels, ou zoomé, l'heure et le temps restant passent à la ligne plutôt que de sortir de l'écran. */
+  .mission-bar__clock {
+    flex-wrap: wrap;
+    white-space: normal;
   }
 
   .mission-bar__label {
@@ -2164,7 +2181,6 @@ meter {
 }
 
 .dialog--phone .apps {
-  grid-template-columns: repeat(3, 1fr);
   row-gap: 1.25rem;
 }
 

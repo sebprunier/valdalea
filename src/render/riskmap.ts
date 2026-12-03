@@ -1,4 +1,5 @@
 import type { Rect, Vec } from '../core/geometry';
+import { RIVER_LABEL } from './painter';
 import { outlineBelow } from '../world/contour';
 import type { Elevation } from '../world/elevation';
 import { zonesOf } from '../world/hazards';
@@ -267,7 +268,7 @@ export function createRiskMap(options: RiskMapOptions): HTMLCanvasElement {
   }
   ctx.font = `italic 600 ${9 * px}px ${FONT}`;
   const river = commune.river.path[Math.floor(commune.river.path.length * 0.14)];
-  ctx.fillStyle = '#2c6a92';
+  ctx.fillStyle = RIVER_LABEL;
   ctx.fillText(commune.river.name, river.x * k, river.y * k);
 
   // Mairie et centre d'hébergement, toujours signalés.

@@ -76,6 +76,15 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
+/**
+ * Un complément au nom d'une commande, lu par les lecteurs d'écran mais pas affiché : quand plusieurs boutons disent
+ * la même chose (« Commencer », « S'y rendre »), chacun dit aussi à quoi il s'applique. Le libellé visible reste au
+ * début du nom : la commande vocale « Commencer » le trouve toujours.
+ */
+export function unseen(text: string): HTMLSpanElement {
+  return h('span', { class: 'sr-only' }, text);
+}
+
 /** Pictogramme décoratif (masqué aux technologies d'assistance : le texte voisin porte le sens). */
 export function icon(name: IconName): SVGSVGElement {
   const NS = 'http://www.w3.org/2000/svg';
