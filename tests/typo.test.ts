@@ -28,7 +28,7 @@ describe('espaces insécables', () => {
 });
 
 describe('espaces insécables des pages', () => {
-  const pages = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../guide-du-testeur/index.html', '../mentions-legales/index.html', '../accessibilite/index.html'], { query: '?raw', import: 'default', eager: true });
+  const pages = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../guide-du-testeur/index.html', '../communes-et-enseignants/index.html', '../mentions-legales/index.html', '../accessibilite/index.html'], { query: '?raw', import: 'default', eager: true });
 
   it('seul le texte est touché : ni les balises, ni les attributs, ni les scripts, ni les styles, ni le code cité', () => {
     const html = [

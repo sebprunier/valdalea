@@ -6,7 +6,7 @@ import { FOOTER_MARK, GAME_FILE, HEADER_MARK, layout, pageFile, siteFooter, site
 import config from '../vite.config';
 
 // Les pages du site, telles qu'elles sont écrites : l'accueil, le jeu, et celles qui se lisent sans lancer de partie.
-const sources = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../guide-du-testeur/index.html', '../mentions-legales/index.html', '../accessibilite/index.html'], {
+const sources = import.meta.glob<string>(['../index.html', '../jouer/index.html', '../guide-du-testeur/index.html', '../communes-et-enseignants/index.html', '../mentions-legales/index.html', '../accessibilite/index.html'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -16,7 +16,7 @@ const source = (file: string): string => sources[`../${file}`];
 const PAGES = Object.keys(CREDITS.pages) as SitePage[];
 /** Les pages telles qu'elles sont publiées : avec l'en-tête et le pied de page du site. */
 const published = Object.fromEntries(PAGES.map((page) => [page, layout(source(pageFile(page)), pageFile(page))])) as Record<SitePage, string>;
-const { home, guide, legal, accessibility } = published;
+const { home, guide, groups, legal, accessibility } = published;
 const game = source(GAME_FILE);
 
 /** La version en cours est une version de test. */
@@ -34,6 +34,7 @@ describe('adresses du site', () => {
       jeu: 'jouer/index.html',
       accueil: 'index.html',
       'guide-du-testeur': 'guide-du-testeur/index.html',
+      'communes-et-enseignants': 'communes-et-enseignants/index.html',
       'mentions-legales': 'mentions-legales/index.html',
       accessibilite: 'accessibilite/index.html',
     });
@@ -113,8 +114,9 @@ describe('en-tête et pied de page du site', () => {
 
   it('l’en-tête : le lien d’évitement, le nom du jeu qui mène à l’accueil, le menu et le bouton « Jouer »', () => {
     expect(siteHeader('home').startsWith('<a class="skip-link" href="#contenu">Aller au contenu</a>')).toBe(true);
-    expect(links(siteHeader('home'))).toEqual(['#contenu', './', './', ...(BETA ? ['./guide-du-testeur/'] : []), './jouer/']);
-    expect(links(siteHeader('legal'))).toEqual(['#contenu', '../', '../', ...(BETA ? ['../guide-du-testeur/'] : []), '../jouer/']);
+    expect(links(siteHeader('home'))).toEqual(['#contenu', './', './', ...(BETA ? ['./guide-du-testeur/'] : []), './communes-et-enseignants/', './jouer/']);
+    expect(links(siteHeader('legal'))).toEqual(['#contenu', '../', '../', ...(BETA ? ['../guide-du-testeur/'] : []), '../communes-et-enseignants/', '../jouer/']);
+    expect(siteHeader('groups')).toContain('<a href="../communes-et-enseignants/" aria-current="page">Communes et enseignants</a>');
     expect(siteHeader('home')).toContain(`</svg>${CREDITS.name}</a>`);
     expect(siteHeader('home')).toContain('<nav class="site-header__nav" aria-label="Menu du site">');
     expect(siteHeader('home')).toMatch(/<a class="site-header__play" href="\.\/jouer\/">Jouer<\/a>/);
@@ -236,7 +238,7 @@ describe('page d’accueil', () => {
 
   it('mène aux autres pages, par son texte aussi', () => {
     const content = block(home, 'main');
-    for (const url of ['./guide-du-testeur/', './accessibilite/', './mentions-legales/#donnees']) expect(links(content)).toContain(url);
+    for (const url of ['./guide-du-testeur/', './communes-et-enseignants/', './accessibilite/', './mentions-legales/#donnees']) expect(links(content)).toContain(url);
   });
 
   it('pendant la bêta, le dit et mène au guide du testeur ; à la sortie, cette partie est à retirer', () => {
@@ -281,6 +283,20 @@ describe('pages hors du jeu', () => {
     expect(accessibility).toContain('Val-d\'Aléa est non conforme avec le RGAA');
     expect(accessibility).toContain('aucun audit de conformité');
     expect(accessibility).toContain('Signaler une difficulté');
+  });
+
+  it('la page des communes et des enseignants dit comment jouer à plusieurs, et comment prendre contact', () => {
+    expect(groups).toContain('<html lang="fr">');
+    expect(groups).toContain("<title>Pour les communes et les enseignants — Val-d'Aléa</title>");
+    expect(groups).toContain('<main id="contenu"');
+    for (const anchor of ['seance', 'discussion', 'ressources', 'communes', 'enseignants']) expect(groups, anchor).toContain(`<h2 id="${anchor}">`);
+    const content = block(groups, 'main');
+    expect(content).toContain('<a href="../jouer/">Ouvrir le jeu</a>');
+    // Le contact, pour une version de la commune comme pour les écoliers.
+    expect(content.match(new RegExp(`<a href="mailto:${CREDITS.contact}">`, 'g'))).toHaveLength(2);
+    // Des ressources officielles, en français, sans traceur.
+    expect(links(content).filter((url) => url.startsWith('https://'))).not.toHaveLength(0);
+    for (const url of links(content).filter((url) => url.startsWith('https://'))) expect(url, url).toMatch(/^https:\/\/[a-z.-]+\.gouv\.fr\//);
   });
 
   it('le guide du testeur dit quoi jouer, quoi essayer, quoi signaler et comment, et les problèmes connus', () => {

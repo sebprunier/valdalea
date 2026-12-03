@@ -26,6 +26,8 @@ export const CREDITS = {
     home: { label: 'Présentation du jeu', path: '', url: '../' },
     /** Pendant la bêta : ce qu'il y a à jouer, quoi essayer, quoi signaler, les problèmes connus (tenus à la main). */
     guide: { label: 'Guide du testeur', path: 'guide-du-testeur/', url: '../guide-du-testeur/' },
+    /** Pour celles et ceux qui informent sur les risques : jouer à plusieurs, en discuter, les ressources, et le contact. */
+    groups: { label: 'Pour les communes et les enseignants', path: 'communes-et-enseignants/', url: '../communes-et-enseignants/' },
     legal: { label: 'Mentions légales et données personnelles', path: 'mentions-legales/', url: '../mentions-legales/' },
     /** La mention que le RGAA demande d'afficher : « non conforme » tant qu'aucun audit n'a été fait (#3). */
     accessibility: { label: 'Accessibilité : non conforme', path: 'accessibilite/', url: '../accessibilite/' },

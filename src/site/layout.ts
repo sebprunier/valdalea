@@ -3,8 +3,8 @@ import { CREDITS } from '../content/credits.ts';
 import { CURRENT_VERSION, currentRelease, PRERELEASE } from '../content/nouveautes.ts';
 
 /**
- * L'en-tête et le pied de page du site, écrits une seule fois : la page d'accueil, le guide du testeur, les mentions
- * légales et la déclaration d'accessibilité portent les mêmes, posés à la construction du site (`vite.config.ts`) à
+ * L'en-tête et le pied de page du site, écrits une seule fois : la page d'accueil, le guide du testeur, la page des
+ * communes et des enseignants, les mentions légales et la déclaration d'accessibilité portent les mêmes, posés à la construction du site (`vite.config.ts`) à
  * la place de deux repères. Le jeu, lui, a sa propre barre.
  *
  * Ce qui tient à la bêta (la mention à côté du nom, le lien vers le guide du testeur) suit la version du jeu, et
@@ -45,10 +45,18 @@ function pageLink(from: SitePage, to: SitePage, label: string): string {
   return `<a href="${rootFrom(from)}${CREDITS.pages[to].path}"${from === to ? ' aria-current="page"' : ''}>${label}</a>`;
 }
 
-/** Le lien d'évitement et la barre du haut : le nom du jeu, la mention de la bêta, le menu, et le bouton « Jouer ». */
+/**
+ * Le lien d'évitement et la barre du haut : le nom du jeu, la mention de la bêta, le menu (l'accueil, le guide du
+ * testeur pendant une préversion, la page des communes et des enseignants), et le bouton « Jouer ».
+ */
 export function siteHeader(page: SitePage): string {
   const root = rootFrom(page);
-  const menu = [pageLink(page, 'home', 'Accueil'), ...(BETA ? [pageLink(page, 'guide', CREDITS.pages.guide.label)] : []), `<a class="site-header__play" href="${root}${CREDITS.gamePath}">Jouer</a>`];
+  const menu = [
+    pageLink(page, 'home', 'Accueil'),
+    ...(BETA ? [pageLink(page, 'guide', CREDITS.pages.guide.label)] : []),
+    pageLink(page, 'groups', 'Communes et enseignants'),
+    `<a class="site-header__play" href="${root}${CREDITS.gamePath}">Jouer</a>`,
+  ];
   return [
     '<a class="skip-link" href="#contenu">Aller au contenu</a>',
     '<header class="site-header">',
@@ -74,6 +82,7 @@ export function siteFooter(page: SitePage): string {
     pageLink(page, 'home', 'Accueil'),
     `<a href="${root}${CREDITS.gamePath}">Jouer à ${CREDITS.name}</a>`,
     ...(BETA ? [pageLink(page, 'guide', CREDITS.pages.guide.label)] : []),
+    pageLink(page, 'groups', CREDITS.pages.groups.label),
     pageLink(page, 'legal', CREDITS.pages.legal.label),
     pageLink(page, 'accessibility', CREDITS.pages.accessibility.label),
   ];
