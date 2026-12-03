@@ -46,7 +46,20 @@
             <p class="hero__fine">Gratuit, sans compte ni inscription. Dans votre navigateur, sur ordinateur, tablette ou téléphone.</p>
             <p class="hero__fine"><a href="#beta">Version de test (bêta)</a> : votre avis compte.</p>
           </div>
-          <img class="hero__image" src="/src/assets/accueil/jeu.webp" width="1600" height="1024" fetchpriority="high" alt="Le jeu pendant une journée de préparation. En haut, la mission en cours, l'heure et le temps qui reste. Dessous, le plan de la commune : la rivière, le pont et les maisons du Bas-Bourg, avec des repères sur les lieux où il reste quelque chose à faire." />
+          <!--
+            La bande-annonce : le jeu filmé par lui-même (src/video ; npm run video la refait). Vingt secondes sans son, en
+            boucle. Sans script, son image d'attente ; le script la lance quand elle est à l'écran, sauf si le visiteur a
+            demandé moins d'animations, et le bouton l'arrête (src/site/trailer.ts). Rien n'en est téléchargé avant.
+          -->
+          <figure class="hero__media">
+            <video class="hero__video" src="/src/assets/accueil/bande-annonce.mp4" width="1280" height="800" poster="/src/assets/accueil/bande-annonce.webp" muted loop playsinline preload="none" disablepictureinpicture aria-label="Bande-annonce du jeu" aria-describedby="bande-annonce-texte" data-bande-annonce></video>
+            <button type="button" class="hero__toggle" data-bande-annonce-bouton hidden>
+              <svg class="hero__toggle-icon hero__toggle-icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5L8 5.5Z" /></svg>
+              <svg class="hero__toggle-icon hero__toggle-icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h3.5v14H7V5Zm6.5 0H17v14h-3.5V5Z" /></svg>
+              <span data-texte>Lire la vidéo</span>
+            </button>
+            <figcaption class="sr-only" id="bande-annonce-texte">Vidéo sans son, de vingt secondes, en boucle. Le plan de la commune vu de haut, puis ses trois risques tels que le jeu les montre : sous de fortes pluies, la Follette déborde dans le Bas-Bourg ; le feu descend de la forêt vers le hameau des Brandes ; un nuage toxique part de l'usine et s'étire vers la Cité des Vannes.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -126,6 +139,7 @@
               <p>Ce qui a tenu, ce qui a été touché, et pourquoi, avec la source officielle de chaque consigne. Un indice de préparation dit où vous en êtes ; un chapitre se rejoue.</p>
             </li>
           </ol>
+          <img class="band__shot" src="/src/assets/accueil/jeu.webp" width="1600" height="1024" loading="lazy" decoding="async" alt="Le jeu pendant une journée de préparation. En haut, la mission en cours, l'heure et le temps qui reste. Dessous, le plan de la commune : la rivière, le pont et les maisons du Bas-Bourg, avec des repères sur les lieux où il reste quelque chose à faire." />
         </div>
       </section>
 

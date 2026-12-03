@@ -1,0 +1,454 @@
+/*
+ * La page de tournage de la bande-annonce (bande-annonce/index.html), qui n'est pas publiée. L'image a la taille de la
+ * vidéo ; à l'aperçu, elle est réduite pour tenir dans la fenêtre. Ce qui s'y dessine par-dessus la carte reprend
+ * l'allure du jeu (src/styles/main.css), à l'échelle de la vidéo : `--unit` pixels de vidéo pour un pixel du jeu.
+ */
+
+:root {
+  --ink: #1b2733;
+  --paper: #fbf8f1;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --px: calc(var(--unit, 1) * 1px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #11181f;
+  color: var(--paper);
+  font-family: var(--font);
+}
+
+/* ------------------------------------------------------------------ Aperçu */
+
+.tournage {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.tournage__title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.tournage__frame {
+  width: calc(var(--film-width) * var(--fit, 1));
+  height: calc(var(--film-height) * var(--fit, 1));
+}
+
+.tournage__controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 48rem);
+  margin: 0;
+}
+
+.tournage__controls input {
+  flex: 1;
+}
+
+.tournage__controls button {
+  min-width: 6rem;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+}
+
+/* Pour l'enregistrement, la page n'est que l'image, à sa taille. */
+[data-mode='enregistrement'] body {
+  overflow: hidden;
+}
+
+[data-mode='enregistrement'] .tournage {
+  display: block;
+  padding: 0;
+}
+
+[data-mode='enregistrement'] .tournage__title,
+[data-mode='enregistrement'] .tournage__controls {
+  display: none;
+}
+
+/* ------------------------------------------------------------------- Image */
+
+.film {
+  position: relative;
+  width: var(--film-width);
+  height: var(--film-height);
+  overflow: hidden;
+  transform: scale(var(--fit, 1));
+  transform-origin: top left;
+  font-size: calc(16 * var(--px));
+  line-height: 1.5;
+}
+
+.film canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* La barre du jeu, réduite : où l'on est, le chapitre, le temps qu'il fait, la vigilance. */
+.film-hud {
+  position: absolute;
+  top: calc(14 * var(--px));
+  left: calc(14 * var(--px));
+  display: grid;
+  gap: calc(6 * var(--px));
+  padding: calc(8 * var(--px)) calc(14 * var(--px)) calc(10 * var(--px));
+  border-radius: calc(12 * var(--px));
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 calc(4 * var(--px)) calc(16 * var(--px)) rgb(0 0 0 / 30%);
+}
+
+.film-hud[hidden] {
+  display: none;
+}
+
+.film-hud p {
+  display: flex;
+  align-items: baseline;
+  gap: 0 0.75em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.film-hud__commune {
+  font-size: 1.125em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.film-hud__sector {
+  color: #d8d2c4;
+}
+
+.film-hud__sector::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: #ea6a22;
+  vertical-align: 0.08em;
+}
+
+.film-hud__chapter {
+  color: #ffcfae;
+  font-size: 0.9375em;
+  font-weight: 600;
+}
+
+.film-hud__status {
+  align-items: center;
+}
+
+.film-hud .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.25em;
+  padding: 0.2em 0.7em;
+  border: var(--px) solid #8a97a3;
+  border-radius: 999px;
+  font-size: 0.9375em;
+  font-weight: 600;
+}
+
+.film-hud .chip__icon {
+  display: inline-flex;
+}
+
+.film .icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* La vigilance : la couleur est doublée par le texte et par la forme de la pastille, comme dans le jeu. */
+.film-hud .swatch {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  flex: none;
+  background: #37b24d;
+  border-radius: 50%;
+}
+
+.film-hud [data-level='jaune'] > .swatch {
+  background: #f5cc00;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.film-hud [data-level='orange'] > .swatch {
+  background: #ff9214;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.film-hud [data-level='rouge'] > .swatch {
+  background: #ff5247;
+  border-radius: 0;
+}
+
+.film-hud .chip--vigilance[data-level='rouge'] {
+  border-color: #ff5247;
+}
+
+/* ----------------------------------------------------------------- Phrases */
+
+/* Une phrase, en bas de l'image : grande, pour se lire même quand la vidéo est petite, dans un fil. */
+.film-caption {
+  position: absolute;
+  bottom: calc(26 * var(--px));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  /* Sa largeur est celle de ses lignes, jusqu'aux neuf dixièmes de l'image. */
+  width: max-content;
+  max-width: 88%;
+  padding: 0.35em 0.85em 0.45em;
+  border-radius: 0.4em;
+  background: rgb(27 39 51 / 96%);
+  color: var(--paper);
+  box-shadow: 0 0.3em 1em rgb(0 0 0 / 30%);
+  font-size: calc(25 * var(--px));
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  transform: translateX(-50%);
+  text-wrap: balance;
+}
+
+.film-caption[hidden] {
+  display: none;
+}
+
+/* Le titre, au milieu de la commune vue de haut. */
+.film-caption[data-kind='titre'] {
+  bottom: auto;
+  top: 50%;
+  gap: 0.2em;
+  padding: 0.5em 1.1em 0.6em;
+  border-radius: 0.5em;
+  transform: translate(-50%, -50%);
+}
+
+.film-caption[data-kind='titre'] .film-caption__line--1 {
+  font-size: 2.3em;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.film-caption[data-kind='titre'] .film-caption__line--2 {
+  color: #e9e3d6;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+/* La carte de fin : toute l'image, aux couleurs du site. */
+.film-caption[data-kind='fin'] {
+  inset: 0;
+  width: auto;
+  max-width: none;
+  align-content: center;
+  gap: 0.35em;
+  padding: 0;
+  border-radius: 0;
+  background: rgb(27 39 51 / 94%);
+  transform: none;
+}
+
+.film-caption[data-kind='fin'] .film-caption__line--1 {
+  font-size: 2.6em;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.film-caption[data-kind='fin'] .film-caption__line--2 {
+  color: #e9e3d6;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.film-caption[data-kind='fin'] .film-caption__line--3 {
+  margin-top: 0.4em;
+  padding: 0.2em 0.9em 0.3em;
+  border: calc(2 * var(--px)) solid var(--paper);
+  border-radius: 999px;
+  background: #b93d0a;
+  color: #fff;
+  font-size: 1.35em;
+  font-weight: 800;
+}
+
+.film-caption[data-kind='fin'] .film-caption__line--4 {
+  margin-top: 0.6em;
+  color: #ffd9a8;
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+/* ----------------------------------------------------- Fenêtres de décision */
+
+/*
+ * Comme la fenêtre de la crise dans le jeu : le papier, le liseré rouge de l'alerte, les choix encadrés. Elle ne
+ * dépasse pas de l'image : son contenu défile.
+ */
+.film-card {
+  position: absolute;
+  top: calc(22 * var(--px));
+  width: calc(400 * var(--px));
+  max-height: calc(100% - 44 * var(--px));
+  overflow: hidden;
+  border-top: 0.45em solid #d62828;
+  border-radius: 0.9em;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1em 2.5em rgb(10 14 20 / 45%);
+  font-size: calc(14 * var(--px));
+  line-height: 1.45;
+}
+
+.film-card__content {
+  padding: 0.95em 1.25em 1.2em;
+}
+
+.film-card--droite {
+  right: calc(18 * var(--px));
+}
+
+.film-card--gauche {
+  left: calc(18 * var(--px));
+}
+
+.film-card p {
+  margin: 0;
+}
+
+.film-card__title {
+  margin: 0 0 0.6em;
+  font-size: 1.4em;
+  line-height: 1.2;
+}
+
+.film-card .said {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8em;
+}
+
+.film-card .portrait {
+  width: 3.8em;
+  height: 3.8em;
+  flex: none;
+  border: var(--px) solid #cfc5b3;
+  border-radius: 50%;
+  background: #f1ebdf;
+  object-fit: cover;
+}
+
+.film-card .said__name {
+  font-weight: 600;
+}
+
+.film-card .lead {
+  font-size: 1.08em;
+}
+
+.film-card .prompt-text {
+  margin: 0.8em 0 0.5em;
+  font-size: 1.08em;
+  font-weight: 700;
+}
+
+/* L'écart entre les choix est porté par chacun : il se replie avec lui. */
+.film-card .choices {
+  margin-bottom: -0.5em;
+}
+
+.film-card__slot {
+  overflow: hidden;
+}
+
+.film-card .choice {
+  display: flex;
+  align-items: center;
+  min-height: 2.6em;
+  padding: 0.4em 0.8em;
+  border: calc(2 * var(--px)) solid var(--ink);
+  border-radius: 0.5em;
+  background: #fff;
+  font-weight: 600;
+}
+
+.film-card .choice__mark {
+  font-weight: 400;
+}
+
+.film-card .choice:not(.choice--picked) .choice__mark {
+  display: none;
+}
+
+.film-card .choice--picked {
+  background: #f1ebdf;
+}
+
+.film-card .choice--other {
+  border-color: #cfc5b3;
+  color: #46535f;
+}
+
+.film-card__reveal {
+  overflow: hidden;
+}
+
+.film-card .feedback {
+  margin-top: 0.9em;
+  padding-top: 0.8em;
+  border-top: var(--px) solid #cfc5b3;
+}
+
+.film-card .verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  color: #1e6b3a;
+  font-size: 1.12em;
+  font-weight: 700;
+}
+
+.film-card .verdict .icon {
+  stroke-width: 3;
+}
+
+.film-card .verdict--ko {
+  color: #a12a12;
+}
+
+.film-card .feedback > * + * {
+  margin-top: 0.6em;
+}
+
+.film-card .lesson {
+  padding: 0.6em 0.8em;
+  border-radius: 0.5em;
+  background: #f1ebdf;
+}
