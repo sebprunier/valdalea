@@ -1,6 +1,6 @@
 // Ce module est lu aussi par la configuration de Vite, que Node charge tel quel : ses imports portent leur extension.
 import { CREDITS } from '../content/credits.ts';
-import { CURRENT_VERSION, currentRelease } from '../content/nouveautes.ts';
+import { CURRENT_VERSION, currentRelease, PRERELEASE } from '../content/nouveautes.ts';
 
 /**
  * L'en-tête et le pied de page du site, écrits une seule fois : la page d'accueil, le guide du testeur, les mentions
@@ -22,7 +22,7 @@ export const FOOTER_MARK = '<!--site:pied-->';
 export const pageFile = (page: SitePage): string => `${CREDITS.pages[page].path}index.html`;
 export const GAME_FILE = `${CREDITS.gamePath}index.html`;
 
-const BETA = CURRENT_VERSION.includes('-');
+const BETA = PRERELEASE;
 /** Le nom de la version, pour les joueurs : « Bêta 1 ». */
 const RELEASE = currentRelease()?.nom ?? `Version ${CURRENT_VERSION}`;
 
