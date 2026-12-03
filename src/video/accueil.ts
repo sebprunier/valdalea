@@ -200,6 +200,8 @@ export function accueil(world: FilmWorld): Cut {
         player: walker(t),
         actors: actors(t),
         hud: opacity > 0 ? { ...hudBase(t), sky: hudSky(t), vigilance: hudVigilance(t), opacity } : null,
+        caption: null,
+        card: null,
       };
     },
   };

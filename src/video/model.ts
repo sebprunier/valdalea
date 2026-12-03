@@ -1,4 +1,5 @@
-import type { SkyId, VigilanceLevel } from '../content/model';
+import type { Cue, Song } from '../audio/sound';
+import type { Situation, SkyId, VigilanceLevel } from '../content/model';
 import { distance, type Vec } from '../core/geometry';
 import { WALK_SPEED } from '../game/constants';
 import { SKIES } from '../render/weather';
@@ -46,6 +47,32 @@ export interface HudShot {
   vigilance: { level: VigilanceLevel; text: string };
 }
 
+/**
+ * Une phrase posée sur l'image, pour que le film se comprenne sans le son : le titre, une phrase en bas de l'image,
+ * ou la carte de fin. Une ligne par élément de `lines`.
+ */
+export interface CaptionShot {
+  kind: 'titre' | 'phrase' | 'fin';
+  lines: readonly string[];
+  opacity: number;
+}
+
+/** Une décision de crise, dans la fenêtre du jeu : la situation, les choix, puis le choix fait et ce qu'il faut retenir. */
+export interface CardShot {
+  opacity: number;
+  /** Le côté de l'image où elle s'ouvre : la caméra laisse ce qu'elle montre de l'autre côté. */
+  side: 'gauche' | 'droite';
+  /** Comme dans le jeu : « La crue — décision 3 sur 6 ». */
+  title: string;
+  situation: Situation;
+  /** L'ordre des choix à l'écran (le jeu les mélange) : leurs identifiants. */
+  order: readonly string[];
+  /** Le choix fait, une fois fait ; `null` avant. */
+  picked: string | null;
+  /** De 0 à 1 : les autres choix s'effacent, puis le verdict et ce qu'il faut retenir apparaissent. */
+  reveal: number;
+}
+
 export interface FilmFrame {
   view: View;
   /** Le ciel : celui du jeu, ou entre deux (le voile et la pluie se fondent de l'un à l'autre). */
@@ -57,6 +84,8 @@ export interface FilmFrame {
   /** Opacité de ce qui se dessine par-dessus le plan, les repères des lieux et le personnage : vus de haut, on les efface. */
   actors: number;
   hud: HudShot | null;
+  caption: CaptionShot | null;
+  card: CardShot | null;
 }
 
 /** Un montage : un film d'une durée, d'une taille et d'une cadence données. */
@@ -81,6 +110,33 @@ export interface Cut {
   /** La vidéo tourne en boucle : sa dernière image rejoint la première. */
   loop: boolean;
   frame(t: number): FilmFrame;
+  /** Sa bande-son ; sans elle, la vidéo est muette. */
+  sound?: SoundScript;
+}
+
+/** Un accord de la nappe de fond, à partir d'un instant : sa basse et ses notes, en numéros MIDI (60 : le do du milieu). */
+export interface Chord {
+  at: number;
+  bass: number;
+  notes: readonly number[];
+}
+
+/**
+ * La bande-son d'un montage. Une nappe de fond, légère, tout du long : des accords tenus, et quelques notes
+ * égrenées. Par-dessus, l'ambiance du jeu, telle qu'on l'entendrait là où regarde la caméra (la pluie, la
+ * rivière, le feu, l'usine), et ses signaux (l'alerte, la sirène) et ses oiseaux, aux moments où ils ont un sens.
+ */
+export interface SoundScript {
+  chords: readonly Chord[];
+  /** Niveau de la nappe, de 0 à 1 : elle arrive au début et s'éteint à la fin. */
+  bed(t: number): number;
+  /** Niveau des notes égrenées par-dessus la nappe, de 0 à 1. */
+  arpeggio(t: number): number;
+  /** Ce qu'on entend de l'ambiance du jeu, de 0 (rien) à 1 (comme dans le jeu). */
+  ambience(t: number): number;
+  /** Les signaux du jeu, et leur niveau (1 : comme dans le jeu). */
+  cues: ReadonlyArray<{ at: number; cue: Cue; level: number }>;
+  birds: ReadonlyArray<{ at: number; song: Song; level: number }>;
 }
 
 /** Ce dont un montage a besoin du jeu : la commune, et de quoi y tracer un itinéraire. */

@@ -78,3 +78,8 @@ export function between(t: number, from: number, to: number, ease: Ease = inOut)
   if (t >= to) return 1;
   return ease((t - from) / (to - from));
 }
+
+/** Ce qui apparaît à un instant et disparaît à un autre, en fondu : son opacité, de 0 à 1. */
+export function shown(t: number, from: number, to: number, fade = 0.4): number {
+  return between(t, from, from + fade) * (1 - between(t, to - fade, to));
+}
