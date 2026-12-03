@@ -239,7 +239,7 @@ export function createHelpDialog(): DialogHandle {
     h(
       'p',
       null,
-      "La partie n'existe que dans ce navigateur : il peut l'effacer, et elle ne suit pas d'un appareil à l'autre. Pour la mettre à l'abri ou changer d'appareil : dans le téléphone, Paramètres puis Réglages, «\u00a0Enregistrer dans un fichier\u00a0». Le fichier ne contient que l'état de la partie (les lieux visités, les gestes accomplis, vos badges, vos réglages) : aucune donnée personnelle. Il se reprend au même endroit, avec «\u00a0Reprendre depuis un fichier\u00a0», ou sur l'écran d'accueil du jeu. La partie reprise remplace celle du navigateur ; les réglages (animations, son, zoom, manette) restent ceux de cet appareil.",
+      "La partie n'existe que dans ce navigateur, et elle ne suit pas d'un appareil à l'autre. Il peut aussi l'effacer : en navigation privée, dès que la page est fermée ; dans Safari, quand le site n'a pas été ouvert depuis plusieurs jours. Pour la mettre à l'abri ou changer d'appareil : dans le téléphone, Paramètres puis Réglages, «\u00a0Enregistrer dans un fichier\u00a0». Le fichier ne contient que l'état de la partie (les lieux visités, les gestes accomplis, vos badges, vos réglages) : aucune donnée personnelle. Il se reprend au même endroit, avec «\u00a0Reprendre depuis un fichier\u00a0», ou sur l'écran d'accueil du jeu. La partie reprise remplace celle du navigateur ; les réglages (animations, son, zoom, manette) restent ceux de cet appareil.",
     ),
     h('h3', null, 'Les repères sur la carte'),
     h(

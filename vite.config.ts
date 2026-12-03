@@ -1,11 +1,13 @@
 import { defineConfig } from 'vitest/config';
-import { CREDITS } from './src/content/credits.ts';
-import { GAME_FILE, layout, pageFile, type SitePage } from './src/site/layout.ts';
+import { GAME_FILE, layout, pageFile, publishedPages } from './src/site/layout.ts';
 import { robotsTxt, sitemapXml } from './src/site/sitemap.ts';
 import { typoHtml } from './src/ui/typo.ts';
 
-/** Les pages du site, chacune dans son dossier : l'accueil à la racine, le jeu, et celles qui se lisent sans lancer de partie. */
-const FILES = [GAME_FILE, ...(Object.keys(CREDITS.pages) as SitePage[]).map(pageFile)];
+/**
+ * Les pages du site, chacune dans son dossier : l'accueil à la racine, le jeu, et celles qui se lisent sans lancer de
+ * partie ; le guide du testeur, seulement pendant une préversion.
+ */
+const FILES = [GAME_FILE, ...publishedPages().map(pageFile)];
 /** Le dossier d'une page, qui est aussi son adresse : « jouer », « guide-du-testeur » ; rien pour l'accueil. */
 const folderOf = (file: string): string => file.slice(0, Math.max(0, file.lastIndexOf('/')));
 const FOLDERS = new Set(FILES.map(folderOf).filter((folder) => folder !== ''));
