@@ -57,7 +57,10 @@ export interface CaptionShot {
   opacity: number;
 }
 
-/** Une décision de crise, dans la fenêtre du jeu : la situation, les choix, puis le choix fait et ce qu'il faut retenir. */
+/**
+ * Une décision de crise, dans la fenêtre du jeu : la situation, les choix, puis le choix fait, le verdict et ce qu'il
+ * faut retenir. Le choix peut être mauvais : la fenêtre dit alors ce qui arrive, et ce qu'il fallait répondre.
+ */
 export interface CardShot {
   opacity: number;
   /** Le côté de l'image où elle s'ouvre : la caméra laisse ce qu'elle montre de l'autre côté. */
@@ -67,8 +70,10 @@ export interface CardShot {
   situation: Situation;
   /** L'ordre des choix à l'écran (le jeu les mélange) : leurs identifiants. */
   order: readonly string[];
-  /** Le choix fait, une fois fait ; `null` avant. */
-  picked: string | null;
+  /** Le choix que fait le joueur du film : le bon, ou un autre. */
+  answer: string;
+  /** Le choix est fait : il est marqué, les autres s'effacent. */
+  answered: boolean;
   /** De 0 à 1 : les autres choix s'effacent, puis le verdict et ce qu'il faut retenir apparaissent. */
   reveal: number;
 }

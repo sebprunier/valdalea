@@ -166,7 +166,7 @@ describe('présentation pour les réseaux', () => {
     expect(cut.sound).toBeDefined();
   });
 
-  it('montre une décision de chaque crise, mot pour mot, et la bonne réponse, qui n’est jamais la première', () => {
+  it('montre une décision de chaque crise, mot pour mot, la bonne réponse jamais en premier', () => {
     const shownCards = new Map(frames.flatMap(({ frame }) => (frame.card ? [[frame.card.situation.id, frame.card] as const] : [])));
     expect(shownCards.size).toBe(3);
     for (const card of shownCards.values()) {
@@ -177,18 +177,25 @@ describe('présentation pour les réseaux', () => {
       expect([...card.order].sort()).toEqual(card.situation.choices.map((choice) => choice.id).sort());
       expect(card.situation.choices.find((choice) => choice.id === card.order[0])?.correct).toBe(false);
     }
-    for (const { frame } of frames) {
-      if (frame.card?.picked) expect(frame.card.situation.choices.find((choice) => choice.id === frame.card?.picked)?.correct).toBe(true);
-    }
   });
 
-  it('laisse le temps de lire : la question, puis ce qu’il faut retenir', () => {
+  it('tranche la crue et le nuage comme il faut, et le feu de travers : le jeu dit alors ce qui arrive', () => {
+    const answers = Object.fromEntries(frames.flatMap(({ frame }) => (frame.card ? [[frame.card.situation.id, frame.card.situation.choices.find((choice) => choice.id === frame.card?.answer)] as const] : [])));
+    expect(answers.voiture?.correct).toBe(true);
+    expect(answers['nuage-ecole']?.correct).toBe(true);
+    expect(answers['feu-emporter']).toMatchObject({ id: 'trier', correct: false });
+    // Ce qu'il arrive quand on fait le tour des pièces : la fenêtre le raconte.
+    expect(answers['feu-emporter']?.outcome).toBeTruthy();
+  });
+
+  it('laisse le temps de lire : la question, puis ce qu’il faut retenir, plus longtemps après un mauvais choix', () => {
     for (const id of ['voiture', 'feu-emporter', 'nuage-ecole']) {
       const open = frames.filter(({ frame }) => frame.card?.situation.id === id && frame.card.opacity === 1);
-      const asking = open.filter(({ frame }) => frame.card?.picked === null).length / cut.fps;
+      const asking = open.filter(({ frame }) => !frame.card?.answered).length / cut.fps;
       const lesson = open.filter(({ frame }) => frame.card?.reveal === 1).length / cut.fps;
+      const wrong = !open[0].frame.card?.situation.choices.find((choice) => choice.id === open[0].frame.card?.answer)?.correct;
       expect(asking, id).toBeGreaterThanOrEqual(3);
-      expect(lesson, id).toBeGreaterThanOrEqual(3);
+      expect(lesson, id).toBeGreaterThanOrEqual(wrong ? 5 : 3);
     }
   });
 

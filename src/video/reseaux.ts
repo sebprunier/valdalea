@@ -9,7 +9,7 @@ import { walk, type CaptionShot, type CardShot, type Chord, type Cut, type FilmF
 import { between, inOut, key, linear, numbers, out, points, shown, spans, steps, type Key } from './timeline';
 
 /**
- * La vidéo de présentation pour les réseaux (LinkedIn d'abord) : 51 secondes, en 16:9, avec du texte pour se
+ * La vidéo de présentation pour les réseaux (LinkedIn d'abord) : 53 secondes, en 16:9, avec du texte pour se
  * comprendre sans le son, et une bande-son. Elle dit ce qu'est le jeu, puis montre ses trois risques, chacun avec
  * une décision de crise telle que le jeu la pose, la réponse et ce qu'il faut retenir.
  *
@@ -18,7 +18,8 @@ import { between, inOut, key, linear, numbers, out, points, shown, spans, steps,
  * 2. « Une commune inventée, des consignes réelles. » La caméra plonge vers le Bas-Bourg, par beau temps.
  * 3. « Vous préparez votre foyer, vos voisins et la commune… puis vous décidez quoi faire quand le danger arrive. »
  *    La pluie arrive, l'alerte sonne, la Follette déborde. Décision : la voiture restée sur le quai.
- * 4. « L'été venu, le feu arrive par le massif, et le hameau doit partir. » Décision : ce qu'emporte Lucien.
+ * 4. « L'été venu, le feu arrive par le massif, et le hameau doit partir. » Décision : ce qu'emporte Lucien. Celle-ci
+ *    est mal tranchée, pour montrer ce que le jeu en dit : ce qui arrive, et ce qu'il fallait répondre.
  * 5. « Un jeudi, la sirène retentit : cette fois, on ne part pas, on se met à l'abri. » Décision : Inès veut aller
  *    chercher son fils à l'école.
  * 6. La commune vue de haut, le calme revenu, et la carte de fin : où jouer.
@@ -36,18 +37,19 @@ const T = {
   toFire: 20,
   fire: 21.6,
   fireCard: 24.6,
-  toCloud: 32.8,
-  cloud: 34.4,
-  cloudCard: 37.6,
-  back: 45.8,
-  end: 51,
+  toCloud: 34.8,
+  cloud: 36.4,
+  cloudCard: 39.6,
+  back: 47.8,
+  end: 53,
 } as const;
 
 /**
  * Durée d'une décision à l'écran, et l'instant où le choix est fait, depuis son ouverture : le temps de voir la
- * situation et les choix, puis, plus longuement, de lire ce qu'il faut retenir.
+ * situation et les choix, puis, plus longuement, de lire ce qu'il faut retenir. Un mauvais choix en dit davantage :
+ * ce qui arrive, et ce qu'il fallait répondre ; il reste plus longtemps.
  */
-const CARD = { length: 8.4, pick: 3.6 } as const;
+const CARD = { length: 8.4, wrong: 10.4, pick: 3.6 } as const;
 
 /** La commune entière. */
 const OVERVIEW = { x: 2250, y: 1500, span: 4500 };
@@ -71,8 +73,11 @@ const CAPTIONS: readonly Caption[] = [
   { from: T.back + 1.4, to: T.end + 1, kind: 'fin', lines: ["Val-d'Aléa", 'Gratuit, sans compte ni inscription, dans votre navigateur.', 'valdalea.fr', 'Version de test : votre avis compte.'] },
 ];
 
-/** Une décision de crise du jeu : son titre, comme dans le jeu, et ses choix, la bonne réponse jamais en premier. */
-function decision(content: ChapterContent, situationId: string): Pick<CardShot, 'title' | 'situation' | 'order'> & { answer: string } {
+/**
+ * Une décision de crise du jeu : son titre, comme dans le jeu, et ses choix, la bonne réponse jamais en premier.
+ * @param answer le choix que fait le joueur du film ; par défaut, le bon
+ */
+function decision(content: ChapterContent, situationId: string, answer?: string): Pick<CardShot, 'title' | 'situation' | 'order' | 'answer'> & { length: number } {
   const crisis = content.crisis;
   const index = crisis?.situations.findIndex((situation) => situation.id === situationId) ?? -1;
   if (!crisis || index < 0) throw new Error(`Décision inconnue : ${situationId}`);
@@ -80,11 +85,14 @@ function decision(content: ChapterContent, situationId: string): Pick<CardShot, 
   const right = situation.choices.find((choice) => choice.correct);
   if (!right) throw new Error(`Décision sans bonne réponse : ${situationId}`);
   const others = situation.choices.filter((choice) => !choice.correct).map((choice) => choice.id);
+  if (answer && !situation.choices.some((choice) => choice.id === answer)) throw new Error(`Choix inconnu : ${answer}`);
+  const chosen = answer ?? right.id;
   return {
     title: `${crisis.name} — décision ${index + 1} sur ${crisis.situations.length}`,
     situation,
     order: [others[0], right.id, ...others.slice(1)],
-    answer: right.id,
+    answer: chosen,
+    length: chosen === right.id ? CARD.length : CARD.wrong,
   };
 }
 
@@ -129,12 +137,13 @@ export function reseaux(world: FilmWorld): Cut {
   // Chacune s'ouvre à côté de ce qu'elle montre : la caméra laisse le lieu de l'autre côté.
   const cards = [
     { from: T.flood, side: 'droite' as const, ...decision(AUTOMNE, 'voiture') },
-    { from: T.fireCard, side: 'gauche' as const, ...decision(ETE, 'feu-emporter') },
+    // Le mauvais réflexe : faire le tour des pièces, pendant que le feu approche.
+    { from: T.fireCard, side: 'gauche' as const, ...decision(ETE, 'feu-emporter', 'trier') },
     { from: T.cloudCard, side: 'droite' as const, ...decision(HIVER, 'nuage-ecole') },
   ];
   function cardAt(t: number): CardShot | null {
     for (const card of cards) {
-      const opacity = shown(t, card.from, card.from + CARD.length, 0.35);
+      const opacity = shown(t, card.from, card.from + card.length, 0.35);
       if (opacity <= 0) continue;
       const pickAt = card.from + CARD.pick;
       return {
@@ -143,7 +152,8 @@ export function reseaux(world: FilmWorld): Cut {
         title: card.title,
         situation: card.situation,
         order: card.order,
-        picked: t >= pickAt ? card.answer : null,
+        answer: card.answer,
+        answered: t >= pickAt,
         reveal: between(t, pickAt + 0.25, pickAt + 0.95),
       };
     }
@@ -218,7 +228,7 @@ export function reseaux(world: FilmWorld): Cut {
   // Aux niveaux du jeu : la crue de la décision de la voiture, le feu et le nuage de leurs décisions, un peu plus loin.
   const floodLevel = numbers([key(T.rain + 0.4, 0), key(T.flood, 1.15, inOut), key(T.toFire, 1.3, linear)]);
   const floodOpacity = numbers([key(T.toFire + 0.2, 1), key(T.fire - 0.4, 0)]);
-  const fireLevel = numbers([key(T.toFire + 0.6, 0), key(T.fire, 0.4, linear), key(T.fireCard, 0.6, linear), key(T.toCloud, 0.78, linear)]);
+  const fireLevel = numbers([key(T.toFire + 0.6, 0), key(T.fire, 0.4, linear), key(T.fireCard, 0.6, linear), key(T.toCloud, 0.85, linear)]);
   const fireOpacity = numbers([key(T.toCloud + 0.4, 1), key(T.cloud, 0)]);
   const plumeLevel = numbers([key(T.cloud - 0.6, 0), key(T.cloudCard, 0.95, out), key(T.back, 1, linear)]);
   const plumeOpacity = numbers([key(T.back + 0.6, 1), key(T.back + 2, 0)]);
@@ -290,7 +300,7 @@ export function reseaux(world: FilmWorld): Cut {
     ambience: (t) => {
       const present = between(t, T.dive, T.dive + 2.5) * (1 - between(t, T.back, T.back + 2.5));
       const travelling = Math.max(shown(t, T.toFire, T.fire, 0.6), shown(t, T.toCloud, T.cloud, 0.6));
-      const reading = Math.max(...cards.map((card) => shown(t, card.from, card.from + CARD.length, 0.6)));
+      const reading = Math.max(...cards.map((card) => shown(t, card.from, card.from + card.length, 0.6)));
       return present * (1 - 0.6 * travelling) * (1 - 0.45 * reading);
     },
     // L'alerte sonne quand la Follette déborde, comme dans le jeu, un peu moins fort : ses notes carrées percent,

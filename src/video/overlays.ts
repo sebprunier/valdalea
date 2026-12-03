@@ -65,6 +65,8 @@ export function captionOverlay(): { element: HTMLElement; show(shot: CaptionShot
 
 interface CardParts {
   card: HTMLElement;
+  /** Tout ce que contient la fenêtre : il défile quand il ne tient plus, comme dans le jeu. */
+  content: HTMLElement;
   /** Chaque choix, dans un cadre qui se replie quand il est écarté. */
   choices: Map<string, { slot: HTMLElement; row: HTMLElement; height: number }>;
   /** Le verdict et ce qu'il faut retenir, dans un cadre qui se déplie. */
@@ -78,7 +80,9 @@ const CHOICE_GAP = 0.5;
 /**
  * Les fenêtres de décision, comme celles de la crise dans le jeu (ui/documents) : la mise en situation, avec le
  * portrait inquiet de qui parle, la question, les choix. Puis le choix fait, les autres qui s'effacent, le verdict
- * et ce qu'il faut retenir.
+ * et ce qu'il faut retenir. Après un mauvais choix, comme dans le jeu, ce qui arrive et ce qu'il fallait répondre ;
+ * après le bon, le film va droit à ce qu'il faut retenir. Quand tout ne tient plus dans la fenêtre, son contenu
+ * défile jusqu'en bas, comme la fenêtre du jeu défile jusqu'au verdict.
  */
 export function cardOverlay(frame: HTMLElement): { show(shot: CardShot | null): void } {
   const built = new Map<string, CardParts>();
@@ -97,14 +101,25 @@ export function cardOverlay(frame: HTMLElement): { show(shot: CardShot | null): 
       choices.set(id, { slot, row, height: 0 });
       return slot;
     });
+    const answer = situation.choices.find((choice) => choice.id === shot.answer);
+    const right = situation.choices.find((choice) => choice.correct);
+    if (!answer || !right) throw new Error(`Décision incomplète : ${situation.id}`);
+    const correct = answer === right;
     const reveal = h(
       'div',
       { class: 'film-card__reveal' },
-      h('div', { class: 'feedback' }, h('p', { class: 'verdict verdict--ok' }, icon('coche'), 'Bon réflexe'), h('p', { class: 'lesson' }, h('strong', null, 'À retenir. '), situation.lesson)),
+      h(
+        'div',
+        { class: 'feedback' },
+        h('p', { class: `verdict verdict--${correct ? 'ok' : 'ko'}` }, icon(correct ? 'coche' : 'fermer'), correct ? 'Bon réflexe' : 'Mauvais réflexe'),
+        !correct && answer.outcome ? h('p', null, answer.outcome) : null,
+        correct ? null : h('p', null, h('strong', null, 'Il fallait répondre : '), right.label, '.'),
+        h('p', { class: 'lesson' }, h('strong', null, 'À retenir. '), situation.lesson),
+      ),
     );
-    const card = h(
+    const content = h(
       'div',
-      { class: `film-card film-card--${shot.side}` },
+      { class: 'film-card__content' },
       h('h2', { class: 'film-card__title' }, shot.title),
       speaker
         ? h('div', { class: 'said' }, h('img', { class: 'portrait', src: portraitOf(speaker, 'inquiet'), alt: '' }), h('div', { class: 'said__text' }, h('p', { class: 'said__name' }, speaker.name), context))
@@ -113,10 +128,11 @@ export function cardOverlay(frame: HTMLElement): { show(shot: CardShot | null): 
       h('div', { class: 'choices' }, ...slots),
       reveal,
     );
+    const card = h('div', { class: `film-card film-card--${shot.side}` }, content);
     frame.append(card);
     // Les hauteurs, mesurées une fois : les choix écartés se replient, le verdict se déplie.
     for (const entry of choices.values()) entry.height = entry.slot.offsetHeight;
-    const parts = { card, choices, reveal, revealHeight: reveal.offsetHeight };
+    const parts = { card, content, choices, reveal, revealHeight: reveal.offsetHeight };
     card.style.visibility = 'hidden';
     return parts;
   }
@@ -132,8 +148,8 @@ export function cardOverlay(frame: HTMLElement): { show(shot: CardShot | null): 
       parts.card.style.opacity = String(shot.opacity);
       const fold = shot.reveal;
       for (const [id, { slot, row, height }] of parts.choices) {
-        const picked = shot.picked === id;
-        const other = shot.picked !== null && !picked;
+        const picked = shot.answered && shot.answer === id;
+        const other = shot.answered && !picked;
         row.classList.toggle('choice--picked', picked);
         row.classList.toggle('choice--other', other);
         // Les autres choix s'effacent en se repliant, avec l'écart qui les suit.
@@ -144,6 +160,10 @@ export function cardOverlay(frame: HTMLElement): { show(shot: CardShot | null): 
       }
       parts.reveal.style.height = `${parts.revealHeight * fold}px`;
       parts.reveal.style.opacity = String(fold);
+      // Ce qui dépasse de la fenêtre : le contenu monte d'autant, et le verdict reste en vue.
+      parts.content.style.transform = '';
+      const overflow = Math.max(0, parts.content.offsetHeight - parts.card.clientHeight);
+      parts.content.style.transform = overflow > 0 ? `translateY(${-overflow}px)` : '';
     },
   };
 }

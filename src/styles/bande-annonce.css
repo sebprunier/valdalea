@@ -308,12 +308,16 @@ body {
 
 /* ----------------------------------------------------- Fenêtres de décision */
 
-/* Comme la fenêtre de la crise dans le jeu : le papier, le liseré rouge de l'alerte, les choix encadrés. */
+/*
+ * Comme la fenêtre de la crise dans le jeu : le papier, le liseré rouge de l'alerte, les choix encadrés. Elle ne
+ * dépasse pas de l'image : son contenu défile.
+ */
 .film-card {
   position: absolute;
   top: calc(22 * var(--px));
   width: calc(400 * var(--px));
-  padding: 0.95em 1.25em 1.2em;
+  max-height: calc(100% - 44 * var(--px));
+  overflow: hidden;
   border-top: 0.45em solid #d62828;
   border-radius: 0.9em;
   background: var(--paper);
@@ -321,6 +325,10 @@ body {
   box-shadow: 0 1em 2.5em rgb(10 14 20 / 45%);
   font-size: calc(14 * var(--px));
   line-height: 1.45;
+}
+
+.film-card__content {
+  padding: 0.95em 1.25em 1.2em;
 }
 
 .film-card--droite {
@@ -431,8 +439,15 @@ body {
   stroke-width: 3;
 }
 
-.film-card .lesson {
+.film-card .verdict--ko {
+  color: #a12a12;
+}
+
+.film-card .feedback > * + * {
   margin-top: 0.6em;
+}
+
+.film-card .lesson {
   padding: 0.6em 0.8em;
   border-radius: 0.5em;
   background: #f1ebdf;
