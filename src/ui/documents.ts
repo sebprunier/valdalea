@@ -103,7 +103,11 @@ export function mountQuestion(host: HTMLElement, question: Question, options: Qu
     next.addEventListener('click', options.onContinue);
     feedback.append(h('div', { class: 'dialog__actions' }, next));
     host.append(feedback);
-    feedback.focus({ preventScroll: false });
+    // Le retour prend le focus, pour être lu aux lecteurs d'écran, et vient à l'écran avec son bouton « Continuer » :
+    // en entier quand il tient dans la fenêtre, par son début sinon. Le focus seul ne suffit pas : Firefox ne fait
+    // défiler que jusqu'au haut du retour, et le bouton reste caché dessous.
+    feedback.focus({ preventScroll: true });
+    feedback.scrollIntoView({ block: 'nearest' });
   };
 
   if (question.multiple) {
