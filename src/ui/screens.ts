@@ -177,18 +177,11 @@ function betaNote(): HTMLElement[] {
 
 // --------------------------------------------------------------------- Aide
 
-export function createHelpDialog(deps: { replayGuide(): void }): DialogHandle {
+export function createHelpDialog(): DialogHandle {
   const dialog = createDialog({ id: 'aide', title: 'Aide' });
-  const replay = h('button', { type: 'button', class: 'button' }, 'Revoir la découverte du jeu');
-  replay.addEventListener('click', () => {
-    dialog.close();
-    deps.replayGuide();
-  });
   dialog.body.append(
     h('h3', null, 'Commandes'),
     controlsList(),
-    h('p', null, 'La découverte du jeu montre ces commandes une à une, sur la carte, au fil de la partie.'),
-    h('p', null, replay),
     h('p', null, 'Les raccourcis clavier fonctionnent lorsque la carte a le focus : cliquez dessus, ou atteignez-la avec la touche Tabulation.'),
     h('h3', null, 'Jouer sans la carte'),
     h('p', null, WITHOUT_MAP),

@@ -224,21 +224,34 @@ describe('sauvegarde', () => {
     expect(loadGame(storage, context)?.settings.volume).toBe(30);
   });
 
-  it('reprend la découverte guidée où elle en était ; une partie d’avant elle ne la voit pas d’office', () => {
+  it('montre la consigne pour se déplacer à une nouvelle partie, jusqu’à ce que le joueur se soit déplacé', () => {
     const storage = memoryStorage();
-    // Une nouvelle partie commence la découverte.
-    expect(newGame({ x: 10, y: 10 }).guide).toEqual([]);
-    saveGame(storage, { ...newGame({ x: 10, y: 10 }), guide: ['deplacer', 'ouvrir'] });
-    expect(loadGame(storage, context)?.guide).toEqual(['deplacer', 'ouvrir']);
-    // Passée ou terminée : elle le reste.
-    saveGame(storage, { ...newGame({ x: 10, y: 10 }), guide: null });
-    expect(loadGame(storage, context)?.guide).toBeNull();
-    // Une partie d'avant la découverte, ou une progression illisible.
-    const { guide: _guide, ...before } = newGame({ x: 10, y: 10 });
+    expect(newGame({ x: 10, y: 10 }).moveHint).toBe(true);
+    saveGame(storage, newGame({ x: 10, y: 10 }));
+    expect(loadGame(storage, context)?.moveHint).toBe(true);
+    // Une fois le joueur déplacé, elle ne revient pas.
+    saveGame(storage, { ...newGame({ x: 10, y: 10 }), moveHint: false });
+    expect(loadGame(storage, context)?.moveHint).toBe(false);
+  });
+
+  it('reprend une partie de la découverte guidée d’avant : la consigne, seulement si le joueur ne s’était pas encore déplacé', () => {
+    const storage = memoryStorage();
+    const { moveHint: _moveHint, ...before } = newGame({ x: 10, y: 10 });
+    const withGuide = (guide: unknown): boolean | undefined => {
+      storage.setItem(SAVE_KEY, JSON.stringify({ ...before, guide }));
+      return loadGame(storage, context)?.moveHint;
+    };
+    expect(withGuide([])).toBe(true);
+    expect(withGuide(['ouvrir'])).toBe(true);
+    expect(withGuide(['deplacer', 'ouvrir'])).toBe(false);
+    // Découverte terminée ou passée.
+    expect(withGuide(null)).toBe(false);
+    // Une partie d'avant la découverte.
     storage.setItem(SAVE_KEY, JSON.stringify(before));
-    expect(loadGame(storage, context)?.guide).toBeNull();
-    storage.setItem(SAVE_KEY, JSON.stringify({ ...before, guide: ['deplacer', 'inconnue'] }));
-    expect(loadGame(storage, context)?.guide).toEqual(['deplacer']);
+    expect(loadGame(storage, context)?.moveHint).toBe(false);
+    // Le champ d'avant ne reste pas dans la partie reprise.
+    storage.setItem(SAVE_KEY, JSON.stringify({ ...before, guide: ['deplacer'] }));
+    expect(loadGame(storage, context)).not.toHaveProperty('guide');
   });
 
   it('reprend une partie enregistrée sous l’ancienne clé, et la range sous la nouvelle', () => {

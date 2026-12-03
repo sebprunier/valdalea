@@ -1,6 +1,5 @@
 import { newChapter, PHASES, type Chapter, type Phase } from './chapter';
 import type { Vec } from './geometry';
-import { readGuide } from './guide';
 import { LEGACY_SAVE_KEYS, SAVE_KEY } from './saveGlance';
 import { clampVolume, DEFAULT_SETTINGS, freshApp, OFF_CHAPTER, NEWS_IDS, SAVE_VERSION, type GameState, type NewsId } from './state';
 
@@ -212,8 +211,9 @@ export function readGame(data: unknown, context: LoadContext): GameState | null 
     fresh,
     // Une partie d'avant les nouveautés n'en a vu aucune.
     seenVersion: typeof data.seenVersion === 'string' ? data.seenVersion : null,
-    // Une partie d'avant la découverte guidée ne la voit pas d'office : elle se revoit depuis l'aide.
-    guide: readGuide(data.guide),
+    // Avant la consigne, une découverte guidée en quatre étapes, dont la sauvegarde gardait celles qui étaient faites
+    // (`guide`) : qui ne s'était pas encore déplacé voit la consigne. Une partie d'avant la découverte, non.
+    moveHint: typeof data.moveHint === 'boolean' ? data.moveHint : Array.isArray(data.guide) && !data.guide.includes('deplacer'),
     settings: {
       reducedMotion: typeof settings.reducedMotion === 'boolean' ? settings.reducedMotion : null,
       // Les premières sauvegardes ne connaissaient que la zone inondable, par oui ou par non.

@@ -25,7 +25,7 @@ function played(): GameState {
   let state = newGame({ x: 10, y: 20 }, { ...DEFAULT_SETTINGS, reducedMotion: true, hazardLayer: 'cavites', zoom: 3, sound: false, volume: 40, stick: true, stats: false });
   state = markVisited(markVisited(state, 'mairie'), 'ecole');
   state = movePlayer(state, { x: 42, y: 43 });
-  state = { ...state, chapter: { ...state.chapter, phase: 'preparation', minutesLeft: 95, done: ['mairie-accueil', 'mairie-dicrim', 'maison-kit'] }, chapterId: 'automne', documents: ['dicrim'], seenVersion: '1.0.0-beta.1', guide: ['deplacer', 'ouvrir'] };
+  state = { ...state, chapter: { ...state.chapter, phase: 'preparation', minutesLeft: 95, done: ['mairie-accueil', 'mairie-dicrim', 'maison-kit'] }, chapterId: 'automne', documents: ['dicrim'], seenVersion: '1.0.0-beta.1', moveHint: false };
   state = withAsset(state, 'kit', 'automne');
   state = withRecord(state, 'automne', 72);
   state = withFresh(withBadges(state, ['kit']), 'badge', ['kit']);

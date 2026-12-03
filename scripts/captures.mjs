@@ -25,7 +25,7 @@ const VIDEO = fileURLToPath(new URL('../bande-annonce/videos/', import.meta.url)
 await mkdir(OUT, { recursive: true });
 const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
-/** Une partie qui a passé le prologue et la découverte guidée ; chaque image y ajoute où elle en est. */
+/** Une partie qui a passé le prologue, et où le joueur s'est déjà déplacé ; chaque image y ajoute où elle en est. */
 const GAME = {
   version: 3,
   player: { x: 2230, y: 2064 },
@@ -41,7 +41,7 @@ const GAME = {
   fresh: [],
   // Les nouveautés de cette version sont déjà vues : pas de pastille sur le téléphone.
   seenVersion: version,
-  guide: null,
+  moveHint: false,
   settings: { reducedMotion: null, hazardLayer: null, zoom: null, sound: true, volume: 100, stick: false, stats: false },
 };
 
