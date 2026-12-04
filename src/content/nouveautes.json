@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.0.1",
+    "nom": "Premières corrections",
+    "date": null,
+    "changements": [
+      "Dans la légende de la carte, « Camping » et « Place ou cour » ont retrouvé leur image : ils avaient celle du parking."
+    ]
+  },
+  {
     "version": "1.0.0",
     "nom": "Première version",
     "date": "2026-12-04",

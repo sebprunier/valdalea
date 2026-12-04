@@ -1124,8 +1124,15 @@ export function paintLegendSample(ctx: CanvasRenderingContext2D, sample: LegendS
       building('hangar', 'bac', 0);
       break;
     case 'jardin':
-    case 'camping':
     case 'place':
+      ground(sample, 8);
+      break;
+    case 'camping':
+      // Le terrain, une tente et une caravane, comme sur ses emplacements.
+      ground('camping', 8);
+      paintDecor(ctx, { kind: 'tente', x: w * 0.3, y: h * 0.5, angle: 0, tone: 0 });
+      paintDecor(ctx, { kind: 'caravane', x: w * 0.68, y: h * 0.5, angle: 0, tone: 1 });
+      break;
     case 'parking':
       // Une rangée de places, avec une voiture garée.
       ground('parking', 4);

@@ -25,7 +25,8 @@ export interface MapLegend {
   open(returnFocus: HTMLElement | null): void;
 }
 
-const GROUPS: Array<{ title: string; entries: Array<[LegendSample, string]> }> = [
+/** Le plan, partie par partie : chaque entrée, son échantillon et ce qu'il représente. */
+export const LEGEND_GROUPS: ReadonlyArray<{ title: string; entries: ReadonlyArray<readonly [LegendSample, string]> }> = [
   {
     title: 'Le terrain',
     entries: [
@@ -111,7 +112,7 @@ export function legendContent(deps: MapLegendDeps, options: LegendContentOptions
   let built = false;
 
   function build(): void {
-    const groups = GROUPS.flatMap((group) => [title(group.title), h('ul', { class: 'map-legend' }, ...group.entries.map(([kind, label]) => row(terrain(kind), label)))]);
+    const groups = LEGEND_GROUPS.flatMap((group) => [title(group.title), h('ul', { class: 'map-legend' }, ...group.entries.map(([kind, label]) => row(terrain(kind), label)))]);
     const you = sample(48, 48, 0.75, (ctx, w, hh) => {
       paintLegendSample(ctx, 'pre', w, hh);
       // De face, les pieds en bas de l'échantillon : il tient debout dans la case.
