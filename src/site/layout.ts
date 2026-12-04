@@ -114,7 +114,7 @@ export function siteFooter(page: SitePage): string {
     '      </ul>',
     '    </nav>',
     `    <p>${CREDITS.name}, un jeu libre de <a href="${CREDITS.authorUrl}">${CREDITS.author}</a>. <a href="${CREDITS.repository}">Code source, sur GitHub</a>. Contact : <a href="mailto:${CREDITS.contact}">${CREDITS.contact}</a>.</p>`,
-    `    <p class="site-footer__fine">Projet indépendant, sans lien avec les services de l'État. ${RELEASE === `Version ${CURRENT_VERSION}` ? RELEASE : `${RELEASE} (version ${CURRENT_VERSION})`}.</p>`,
+    `    <p class="site-footer__fine">Projet indépendant, sans lien avec les services de l'État. ${RELEASE === `Version ${CURRENT_VERSION}` ? RELEASE : `${RELEASE} (${CURRENT_VERSION})`}.</p>`,
     '  </div>',
     '</footer>',
   ].join('\n');
