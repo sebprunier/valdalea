@@ -284,9 +284,8 @@ describe('page d’accueil', () => {
     for (const url of [...(BETA ? ['./guide-du-testeur/'] : []), './communes-et-enseignants/', './accessibilite/', './mentions-legales/#donnees']) expect(links(content)).toContain(url);
   });
 
-  it('pendant la bêta, le dit et mène au guide du testeur ; à la sortie, cette partie est à retirer', () => {
-    expect(home.includes('id="beta"')).toBe(BETA);
-    expect(home.includes('<a href="#beta">Version de test</a>')).toBe(BETA);
+  it('se termine par où écrire, et un dernier bouton « Jouer »', () => {
+    expect(links(block(home, 'main')).slice(-2)).toEqual([`mailto:${CREDITS.contact}`, './jouer/']);
   });
 });
 
@@ -325,6 +324,9 @@ describe('pages hors du jeu', () => {
   it('la déclaration d’accessibilité dit « non conforme », faute d’audit, et comment signaler une difficulté', () => {
     expect(accessibility).toContain('Val-d\'Aléa est non conforme avec le RGAA');
     expect(accessibility).toContain('aucun audit de conformité');
+    // L'audit n'est pas fait : la déclaration ne promet pas de date, elle mène à l'issue qui le suit.
+    expect(accessibility).not.toContain('avant la sortie');
+    expect(links(accessibility)).toContain(`${CREDITS.repository}/issues/3`);
     expect(accessibility).toContain('Signaler une difficulté');
   });
 

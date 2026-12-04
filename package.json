@@ -1,7 +1,7 @@
 {
   "name": "valdalea",
   "private": true,
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0",
   "description": "Val-d'Aléa — un jeu web pour apprendre à prévenir les risques majeurs dans sa commune.",
   "license": "MIT",
   "type": "module",

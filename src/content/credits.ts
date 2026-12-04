@@ -24,7 +24,7 @@ export const CREDITS = {
   pages: {
     /** La page d'accueil du site : ce qu'est le jeu, à qui il s'adresse, d'où viennent ses consignes. */
     home: { label: 'Présentation du jeu', path: '', url: '../' },
-    /** Pendant la bêta : ce qu'il y a à jouer, quoi essayer, quoi signaler, les problèmes connus (tenus à la main). */
+    /** Pendant une préversion : ce qu'il y a à jouer, quoi essayer, quoi signaler, les problèmes connus (tenus à la main). */
     guide: { label: 'Guide du testeur', path: 'guide-du-testeur/', url: '../guide-du-testeur/' },
     /** Pour celles et ceux qui informent sur les risques : jouer à plusieurs, en discuter, les ressources, et le contact. */
     groups: { label: 'Pour les communes et les enseignants', path: 'communes-et-enseignants/', url: '../communes-et-enseignants/' },

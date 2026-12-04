@@ -19,7 +19,7 @@ Le jeu tourne entièrement dans le navigateur : pas de serveur, pas de compte, p
 
 ## État d'avancement
 
-Le jeu est en **préversion** : une version de test, avant sa sortie. L'écran de départ du jeu le dit, avec ce qui se joue, où écrire, et le [guide du testeur](https://www.valdalea.fr/guide-du-testeur/) (quoi essayer, quoi signaler, les problèmes connus). L'encadré suit les versions de lui-même ; il disparaît à la sortie (une version sans tiret, comme `1.0.0`).
+La **version 1.0.0** est la première sortie publique du jeu. Deux préversions l'ont précédée, pour des essais privés (`1.0.0-rc.1` et `1.0.0-rc.2`). Pendant une préversion (une version avec un tiret), l'écran de départ du jeu le dit, avec ce qui se joue et où écrire, et le site publie le guide du testeur (quoi essayer, quoi signaler, les problèmes connus) ; tout cela disparaît de soi-même avec une version sans tiret, comme `1.0.0`.
 
 La partie s'ouvre sur un **prologue** : rencontrer le maire, puis lire le DICRIM. Le joueur choisit ensuite ses **chapitres** dans le téléphone, application Chapitres : un par risque majeur, dans l'ordre qu'il veut ; un chapitre est conseillé pour commencer, aucun n'est imposé. Le chapitre en cours est rappelé en haut de l'écran.
 
@@ -112,13 +112,13 @@ Le jeu appelle lui-même l'adresse de comptage de GoatCounter (`valdalea.goatcou
 
 ### Page d'accueil, et adresse du jeu
 
-L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et, pendant les préversions, le guide du testeur. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html`).
+L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu, ce que l'on y fait, ses trois chapitres, d'où viennent les consignes, à qui il s'adresse, et où écrire. Le bouton « Jouer » est la première chose que l'on voit ; il n'y a pas de redirection automatique. Le **jeu** est à sa propre adresse, `/jouer/` (`jouer/index.html`).
 
 - La page se lit sans JavaScript. Son seul script (`src/accueil.ts`) lance la bande-annonce et compte la visite, sauf si la mesure d'audience est coupée dans les réglages du jeu : un coup d'œil à la partie le lui dit (`src/core/saveGlance.ts`), sans la relire ni rien y écrire. Le bouton dit toujours « Jouer » : c'est le jeu, à son ouverture, qui propose de continuer une partie.
 - La partie tient au site, pas à l'adresse de la page : une partie commencée quand le jeu était à la racine se retrouve à `/jouer/`.
 - En haut, à côté de la présentation, la **bande-annonce** : vingt secondes sans son, en boucle (voir plus bas). Sans script, on n'en voit que l'image d'attente. Avec lui (`src/site/trailer.ts`), elle se lance quand elle est à l'écran et s'arrête quand on s'en éloigne ; rien n'en est téléchargé avant. Elle ne démarre pas d'elle-même si le visiteur a demandé moins d'animations ou d'économiser ses données ; un bouton, dans son coin, la lance ou l'arrête, et ce choix l'emporte ensuite. Ce qu'elle montre est décrit en texte.
 - Ses images sont de vraies vues du jeu (`src/assets/accueil/`), refaites par `npm run captures` : le script ouvre le jeu en développement dans un Chrome sans fenêtre, au profil vide, sur des parties préparées. À relancer quand l'apparence du jeu change, comme `npm run video`.
-- Sa partie « Une version de test » est tenue à la main, comme le guide du testeur : un test rappelle de la retirer à la sortie (une version sans tiret). Les titres des chapitres, eux, sont vérifiés contre ceux du jeu.
+- Elle se termine par l'adresse où écrire et un dernier bouton « Jouer ». Les titres des chapitres sont vérifiés contre ceux du jeu.
 - Son style est dans `src/styles/accueil.css`, qui part de celui des autres pages (`pages.css`).
 
 ### Adresses, en-tête et pied de page du site
@@ -127,7 +127,7 @@ Chaque page a son dossier, et son adresse ne porte pas d'extension : `/` (l'accu
 
 L'accueil et les pages hors du jeu portent le même **en-tête** et le même **pied de page**, écrits une seule fois (`src/site/layout.ts`) et posés à la construction à la place de deux repères (`<!--site:entete-->`, `<!--site:pied-->`) :
 
-- l'en-tête : le lien d'évitement, le nom du jeu (qui mène à l'accueil), la mention de la version de test, le menu (accueil, guide du testeur) et le bouton « Jouer » ;
+- l'en-tête : le lien d'évitement, le nom du jeu (qui mène à l'accueil), pendant une préversion la mention de la version de test, le menu (accueil, guide du testeur pendant une préversion, communes et enseignants) et le bouton « Jouer » ;
 - le pied de page : toutes les pages du site, dont la mention d'accessibilité, puis l'auteur (son nom mène à son site, là comme dans le jeu), le code source, le contact, et la version en ligne.
 
 Chaque page, et le jeu, a aussi son **aperçu de partage** (Open Graph, et la grande image pour X), posé à la construction à la place d'un repère (`<!--site:apercu-->`) : il reprend le titre, la description et l'adresse canonique de la page, avec l'image `apercu.png`. Une page à qui l'un des trois manque ne se construit pas.
