@@ -91,7 +91,8 @@ Au fil du développement, chaque changement que le joueur verra ajoute sa ligne 
 
 1. Dans `src/content/nouveautes.json`, relire l'entrée de la version et lui donner sa date de publication.
 2. Garder une vraie sauvegarde de la version dans `tests/sauvegardes/<version>.json` : jouer un peu, puis copier ce que le navigateur a enregistré (`localStorage.getItem('valdalea:partie')`). Les tests vérifient que chaque version reprend les parties de toutes les précédentes.
-3. Committer sur `main`, pousser, puis poser l'étiquette et la pousser :
+3. Vérifier les sources officielles : `npm run liens`, et relire à la main les pages qu'il signale (voir « Contenus et sources »).
+4. Committer sur une branche, la fusionner dans `main` et pousser, puis poser l'étiquette sur ce commit de `main` et la pousser :
 
    ```sh
    git tag v1.0.0-rc.1
@@ -100,7 +101,7 @@ Au fil du développement, chaque changement que le joueur verra ajoute sa ligne 
 
 Le workflow vérifie que l'étiquette est bien la version de `package.json` et que son entrée est datée (`node scripts/version.mjs verifier v1.0.0-rc.1`), lance les tests, construit, met en ligne, puis crée la publication GitHub avec ses notes (marquée comme préversion quand le numéro a un tiret). Si un test échoue, rien n'est publié. L'environnement `github-pages` du dépôt n'accepte que `main` et les étiquettes `v*`.
 
-4. Préparer la suivante : `npm version 1.0.0-rc.2 --no-git-tag-version` (ou `1.0.0`), et une nouvelle entrée, sans date, en tête du journal.
+5. Préparer la suivante : `npm version 1.0.0-rc.2 --no-git-tag-version` (ou `1.0.0`), et une nouvelle entrée, sans date, en tête du journal.
 
 En développement, `window.valdalea` donne accès au jeu depuis la console du navigateur.
 
@@ -123,7 +124,7 @@ L'adresse du site ouvre une **page d'accueil** (`index.html`) : ce qu'est le jeu
 
 ### Adresses, en-tête et pied de page du site
 
-Chaque page a son dossier, et son adresse ne porte pas d'extension : `/` (l'accueil), `/jouer/`, `/guide-du-testeur/`, `/mentions-legales/`, `/accessibilite/`. Sans la barre finale, l'adresse mène à la page, chez l'hébergeur comme en développement ; une adresse inconnue est une erreur. La liste des pages est dans `src/content/credits.ts` : la construction (`vite.config.ts`), les liens du jeu et ceux du site en partent.
+Chaque page a son dossier, et son adresse ne porte pas d'extension : `/` (l'accueil), `/jouer/`, `/guide-du-testeur/` (pendant une préversion), `/communes-et-enseignants/`, `/presse/`, `/mentions-legales/`, `/accessibilite/`. Sans la barre finale, l'adresse mène à la page, chez l'hébergeur comme en développement ; une adresse inconnue est une erreur. La liste des pages est dans `src/content/credits.ts` : la construction (`vite.config.ts`), les liens du jeu et ceux du site en partent.
 
 L'accueil et les pages hors du jeu portent le même **en-tête** et le même **pied de page**, écrits une seule fois (`src/site/layout.ts`) et posés à la construction à la place de deux repères (`<!--site:entete-->`, `<!--site:pied-->`) :
 
@@ -239,7 +240,7 @@ Aucune dépendance à l'exécution : TypeScript, l'API Canvas 2D, SVG, le DOM et
 | `tests` | Tests unitaires : règles du chapitre, cohérence des contenus, kit d'urgence, badges, validité du plan, élargissement de la commune, grille de franchissabilité, relief, zones de risque, contour de la zone inondable, propagation du feu, nuage toxique et chapitre de l'accident industriel, documents et brochure de l'usine, itinéraires, ambiance sonore, sauvegarde, partie dans un fichier, journal des nouveautés, bande-annonce (ligne de temps, montage) ; et la reprise d'une vraie sauvegarde de chaque version publiée (`tests/sauvegardes`). |
 | `scripts` | Outils du dépôt : vérification des liens officiels (`verifier-liens.mjs`), recadrage des portraits (`portraits.mjs`), vérification et notes d'une version à publier (`version.mjs`), vues du jeu et bande-annonce de la page d'accueil (`captures.mjs`, `video.mjs`, qui pilotent un Chrome sans fenêtre : `chrome.mjs`). |
 | `illustrations` | Originaux des images du jeu, non publiés tels quels : la planche des personnages et leurs portraits. |
-| `public` | Fichiers publiés tels quels : l'image d'aperçu. |
+| `public` | Fichiers publiés tels quels : l'image d'aperçu, et ceux du kit presse. |
 
 Les livrets (le DICRIM, la brochure de l'usine) sont mis en pages dans le navigateur : leurs blocs (titres, paragraphes, cartes, listes) sont répartis sur des pages de 794 × 1123 px, soit une feuille A4 à 96 points par pouce, en mesurant ce qui tient. Une carte est réduite si cela évite une page presque vide. L'impression reprend exactement ces pages ; c'est la fenêtre d'impression du navigateur qui propose l'enregistrement en PDF. Sur un écran étroit, les mêmes pages se lisent en continu, à la largeur de l'écran.
 
